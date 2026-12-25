@@ -189,9 +189,10 @@ export async function getTalks() {
   return { thisWeek: talks };
 }
 
-export async function addTalk(_input: TalkRequest) {
+export async function addTalk(input: TalkRequest) {
   await pause();
-  talks += 1;
+  // Only a call to someone in this family counts.
+  if (family.family.members.some((person) => person.id === input.memberId)) talks += 1;
   return { thisWeek: talks };
 }
 
