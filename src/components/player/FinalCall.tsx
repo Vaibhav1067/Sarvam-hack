@@ -5,18 +5,25 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { addTalk } from "@/lib/api";
 import type { CallTarget } from "@/lib/contract";
+import type { VoiceColour } from "@/lib/ui/circles";
 import { plural, telLink, whatsAppLink } from "@/lib/ui/format";
 import { quietButton, textLink } from "@/lib/ui/styles";
 import { asApiError } from "@/lib/ui/useResource";
 import { MessageIcon, PhoneIcon } from "../icons";
 
-type Props = { call: CallTarget | null; episodeId: string; isDemo: boolean; onReplay: () => void };
+type Props = {
+  call: CallTarget | null;
+  colours: Map<string, VoiceColour>;
+  episodeId: string;
+  isDemo: boolean;
+  onReplay: () => void;
+};
 
 const round =
   "relative flex size-60 cursor-pointer flex-col items-center justify-center gap-1 rounded-full bg-call px-6 text-center " +
   "font-display text-[1.75rem] leading-tight font-extrabold text-white";
 
-export function FinalCall({ call, episodeId, isDemo, onReplay }: Props) {
+export function FinalCall({ call, colours, episodeId, isDemo, onReplay }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   const [tried, setTried] = useState(false);
 
@@ -28,6 +35,7 @@ export function FinalCall({ call, episodeId, isDemo, onReplay }: Props) {
 
   // A very long name would not fit in the circle. It is written in full above.
   const short = call && call.name.length <= 12 ? call.name : null;
+  const theirs = (call && colours.get(call.memberId)) ?? "bg-pink";
   const face = (label: string, Icon: typeof PhoneIcon) => (
     <>
       <span aria-hidden className="ringing absolute inset-0 rounded-full border-6 border-call" />
@@ -49,7 +57,7 @@ export function FinalCall({ call, episodeId, isDemo, onReplay }: Props) {
           <p className="font-display text-2xl leading-snug font-semibold text-balance">{call.reason}</p>
           <div className="relative isolate my-3 flex w-full justify-center">
             {/* Their circle and yours. The call is where they meet. */}
-            <span aria-hidden className="absolute top-0 left-1/2 -z-10 size-60 -translate-x-[78%] rounded-full bg-pink mix-blend-multiply" />
+            <span aria-hidden className={`absolute top-0 left-1/2 -z-10 size-60 -translate-x-[78%] rounded-full mix-blend-multiply ${theirs}`} />
             <span aria-hidden className="absolute top-0 left-1/2 -z-10 size-60 -translate-x-[22%] rounded-full bg-yours mix-blend-multiply" />
             {isDemo ? (
               <button type="button" className={round} onClick={() => setTried(true)}>
