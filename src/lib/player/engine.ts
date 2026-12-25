@@ -232,7 +232,7 @@ export class EpisodeEngine {
   };
 
   next = (): void => {
-    if (this.ended) return;
+    if (this.disposed || this.ended) return;
     if (this.index < this.episode.segments.length - 1) this.jumpTo(this.index + 1);
     else if (this.started) this.finish();
   };

@@ -771,6 +771,14 @@ describe("EpisodeEngine dispose", () => {
     expect(show.context.playing()).toEqual([]);
   });
 
+  it("ignores next on the last part afterwards", async () => {
+    const show = rig(three);
+    await show.begin();
+    show.engine.jumpTo(2);
+    show.engine.dispose();
+    expect(() => show.engine.next()).not.toThrow();
+  });
+
   it("ignores taps that arrive afterwards", async () => {
     const show = rig(three);
     show.engine.dispose();
