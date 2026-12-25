@@ -2,8 +2,8 @@
 
 /** The family room: who has spoken this week, and what to do next. */
 import Link from "next/link";
-import { useState } from "react";
-import { getCalls, getFamily, getTalks, listEpisodes, listNotes } from "@/lib/api";
+import { useCallback, useState } from "react";
+import { checkLetter, getCalls, getFamily, getTalks, listEpisodes, listNotes } from "@/lib/api";
 import { plural } from "@/lib/ui/format";
 import { keyButton, textLink } from "@/lib/ui/styles";
 import { usePoll } from "@/lib/ui/usePoll";
@@ -13,6 +13,7 @@ import { FamilyProblem } from "../FamilyProblem";
 import { MicIcon } from "../icons";
 import { Loading } from "../Loading";
 import { Notice } from "../Notice";
+import { WishesLink } from "../wishes/WishesLink";
 import { AddMember } from "./AddMember";
 import { Alerts } from "./Alerts";
 import { LatestEpisode, PastEpisodes } from "./Episodes";
@@ -35,6 +36,13 @@ export function RoomScreen() {
   const calling = calls.data?.calls.some((call) => call.status === "placing" || call.status === "ringing") ?? false;
   usePoll(writing || calling, notes.reload);
   usePoll(calling, calls.reload);
+
+  // Someone may have closed the page while their letter was still being read.
+  const beingRead = list.find((note) => note.source === "letter" && note.status === "transcribing")?.id;
+  const readOn = useCallback(() => {
+    if (beingRead) checkLetter(beingRead).catch(() => {});
+  }, [beingRead]);
+  usePoll(beingRead !== undefined, readOn);
 
   if (!family.data) {
     return family.error ? (
@@ -60,8 +68,9 @@ export function RoomScreen() {
           Record your voice note
         </Link>
         <div className="flex flex-wrap justify-center gap-x-8">
-          {/* Link: "Add an old letter" (/letter) */}
-          {/* Link: "Send a video wish" (/wishes) */}
+          <Link href="/letter" className={textLink}>
+            Add an old letter
+          </Link>
         </div>
       </div>
 
@@ -124,6 +133,8 @@ export function RoomScreen() {
           </section>
 
           <Invite familyName={home.name} code={home.inviteCode} />
+
+          <WishesLink />
 
           <section aria-labelledby="stories-heading">
             <h2 id="stories-heading">Old family stories</h2>
