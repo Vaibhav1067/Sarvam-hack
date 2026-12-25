@@ -17,6 +17,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@sarvam/voice-agents-sdk": "^0.0.42",
     "@supabase/supabase-js": "^2.121.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
