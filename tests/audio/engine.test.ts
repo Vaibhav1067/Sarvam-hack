@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JINGLE_SECONDS } from "@/lib/player/jingle";
+import type { FakeGain, FakeSource } from "./fakes/audioContext";
 import { rig } from "./fakes/rig";
 
 beforeEach(() => {
@@ -117,5 +118,58 @@ describe("EpisodeEngine opening jingle", () => {
     await show.begin();
     expect(notes(show)).toBe(once);
     expect(show.context.playing()).toEqual(["welcome"]);
+  });
+});
+
+describe("EpisodeEngine handing a real voice over to its translation", () => {
+  const pair = (seconds: number, endMs: number | null) => [
+    { name: "dadi", kind: "original_voice" as const, endMs, seconds },
+    { name: "dadi-ta", kind: "translated_voice" as const, seconds: 5 },
+  ];
+  const automation = (source: FakeSource) => (source.outputs[0] as FakeGain).gain.events;
+
+  it("plays the excerpt up to endMs and fades its last 1.2 seconds", async () => {
+    const show = rig(pair(9, 4_000));
+    await show.begin();
+    const [voice] = show.context.sources;
+    expect(voice).toMatchObject({ offset: 0, length: 4 });
+    expect(automation(voice!)).toEqual([
+      ["set", 1, voice!.startedAt + 2.8],
+      ["linear", 0, voice!.startedAt + 4],
+    ]);
+  });
+
+  it("brings the translation in half a second early, fading in quickly", async () => {
+    const show = rig(pair(9, 4_000));
+    await show.begin();
+    const [voice, translation] = show.context.sources;
+    expect(translation!.startedAt).toBeCloseTo(voice!.endsAt - 0.5);
+    expect(automation(translation!)).toEqual([
+      ["set", 0, translation!.startedAt],
+      ["linear", 1, translation!.startedAt + 0.25],
+    ]);
+    await show.until(() => show.context.playing().length === 2);
+    await show.run(0.1);
+    expect(show.context.playing()).toEqual(["dadi", "dadi-ta"]);
+    expect(show.engine.getSnapshot().index).toBe(1);
+  });
+
+  it("plays a voice in the listener's own language in full, with no fade", async () => {
+    const show = rig([{ ...pair(9, null)[0]! }, { name: "host", seconds: 3 }]);
+    await show.begin();
+    const [voice, host] = show.context.sources;
+    expect(voice).toMatchObject({ length: 9 });
+    expect(automation(voice!)).toEqual([]);
+    expect(automation(host!)).toEqual([]);
+    expect(host!.startedAt).toBeCloseTo(voice!.endsAt + 0.35);
+  });
+
+  it("handles a clip shorter than endMs", async () => {
+    const show = rig(pair(2, 4_000));
+    await show.begin();
+    const [voice, translation] = show.context.sources;
+    expect(voice).toMatchObject({ length: 2 });
+    expect(translation!.startedAt).toBeCloseTo(voice!.startedAt + 1.5);
+    await show.until(() => show.state() === "ended");
   });
 });

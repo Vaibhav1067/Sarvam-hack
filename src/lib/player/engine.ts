@@ -32,6 +32,8 @@ const TICK_MS = 100;
 const LEAD_S = 0.05;
 /** The position is reported in steps of at least this, so screens redraw gently. */
 const POSITION_STEP_MS = 200;
+/** How fast a translation comes in over the voice it follows. */
+const FADE_IN_S = 0.25;
 
 export class EpisodeEngine {
   private readonly options: EngineOptions;
@@ -126,16 +128,25 @@ export class EpisodeEngine {
     void this.queueNext(this.current);
   }
 
-  private schedule(index: number, clip: Clip, at: number): Scheduled {
+  private schedule(index: number, clip: Clip, at: number, fadeIn = false): Scheduled {
     const context = this.context!;
     const segment = this.episode.segments[index]!;
     const startAt = Math.max(at, context.currentTime);
     const part = { index, startAt, segment, ...measure(segment, clip) };
     if (clip && part.hasAudio) {
-      const { offset, length } = clipWindow(segment, clip.duration);
+      const { offset, length, fadeOut } = clipWindow(segment, clip.duration);
       const source = context.createBufferSource();
+      const volume = context.createGain();
       source.buffer = clip;
-      source.connect(context.destination);
+      source.connect(volume).connect(context.destination);
+      if (fadeIn) {
+        volume.gain.setValueAtTime(0, startAt);
+        volume.gain.linearRampToValueAtTime(1, startAt + FADE_IN_S);
+      }
+      if (fadeOut > 0) {
+        volume.gain.setValueAtTime(1, startAt + length - fadeOut);
+        volume.gain.linearRampToValueAtTime(0, startAt + length);
+      }
       source.start(startAt, offset, length);
     }
     return part;
@@ -148,7 +159,7 @@ export class EpisodeEngine {
     if (!segment) return;
     const clip = await this.load(index);
     const gap = gapSeconds(current, { segment, ...measure(segment, clip) });
-    this.queued = this.schedule(index, clip, current.startAt + current.seconds + gap);
+    this.queued = this.schedule(index, clip, current.startAt + current.seconds + gap, gap < 0);
     this.tick();
   }
 
