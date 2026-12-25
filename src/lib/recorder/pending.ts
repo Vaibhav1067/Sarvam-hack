@@ -41,15 +41,25 @@ async function run<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) 
  */
 let memory: PendingRecording | null | undefined;
 
+/** Writes go to disk in the order they were asked for, so a slow one cannot undo a later one. */
+let writes: Promise<unknown> = Promise.resolve();
+
+function write(change: () => Promise<unknown>): Promise<void> {
+  const done = writes.then(change).then(
+    () => {},
+    () => {}, // Memory has it, which covers a failed upload though not a reload.
+  );
+  writes = done;
+  return done;
+}
+
 export async function savePending(recording: PendingRecording): Promise<void> {
   const { blob, mimeType, durationMs } = recording;
   memory = { blob, mimeType, durationMs };
-  try {
+  await write(async () => {
     const stored: Stored = { bytes: await blob.arrayBuffer(), mimeType, durationMs };
     await run("readwrite", (store) => store.put(stored, KEY));
-  } catch {
-    // Memory has it, which covers a failed upload though not a reload.
-  }
+  });
 }
 
 export async function loadPending(): Promise<PendingRecording | null> {
@@ -66,9 +76,5 @@ export async function loadPending(): Promise<PendingRecording | null> {
 
 export async function clearPending(): Promise<void> {
   memory = null;
-  try {
-    await run("readwrite", (store) => store.delete(KEY));
-  } catch {
-    // Nothing on disk could be reached, so there is nothing more to remove.
-  }
+  await write(() => run("readwrite", (store) => store.delete(KEY)));
 }

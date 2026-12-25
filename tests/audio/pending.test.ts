@@ -35,6 +35,14 @@ describe("pending recording", () => {
     expect((await (await load()).loadPending())!.durationMs).toBe(4_000);
   });
 
+  it("stays cleared when the clear overtakes a save still being written", async () => {
+    const first = await load();
+    const saving = first.savePending(note());
+    const clearing = first.clearPending();
+    await Promise.all([saving, clearing]);
+    expect(await (await load()).loadPending()).toBeNull();
+  });
+
   it("is gone for good once cleared", async () => {
     const first = await load();
     await first.savePending(note());
