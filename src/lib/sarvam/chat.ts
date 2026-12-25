@@ -27,7 +27,7 @@ export async function chatJson({ system, user, schema, scope }: Input): Promise<
     product: "chat", scope: scopeKey(scope), model: MODEL,
     settings: { schema: JSON.stringify(schema), system }, input: user,
   });
-  const cached = await readCache(key);
+  const cached = scope.isTemporary ? null : await readCache(key);
   if (cached) return cached.result;
 
   await checkCredits();
@@ -51,6 +51,6 @@ export async function chatJson({ system, user, schema, scope }: Input): Promise<
   } catch {
     return undefined;
   }
-  await writeCache({ key, kind: "chat", result, ...scopeColumns(scope) });
+  if (!scope.isTemporary) await writeCache({ key, kind: "chat", result, ...scopeColumns(scope) });
   return result;
 }
