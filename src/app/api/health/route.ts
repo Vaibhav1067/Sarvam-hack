@@ -1,4 +1,5 @@
 import { db, unwrap } from "@/lib/db/client";
+import { phoneSettings } from "@/lib/phone/config";
 import { startOfDayIST } from "@/lib/sarvam/credits";
 
 /** Never stored: the answer is only useful when it is fresh. */
@@ -6,15 +7,9 @@ export const dynamic = "force-dynamic";
 
 const isSet = (name: string) => Boolean(process.env[name]?.trim());
 
-/** What the phone agent needs besides its switch. */
-const PHONE_SETTINGS = [
-  "SARVAM_VOICE_AGENT_API_KEY", "SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID", "SARVAM_AGENT_ID",
-  "SARVAM_AGENT_VERSION", "SARVAM_CONNECTION_ID", "SARVAM_PHONE_NUMBER", "SARVAM_WEBHOOK_SECRET",
-];
-
 function phoneAgent(): "off" | "ready" | "incomplete" {
-  if (process.env.PHONE_AGENT_ENABLED !== "true") return "off";
-  return PHONE_SETTINGS.every(isSet) ? "ready" : "incomplete";
+  if (process.env.PHONE_AGENT_ENABLED?.trim() !== "true") return "off";
+  return phoneSettings() ? "ready" : "incomplete";
 }
 
 /** One small query that only works when the address, the key and the migrations are right. */

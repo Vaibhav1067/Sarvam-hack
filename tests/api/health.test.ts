@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/health/route";
 import { createWorld, type World } from "../helpers/world";
+import { stubPhoneEnv } from "../phone/env";
 
 let world: World;
 beforeAll(async () => { world = await createWorld(); }, 60_000);
@@ -24,6 +25,15 @@ describe("GET /api/health", () => {
     const text = await response.text();
     expect(JSON.parse(text).checks).toMatchObject({ sarvamKey: false, session: false, database: true });
     expect(text).not.toMatch(/short-secret|service-role/);
+  });
+
+  it("says whether the phone agent could really call", async () => {
+    const phoneAgent = async () => (await (await GET()).json()).phoneAgent;
+    stubPhoneEnv();
+    expect(await phoneAgent()).toBe("ready");
+    // A secret that could be guessed counts as none, so no call would go out.
+    stubPhoneEnv({ SARVAM_WEBHOOK_SECRET: "short" });
+    expect(await phoneAgent()).toBe("incomplete");
   });
 
   it("notices when the database cannot be reached", async () => {
