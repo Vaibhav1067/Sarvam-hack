@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startCapture, type CaptureEvents } from "@/lib/recorder/capture";
-import { domError, fakeClock, installMicrophone, mic, FakeMicContext, settle } from "./fakes/microphone";
+import { domError, fakeClock, installMicrophone, mic, FakeMicContext, FakeStream, settle } from "./fakes/microphone";
 
 function listen() {
   return {
@@ -229,5 +229,19 @@ describe("startCapture when something goes wrong", () => {
     mic.recorders[0]!.stopByItself();
     expect(events.onError).toHaveBeenCalledExactlyOnceWith("failed");
     expect(events.onFinished).not.toHaveBeenCalled();
+  });
+});
+
+describe("startCapture on an iPhone", () => {
+  it("leaves the playback audio session, which would block the microphone", async () => {
+    const audioSession = { type: "playback" };
+    installMicrophone({ audioSession });
+    let typeWhenAsked = "";
+    mic.getUserMedia.mockImplementation(async () => {
+      typeWhenAsked = audioSession.type;
+      return new FakeStream();
+    });
+    await startCapture(listen()).ready;
+    expect(typeWhenAsked).toBe("auto");
   });
 });

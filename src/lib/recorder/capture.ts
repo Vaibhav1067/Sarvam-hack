@@ -30,6 +30,15 @@ const CONSTRAINTS: MediaStreamConstraints = {
 };
 const TICK_MS = 100;
 
+/**
+ * The player asks iPhones for a "playback" audio session so the silent switch does not mute
+ * the radio. Safari refuses the microphone in that mode, so it is handed back first.
+ */
+function allowRecording() {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = "auto";
+}
+
 export function startCapture(events: CaptureEvents): Capture {
   let cancelled = false;
   let stream: MediaStream | null = null;
@@ -82,6 +91,7 @@ export function startCapture(events: CaptureEvents): Capture {
     if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
       return events.onError("unsupported");
     }
+    allowRecording();
     try {
       context = new AudioContext();
       context.resume().catch(() => {});
