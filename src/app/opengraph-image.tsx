@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { SparrowShapes } from "@/components/Sparrow";
 import { LETTERS, WORDS } from "./og-outlines";
 
 export const alt = "Ghar FM, your family's own radio show, in everyone's language";
@@ -23,10 +24,6 @@ const VOICES: Circle[] = [
   { x: 790, y: 140, r: 118, colour: ORCHID, letter: "అ" },
   { x: 985, y: 215, r: 128, colour: YELLOW, letter: "অ" },
   { x: 1140, y: 110, r: 100, colour: GREEN, letter: "ಅ" },
-];
-const MARK: Circle[] = [
-  { x: 98, y: 415, r: 18, colour: PINK },
-  { x: 119, y: 415, r: 18, colour: YELLOW },
 ];
 
 /** What one ink gives over another: each channel multiplied. */
@@ -77,7 +74,7 @@ export default function OpenGraphImage() {
               />
             );
           })}
-          {overprint(MARK, "mark")}
+          <g transform="translate(76 385) scale(0.24) translate(-8 -26)">{SparrowShapes()}</g>
           {words(WORDS.name, 150, 428, 40)}
           {words(WORDS.first, 80, 515, 70)}
           {words(WORDS.second, 80, 592, 70)}
