@@ -4,9 +4,11 @@ import { callsToMember, claimCall, markNotPlaced, markRinging, type CallRow } fr
 import { familyResponse, findMember, type MemberRow } from "../db/families";
 import { translate } from "../sarvam/translate";
 import { ApiProblem } from "../server/http";
+import { limit } from "../server/limits";
+import { languageOfText } from "../typedLanguage";
 import { placeCall, VoiceError } from "./client";
 import { phoneSettings } from "./config";
-import { agentLanguageName, languageOfText } from "./languages";
+import { agentLanguageName } from "./languages";
 import { CALL_GAP_SECONDS, REFUSALS, refusalFor, type CallRefusal } from "./rules";
 import { webhookToken } from "./token";
 
@@ -32,6 +34,7 @@ export async function startStoryCall(caller: MemberRow, memberId: string, questi
   // The rules above have checked all three.
   if (!settings || !member?.phone) throw refuse("switched_off");
 
+  await limit("callByFamily", caller.family_id);
   // Written down before anything is sent, so that a second tap finds it.
   const call = await claimCall(caller.family_id, member.id, caller.id, CALL_GAP_SECONDS);
   if (!call) throw refuse("called_recently");
