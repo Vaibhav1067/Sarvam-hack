@@ -34,18 +34,41 @@ async function run<T>(mode: IDBTransactionMode, action: (store: IDBObjectStore) 
   }
 }
 
-export async function savePending({ blob, mimeType, durationMs }: PendingRecording): Promise<void> {
-  const stored: Stored = { bytes: await blob.arrayBuffer(), mimeType, durationMs };
-  await run("readwrite", (store) => store.put(stored, KEY));
+/**
+ * What this page last did, which is newer than anything on disk if a write failed. It is
+ * also all there is where IndexedDB does not work, such as some private modes.
+ * Undefined means this page has not saved or cleared anything yet.
+ */
+let memory: PendingRecording | null | undefined;
+
+export async function savePending(recording: PendingRecording): Promise<void> {
+  const { blob, mimeType, durationMs } = recording;
+  memory = { blob, mimeType, durationMs };
+  try {
+    const stored: Stored = { bytes: await blob.arrayBuffer(), mimeType, durationMs };
+    await run("readwrite", (store) => store.put(stored, KEY));
+  } catch {
+    // Memory has it, which covers a failed upload though not a reload.
+  }
 }
 
 export async function loadPending(): Promise<PendingRecording | null> {
-  const stored = await run<Stored | undefined>("readonly", (store) => store.get(KEY));
-  if (!stored) return null;
-  const { bytes, mimeType, durationMs } = stored;
-  return { blob: new Blob([bytes], { type: mimeType }), mimeType, durationMs };
+  if (memory !== undefined) return memory;
+  try {
+    const stored = await run<Stored | undefined>("readonly", (store) => store.get(KEY));
+    if (!stored) return null;
+    const { bytes, mimeType, durationMs } = stored;
+    return { blob: new Blob([bytes], { type: mimeType }), mimeType, durationMs };
+  } catch {
+    return null;
+  }
 }
 
 export async function clearPending(): Promise<void> {
-  await run("readwrite", (store) => store.delete(KEY));
+  memory = null;
+  try {
+    await run("readwrite", (store) => store.delete(KEY));
+  } catch {
+    // Nothing on disk could be reached, so there is nothing more to remove.
+  }
 }

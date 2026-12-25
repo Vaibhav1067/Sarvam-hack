@@ -43,3 +43,41 @@ describe("pending recording", () => {
     expect(await (await load()).loadPending()).toBeNull();
   });
 });
+
+describe("pending recording without a working IndexedDB", () => {
+  const throwing = {
+    open: () => {
+      throw new Error("SecurityError");
+    },
+  };
+  const erroring = {
+    open: () => {
+      const request = { error: new Error("InvalidStateError"), onerror: null as null | (() => void) };
+      queueMicrotask(() => request.onerror?.());
+      return request;
+    },
+  };
+
+  it.each([
+    ["is missing", undefined],
+    ["throws when opened, as in private mode", throwing],
+    ["fails to open", erroring],
+  ])("falls back to memory when IndexedDB %s", async (_, fake) => {
+    vi.stubGlobal("indexedDB", fake);
+    const { savePending, loadPending, clearPending } = await load();
+    await expect(savePending(note())).resolves.toBeUndefined();
+    expect(await loadPending()).toMatchObject({ durationMs: 9_000 });
+    await expect(clearPending()).resolves.toBeUndefined();
+    expect(await loadPending()).toBeNull();
+  });
+
+  it("returns the newer recording when only the write fails, such as when storage is full", async () => {
+    const pending = await load();
+    await pending.savePending(note());
+    vi.spyOn(IDBObjectStore.prototype, "put").mockImplementationOnce(() => {
+      throw new Error("QuotaExceededError");
+    });
+    await pending.savePending({ ...note(), durationMs: 4_000 });
+    expect((await pending.loadPending())!.durationMs).toBe(4_000);
+  });
+});
