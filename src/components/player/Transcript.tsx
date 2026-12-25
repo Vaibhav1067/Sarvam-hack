@@ -29,7 +29,7 @@ export function Transcript({ segments, colours, index, onPick }: {
     <ol
       ref={box}
       aria-label="What is being said"
-      className="relative -mx-5 h-[max(8.5rem,calc(75dvh-26.5rem))] overflow-y-auto px-2 pb-10 [mask-image:linear-gradient(transparent_6px,#000_14px_75%,transparent)] lg:h-72"
+      className="relative -mx-5 h-[max(8.5rem,calc(75dvh-26.5rem))] overflow-y-auto [scrollbar-width:none] px-2 pb-10 [mask-image:linear-gradient(transparent_6px,#000_14px_75%,transparent)] lg:h-72"
     >
       {segments.map((segment, i) => (
         <li key={segment.id}>
