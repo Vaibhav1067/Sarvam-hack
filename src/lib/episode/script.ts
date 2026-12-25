@@ -27,7 +27,8 @@ const Reply = z.object({
 
 /** The prompt asks for 25 words. The model counts loosely, so a few more are fine. */
 const LINE_WORDS = 32;
-const ANY_ID = /\b([mM]|n)\d{1,2}\b/g;
+/** Short ids as the model might speak them: m1, M1, n2. One digit, so the M25 road stays. */
+const ANY_ID = /\b[mMn][1-9]\b/g;
 
 /** A problem with the reply, worded so that the model can fix it. */
 class Unusable extends Error {}

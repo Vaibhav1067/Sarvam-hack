@@ -159,3 +159,10 @@ describe("a note that tries to give orders", () => {
     expect(JSON.parse(messages[1]!.content).notes[0]).toMatchObject({ transcript: trick, english: trick });
   });
 });
+
+describe("words that only look like ids", () => {
+  it("leaves them as they are", async () => {
+    answers(reply({ outro: "Wear an N95 on the M25 road." }));
+    expect((await writeScript(NOTES, scope)).outro).toBe("Wear an N95 on the M25 road.");
+  });
+});
