@@ -35,7 +35,7 @@ function flood(stage, t) {
   const hit = list.reduce((sum, { land }) => sum + wobble(t - land, 34, 9), 0);
   const pull = io(seg(t, -0.12, 0.95));
   stage.cam({
-    x: lerp(home.x - 20, 20, pull), y: lerp(home.y + 40, 0, pull) + hit * 7, dist: zoom(560, 2230, pull) - t * 12,
+    x: lerp(home.x - 20, 0, pull), y: lerp(home.y + 40, 0, pull) + hit * 7, dist: zoom(560, 2230, pull) - t * 12,
     yaw: lerp(-26, 5, soft(seg(t, 0, 4.7))), pitch: lerp(10, 2, soft(seg(t, 0, 4))), roll: lerp(-6, 0, pull), aperture: 9, focus: lerp(560, 2200, pull),
   });
   kavin(stage, t, list, { tilt: Math.sin(t * 3) * 6 + hit * 3 });
@@ -54,7 +54,7 @@ function flood(stage, t) {
 
 function quiet(stage, t) {
   const list = paragraph(stage), pop = t - 1.32, close = out(seg(t, 0, 0.32));
-  stage.cam({ x: lerp(20, 388, close), y: lerp(0, 395, close), dist: lerp(2120, 1240, close) - t * 34, yaw: lerp(5, -6, close), pitch: lerp(2, 8, close), aperture: 12 });
+  stage.cam({ x: lerp(0, 366, close), y: lerp(0, 395, close), dist: lerp(2120, 1240, close) - t * 34, yaw: lerp(5, -6, close), pitch: lerp(2, 8, close), aperture: 12 });
   // When he pops back, the whole paragraph is thrown off him.
   for (const { text, line, x, wide, i } of list) {
     const up = Math.max(0, pop - line * -0.012 - 0.03) * (1 + rand(i));
@@ -66,10 +66,10 @@ function quiet(stage, t) {
     person(stage, world, at(KX, FLOOR - lerp(56, R, e) - Math.sin(Math.PI * seg(pop, 0, 0.4)) * 90, 60 * e), R, YOURS, "அ", { squash: lerp(0.9, 0, e), tilt: -24 * out(seg(pop, 0.1, 0.4)) });
   }
   const say = seg(t, 0.38, 0.56);
-  stand(stage, at(660, 318, 4), "ம்ம்.", say, { size: 92 });
-  stand(stage, at(660, 386, 4), "Mm-hm.", say, { size: 38, weight: 600, color: SOFT });
-  stand(stage, at(-138, 436, 4), "15 words.", seg(t, 0.7, 0.9), { size: 62, align: "left" });
-  stand(stage, at(-138, 494, 4), "He understood 0.", seg(t, 0.86, 1.06), { size: 40, align: "left", weight: 700 });
+  stand(stage, at(660, 286, 4), "ம்ம்.", say, { size: 92 });
+  stand(stage, at(660, 352, 4), "Mm-hm.", say, { size: 38, weight: 600, color: SOFT });
+  stand(stage, at(-156, 436, 4), "15 words.", seg(t, 0.7, 0.9), { size: 62, align: "left" });
+  stand(stage, at(-156, 494, 4), "He understood 0.", seg(t, 0.86, 1.06), { size: 40, align: "left", weight: 700 });
 }
 
 const HINDI = "आज मैंने\nआम का अचार डाला है।\nबिल्कुल वैसा, जैसा\nतुम्हारे दादाजी को\nपसंद था।";
@@ -88,7 +88,7 @@ function lens(stage, t) {
   ENGLISH.forEach((line, i) => stage.text(at(60, -236 + i * 128, 1), line, { size: 112, align: "left", clip: [[x - 60, y + 236 - i * 128, r + 14, -1]], rect: [Math.max(-40, x - 60), -200, 1400, 200] }));
   dadi(stage, world, at(px, y, 40), r, { letter: null, size: 0.0001, squash: 0.02 * (1 - talk) });
   const words = at(px, y, 44), shift = (list) => list.map(([cx, cy, cr, keep]) => [cx - px, cy, cr, keep]);
-  stage.text(words, HINDI, { size: 93, lh: 1.34, clip: shift(outside) });
+  stage.text(words, HINDI, { size: 87, lh: 1.42, clip: shift(outside) });
   stage.text(words, TAMIL, { size: 70, lh: 1.55, clip: shift(over), a: 1 - dive * 1.2 });
   person(stage, world, at(x, y, 44 + (z - 44) * 0.02), r * (1 + talk * 0.012), YOURS, null, { shadow: 0.3 });
 }
