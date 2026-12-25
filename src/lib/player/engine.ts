@@ -46,8 +46,9 @@ export class EpisodeEngine {
   private output: AnalyserNode | null = null;
   private readonly listeners = new Set<() => void>();
 
-  private readonly clips = new Map<number, Promise<Clip>>();
-  private readonly measured = new Map<number, Omit<TimedPart, "segment">>();
+  /** Both are replaced, not cleared, so late work for an old episode writes nowhere. */
+  private clips = new Map<number, Promise<Clip>>();
+  private measured = new Map<number, Omit<TimedPart, "segment">>();
   /** The refresh in progress, shared by every download that fails while it runs. */
   private refreshing: Promise<boolean> | null = null;
 
@@ -89,6 +90,7 @@ export class EpisodeEngine {
 
   /** Call from a tap: the first one creates the audio context, which browsers require. */
   play = async (): Promise<void> => {
+    if (this.episode.segments.length === 0) return;
     const context = this.open();
     this.paused = false;
     this.resume(context);
@@ -119,6 +121,32 @@ export class EpisodeEngine {
     this.intro = playJingle(context, this.output!, at);
     return at + JINGLE_SECONDS;
   }
+
+  // -------------------------------------------------------------------------
+  // The episode
+  // -------------------------------------------------------------------------
+
+  /**
+   * A new copy of the same episode only brings new links. Another episode, or another
+   * language, stops the sound and waits at its first part for a tap.
+   */
+  setEpisode = (episode: Episode): void => {
+    if (this.isLoaded(episode)) return this.adopt(episode);
+    if (episode.id !== this.episode.id) this.introPlayed = false;
+    this.silence();
+    this.clips = new Map();
+    this.measured = new Map();
+    this.refreshing = null;
+    this.episode = episode;
+    this.index = 0;
+    this.started = false;
+    this.ended = false;
+    this.paused = false;
+    this.interrupted = false;
+    // The context stays: it was unlocked by a tap, which a new one would need again.
+    this.context?.suspend().catch(() => {});
+    this.emit();
+  };
 
   // -------------------------------------------------------------------------
   // The audio context
@@ -217,19 +245,20 @@ export class EpisodeEngine {
   // -------------------------------------------------------------------------
 
   private load(index: number): Promise<Clip> {
-    let clip = this.clips.get(index);
+    const { clips, measured } = this;
+    let clip = clips.get(index);
     if (!clip) {
       const segment = this.episode.segments[index]!;
-      clip = this.fetchClip(index, segment).then((buffer) => {
-        this.measured.set(index, measure(segment, buffer));
+      clip = this.fetchClip(segment, () => clips.delete(index)).then((buffer) => {
+        measured.set(index, measure(segment, buffer));
         return buffer;
       });
-      this.clips.set(index, clip);
+      clips.set(index, clip);
     }
     return clip;
   }
 
-  private async fetchClip(index: number, segment: Segment): Promise<Clip> {
+  private async fetchClip(segment: Segment, forget: () => void): Promise<Clip> {
     if (segment.audioUrl === null) return null;
     let bytes = await this.download(segment.audioUrl);
     if (!bytes) {
@@ -237,7 +266,7 @@ export class EpisodeEngine {
       if (link) bytes = await this.download(link);
     }
     if (!bytes) {
-      this.clips.delete(index); // The network may be back by the next visit.
+      forget(); // The network may be back by the next visit.
       return null;
     }
     try {
@@ -280,9 +309,23 @@ export class EpisodeEngine {
 
   /** Takes the new links from a fresh copy of the episode that is loaded. */
   private adopt(episode: Episode): void {
-    if (episode.id !== this.episode.id || episode.language !== this.episode.language) return;
+    if (!this.isLoaded(episode)) return;
+    // An equal copy changes nothing. Screens that build a new object on every render
+    // would otherwise be told to render again, for ever.
+    if (JSON.stringify(episode.segments) === JSON.stringify(this.episode.segments)) return;
+    episode.segments.forEach((segment, index) => {
+      // A part that had no audio before is worth loading now.
+      if (segment.audioUrl !== null && this.episode.segments[index]?.audioUrl === null) {
+        this.clips.delete(index);
+        this.measured.delete(index);
+      }
+    });
     this.episode = episode;
     this.emit();
+  }
+
+  private isLoaded(episode: Episode): boolean {
+    return episode.id === this.episode.id && episode.language === this.episode.language;
   }
 
   // -------------------------------------------------------------------------

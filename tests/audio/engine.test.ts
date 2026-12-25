@@ -623,3 +623,105 @@ describe("EpisodeEngine loudness", () => {
     expect(show.engine.getLevel()).toBe(0);
   });
 });
+
+describe("EpisodeEngine given another episode", () => {
+  const tamil = [{ name: "vanakkam" }, { name: "paatti" }, { name: "nandri" }];
+  const names = (show: ReturnType<typeof rig>) => show.context.sources.map((source) => source.buffer!.name);
+
+  function withTamil(extra = { language: "ta-IN" } as const) {
+    const show = rig(three);
+    tamil.forEach((part) => show.server.seconds.set(part.name, 3));
+    return { show, other: makeEpisode(tamil, extra) };
+  }
+
+  it("stops, and waits at the start of the new one for a tap", async () => {
+    const { show, other } = withTamil();
+    await show.begin();
+    show.engine.jumpTo(1);
+    await show.run(0.3);
+    show.engine.setEpisode(other);
+    await show.run(5);
+    expect(show.engine.getSnapshot()).toMatchObject({ state: "idle", index: 0, positionMs: 0 });
+    expect(show.engine.getSnapshot().segment?.speakerName).toBe("vanakkam");
+    expect(show.context.playing()).toEqual([]);
+
+    await show.begin();
+    expect(show.context.playing()).toEqual(["vanakkam"]);
+    // The context unlocked by the first tap is kept, and the jingle is not repeated.
+    expect(show.createContext).toHaveBeenCalledOnce();
+  });
+
+  it("does not repeat the jingle for a change of language", async () => {
+    const { show, other } = withTamil();
+    await show.begin();
+    const notes = show.context.oscillators.length;
+    show.engine.setEpisode(other);
+    await show.begin();
+    expect(show.context.oscillators).toHaveLength(notes);
+  });
+
+  it("plays the jingle for a different episode", async () => {
+    const show = rig(three);
+    await show.begin();
+    const notes = show.context.oscillators.length;
+    show.engine.setEpisode(makeEpisode(three, { id: "episode-2" }));
+    await show.begin();
+    expect(show.context.oscillators).toHaveLength(notes * 2);
+  });
+
+  it("starts where jumpTo says", async () => {
+    const { show, other } = withTamil();
+    await show.begin();
+    show.engine.setEpisode(other);
+    show.engine.jumpTo(2);
+    await show.begin();
+    expect(show.context.playing()).toEqual(["nandri"]);
+  });
+
+  it("never plays a clip of the old one that arrives late", async () => {
+    const { show, other } = withTamil();
+    const release = show.server.hold(show.episode.segments[0]!.audioUrl!);
+    await show.engine.play();
+    show.engine.setEpisode(other);
+    release();
+    await show.run(4);
+    expect(names(show)).toEqual([]);
+    await show.begin();
+    expect(names(show)).toEqual(["vanakkam", "paatti"]);
+  });
+
+  it("carries on through a new copy of the same one, using its links", async () => {
+    const show = rig(three);
+    await show.begin();
+    show.engine.setEpisode(makeEpisode(three, {}, 2));
+    await show.run(0.2);
+    expect(show.state()).toBe("playing");
+    expect(show.context.playing()).toEqual(["welcome"]);
+    await show.until(() => show.engine.getSnapshot().index === 1);
+    expect(show.server.fetch).toHaveBeenLastCalledWith(url("goodbye", 2));
+  });
+
+  it("says nothing to subscribers about an identical copy", async () => {
+    const show = rig(three);
+    const listener = vi.fn();
+    show.engine.subscribe(listener);
+    show.engine.setEpisode(makeEpisode(three));
+    expect(listener).not.toHaveBeenCalled();
+  });
+
+  it("plays a part whose audio was made after listening began", async () => {
+    const parts = [{ name: "welcome" }, { name: "asha" }, { name: "goodbye", audio: false }];
+    const show = rig(parts);
+    await show.engine.play();
+    await show.run(0.2);
+    show.engine.setEpisode(makeEpisode([parts[0]!, parts[1]!, { name: "goodbye" }]));
+    await show.until(() => show.state() === "ended");
+    expect(names(show)).toContain("goodbye");
+  });
+
+  it("does nothing when asked to play an episode with no parts yet", async () => {
+    const show = rig([]);
+    await show.engine.play();
+    expect(show.engine.getSnapshot()).toMatchObject({ state: "idle", segment: null, durationMs: 0 });
+  });
+});
