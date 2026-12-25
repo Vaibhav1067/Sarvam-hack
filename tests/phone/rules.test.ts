@@ -9,6 +9,7 @@ const facts = (change: Partial<CallFacts> = {}): CallFacts => ({
   familyId: "rao",
   member: asha,
   allowlist: "+919876543210",
+  now: new Date("2026-12-25T11:00:00+05:30"),
   ...change,
 });
 
@@ -37,6 +38,17 @@ describe("who may be called", () => {
 
   it("finds the number in a list written with spaces", () => {
     expect(refusalFor(facts({ allowlist: "+919812345678, +91 98765 43210" }))).toBeNull();
+  });
+
+  it.each([
+    ["08:59", "quiet_hours"],
+    ["09:00", null],
+    ["19:59", null],
+    ["20:00", "quiet_hours"],
+    ["23:30", "quiet_hours"],
+    ["00:15", "quiet_hours"],
+  ])("at %s in India answers %s", (time, expected) => {
+    expect(refusalFor(facts({ now: new Date(`2026-12-25T${time}:00+05:30`) }))).toBe(expected);
   });
 
   it("gives every refusal its own sentence that says what to do", () => {
