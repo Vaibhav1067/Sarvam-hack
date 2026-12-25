@@ -49,6 +49,10 @@ async function main() {
       APP_URL: `http://localhost:${port}`,
       DAILY_CREDIT_LIMIT: "1000",
       PHONE_AGENT_ENABLED: "false",
+      VIDEO_WISHES_ENABLED: "true",
+      // Stand-ins that only the fake dubbing service ever sees.
+      DUB_VOICE_FEMALE: "offline-female",
+      DUB_VOICE_MALE: "offline-male",
       NEXT_PUBLIC_USE_MOCKS: "false",
     },
   });
