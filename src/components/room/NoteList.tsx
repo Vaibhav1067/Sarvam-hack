@@ -55,7 +55,7 @@ export function NoteList({ notes, members, me, now, onChanged }: Props) {
             {speaker ? `${speaker.relation}, ${speaker.name}` : "Someone in the family"}
           </span>
           <span className="shrink-0 text-base text-fg-soft">
-            {day(note.createdAt)} · {clock(note.durationMs)}
+            {day(note.createdAt)}, {clock(note.durationMs)}
           </span>
         </p>
         {note.transcript ? (
