@@ -42,16 +42,18 @@ const PLAYER = "main .isolate[class*='d:'] > div";
 const SHOTS = [
   ["home", "/", { "/api/families/me": null }, hide(".gather"), rects(".gather")],
   ["room-quiet", "/room", { "/api/notes": { notes: [] } }, hide(ROOM), rects(ROOM)],
+  ["room-dadi", "/room", { "/api/notes": { notes: [notes[0]] } }, hide(ROOM), rects(ROOM)],
+  ["room-you", "/room", { "/api/notes": { notes: [notes[0], notes[2]] } }, hide(ROOM), rects(ROOM)],
   ["room-full", "/room", {}, hide(ROOM), rects(ROOM)],
   ["record", "/record", {}, hide(`${STAGE}`), rects(STAGE)],
   ["recording", "/record", {}, `${tap("Record", 1800)}${hide(STAGE)}${hide("main p[aria-hidden]")}`, `[...${rects(STAGE)}, ...${rects("main p[aria-hidden] span")}]`],
-  ["making", `/episode/${ID}`, { advance: { progress: progress(4) } }, hide("main .isolate, progress"), rects("main .isolate, progress")],
+  ["making", `/episode/${ID}`, { advance: { progress: progress(4) } }, hide("main .isolate, progress, main p"), rects("main .isolate, progress, main p")],
   ["player-host", "/demo", {}, `${tap("தமிழ்", 1800)}${QUIET}${hide(PLAYER)}`, rects(PLAYER)],
   ["player-real", "/demo", {}, `${tap("தமிழ்", 1800)}${tap("आज मैंने", 700)}${QUIET}${hide(PLAYER)}`, rects(PLAYER)],
   ["player-yours", "/demo", {}, `${tap("தமிழ்", 1800)}${tap("மாங்காய்", 700)}${QUIET}${hide(PLAYER)}`, rects(PLAYER)],
   ["letter", "/letter", {}, hide("main .isolate > *"), rects("main .isolate > *")],
   ["letter-read", "/letter", { "/api/notes": { notes: [letter] }, letters: { note: { ...letter, status: "ready", transcript: "प्रिय मीरा,\nआम का\nअचार", languageCode: "hi-IN" } } }, `await new Promise((r) => setTimeout(r, 3500));${hide("main p[lang]")}`, rects("main p[lang]")],
-  ["wish", "/wishes", { "/api/wishes": { enabled: true, wishes: [wish] } }, `${hide("li button[aria-label], main video")} window.scrollTo(0, 400);`, rects("li > *")],
+  ["wish", "/wishes", { "/api/wishes": { enabled: true, wishes: [wish] } }, `${hide("li button[aria-label], main video")} window.scrollTo(0, 400);`, `[...${rects("li > *")}, ...${rects("li button")}]`],
   ["call", "/demo", {}, `${tap("தமிழ்", 1800)}${tap("Skip to who", 900)}${hide("main .isolate > *")}`, rects("main .isolate > *")],
 ];
 

@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Ghar FM, the film</title>
+<style>
+  body { margin: 0; background: #ddd; display: grid; place-items: center; min-height: 100vh; }
+  canvas { width: min(100vw, 177.7vh); }
+</style>
+<canvas></canvas>
+<script type="module">
+  import { Stage } from "./stage.js";
+  import { drawFilm, SCENES, SECONDS } from "./film.js";
+  const stage = new Stage(document.querySelector("canvas"));
+  window.ready = stage.load("./assets/").then(() => ({ seconds: SECONDS, scenes: SCENES.map(({ id, start, length }) => ({ id, start, length })) }));
+  /** render.mjs calls this. Raw pixels go straight to ffmpeg. */
+  window.render = async ({ times, width, height, samples, fps, to }) => {
+    stage.size(width, height);
+    const pixels = new Uint8Array(width * height * 4), gl = stage.gl;
+    for (const [i, t] of times.entries()) {
+      drawFilm(stage, t, { samples, shutter: 0.55 / fps, seed: Math.round(t * 30) });
+      gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      const answer = await fetch(`${to}?frame=${i}`, { method: "POST", body: pixels });
+      if (!answer.ok) throw new Error(await answer.text());
+    }
+    return gl.getError();
+  };
+  // Opened by hand, it plays in real time without sound. ?t=12.5 shows one moment.
+  if (!navigator.webdriver && !location.search.includes("render")) {
+    await window.ready;
+    stage.size(1280, 720);
+    const still = new URLSearchParams(location.search).get("t"), begin = performance.now();
+    const loop = () => {
+      drawFilm(stage, still === null ? ((performance.now() - begin) / 1000) % SECONDS : Number(still), { samples: still === null ? 4 : 32 });
+      if (still === null) requestAnimationFrame(loop);
+    };
+    loop();
+  }
+</script>
