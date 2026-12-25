@@ -2,10 +2,10 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { webhookToken } from "@/lib/phone/token";
 import { createWorld, type World } from "../helpers/world";
 import { PHONE_ENV, stubPhoneEnv } from "./env";
-import { ASHA_PHONE } from "./family";
+import { ASHA_PHONE, phoneFamily } from "./family";
 import { GET as listNotes } from "@/app/api/notes/route";
-import { GET as listCalls } from "@/app/api/calls/route";
-import { CallsResponse, NotesResponse } from "@/lib/contract";
+import { GET as listCalls, POST as place } from "@/app/api/calls/route";
+import { CallResponse, CallsResponse, NotesResponse } from "@/lib/contract";
 import { sarvamError } from "../../scripts/offline/fake-sarvam";
 import { call } from "../helpers/api";
 import transcript from "./fixtures/transcript.json";
@@ -197,5 +197,75 @@ describe("when someone sounds unwell or upset", () => {
     const { metadata } = await placedCall(voice);
     await deliver(result(metadata, variables({ share_consent: "false", needs_family_call: "true" })));
     expect(await rows("calls")).toMatchObject([{ status: "declined", needs_family_call: true }]);
+  });
+});
+
+describe("delivering a result again", () => {
+  const snapshot = async () => ({ calls: await rows("calls"), notes: await rows("notes") });
+
+  it("answers 200 and changes nothing, even if it now says something else", async () => {
+    const { metadata } = await placedCall(voice);
+    voice.messages = heard();
+    await deliver(result(metadata));
+    const first = await snapshot();
+    vi.setSystemTime(new Date("2026-12-25T11:10:00+05:30"));
+    for (const again of [result(metadata), result(metadata, { status: "failed" })]) {
+      expect((await deliver(again)).status).toBe(200);
+    }
+    expect(await snapshot()).toEqual(first);
+    expect(voice.transcripts()).toHaveLength(1);
+  });
+
+  it("creates one note when two deliveries arrive at the same moment", async () => {
+    const { metadata } = await placedCall(voice);
+    voice.messages = heard();
+    const responses = await Promise.all([deliver(result(metadata)), deliver(result(metadata))]);
+    expect(responses.map((r) => r.status)).toEqual([200, 200]);
+    expect(await rows("notes")).toHaveLength(1);
+    expect(voice.transcripts()).toHaveLength(1);
+  });
+
+  it("answers 500 when our work fails, keeps nothing half made, and finishes next time", async () => {
+    const { cookie, metadata } = await placedCall(voice);
+    voice.messages = heard();
+    world.sarvam.override = () => sarvamError(400, "invalid_request_error");
+    const failed = await deliver(result(metadata));
+    expect(failed.status).toBe(500);
+    expect(await failed.text()).toBe("");
+    expect(await rows("notes")).toEqual([]);
+    expect(await rows("calls")).toMatchObject([
+      { status: "ringing", result_claimed_at: null, result_saved_at: null, transcript: null },
+    ]);
+
+    world.sarvam.override = null;
+    expect((await deliver(result(metadata))).status).toBe(200);
+    expect(await notesOf(cookie)).toMatchObject([{ status: "ready", transcriptEn: `[en] ${STORY} ${MORE}` }]);
+  });
+
+  it("finishes the work of a delivery that died halfway", async () => {
+    const { callId, familyId, asha, metadata } = await placedCall(voice);
+    voice.messages = heard();
+    await world.db.query(
+      "insert into notes (id, family_id, member_id, source, status) values ($1, $2, $3, 'phone', 'transcribing')",
+      [callId, familyId, asha.id],
+    );
+    await world.db.query("update calls set result_claimed_at = $1", ["2026-12-25T05:00:00Z"]);
+    expect((await deliver(result(metadata))).status).toBe(200);
+    expect(await rows("notes")).toMatchObject([{ id: callId, status: "ready" }]);
+  });
+
+  it("keeps a result that arrives before the request that placed the call has finished", async () => {
+    const family = await phoneFamily();
+    voice.messages = heard();
+    voice.override = async (request) => {
+      if (!request.path.endsWith("/outbounds")) return undefined;
+      const { metadata } = (request.body as { webhook_config: { metadata: { call_id: string; token: string } } }).webhook_config;
+      expect((await deliver(result(metadata))).status).toBe(200);
+      return Response.json({ attempt_id: "attempt-1" });
+    };
+    const response = await call(place, { cookie: family.cookie, body: { memberId: family.asha.id, question: "What did you cook?" } });
+    expect(CallResponse.parse(await response.json()).call.status).toBe("completed");
+    expect(await rows("calls")).toMatchObject([{ status: "completed", attempt_id: "attempt-1" }]);
+    expect(await rows("notes")).toHaveLength(1);
   });
 });
