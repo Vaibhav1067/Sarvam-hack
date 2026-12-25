@@ -177,8 +177,13 @@ export class EpisodeEngine {
   }
 
   private async fetchClip(segment: Segment): Promise<Clip> {
-    const response = await this.options.fetch(segment.audioUrl!);
-    return this.context!.decodeAudioData(await response.arrayBuffer());
+    if (segment.audioUrl === null) return null;
+    const response = await this.options.fetch(segment.audioUrl);
+    try {
+      return await this.context!.decodeAudioData(await response.arrayBuffer());
+    } catch {
+      return null; // A format this phone cannot read. The words are still on screen.
+    }
   }
 
   // -------------------------------------------------------------------------

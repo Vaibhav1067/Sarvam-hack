@@ -357,3 +357,56 @@ describe("EpisodeEngine skipping", () => {
     expect(show.context.playing()).toEqual(["asha"]);
   });
 });
+
+describe("EpisodeEngine parts without sound", () => {
+  const tenWords = "one two three four five six seven eight nine ten";
+
+  it("shows a part with no audio link for a reading time, then carries on", async () => {
+    const show = rig([{ name: "welcome" }, { name: "note", audio: false, text: tenWords }, { name: "goodbye" }]);
+    await show.begin();
+    await show.until(() => show.engine.getSnapshot().index === 1);
+    expect(show.engine.getSnapshot()).toMatchObject({ isTextOnly: true, state: "playing" });
+    await show.run(3.8);
+    expect(show.engine.getSnapshot().index).toBe(1);
+    expect(show.context.playing()).toEqual([]);
+    await show.until(() => show.engine.getSnapshot().index === 2, 2);
+    expect(show.context.playing()).toEqual(["goodbye"]);
+    expect(show.engine.getSnapshot().isTextOnly).toBe(false);
+    expect(show.server.asked()).toEqual(["welcome", "goodbye"]);
+  });
+
+  it.each([
+    ["cannot be decoded", { name: "bad", seconds: 0 }],
+    ["ends before the wanted stretch begins", { name: "bad", seconds: 2, startMs: 5_000 }],
+  ])("shows a part as text when its clip %s", async (_, bad) => {
+    const show = rig([bad, { name: "goodbye" }]);
+    await show.engine.play();
+    await show.run(0.2);
+    expect(show.engine.getSnapshot()).toMatchObject({ index: 0, isTextOnly: true });
+    await show.until(() => show.context.playing().length > 0);
+    expect(show.context.playing()).toEqual(["goodbye"]);
+  });
+
+  it("reaches the end when the last part is only text", async () => {
+    const show = rig([{ name: "welcome" }, { name: "goodbye", audio: false }]);
+    await show.begin();
+    await show.until(() => show.state() === "ended");
+    expect(show.engine.getSnapshot()).toMatchObject({ index: 1, isTextOnly: true });
+  });
+
+  it("holds the reading time while paused", async () => {
+    const show = rig([{ name: "note", audio: false }, { name: "goodbye" }]);
+    await show.engine.play();
+    await show.run(3.5);
+    show.engine.pause();
+    await show.run(30);
+    expect(show.engine.getSnapshot()).toMatchObject({ index: 0, state: "paused" });
+    await show.engine.play();
+    await show.until(() => show.engine.getSnapshot().index === 1);
+  });
+
+  it("says a part is text only before it is reached", async () => {
+    const show = rig([{ name: "note", audio: false }]);
+    expect(show.engine.getSnapshot().isTextOnly).toBe(true);
+  });
+});
