@@ -12,7 +12,7 @@ describe("GET /api/health", () => {
     const response = await GET();
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
-      ok: true, checks: { database: true, sarvamKey: true, session: true, appUrl: true }, phoneAgent: "off",
+      ok: true, checks: { database: true, sarvamKey: true, session: true, appUrl: true }, phoneAgent: "off", videoWishes: "off",
     });
     expect(world.sarvam.calls).toHaveLength(0);
   });
@@ -34,6 +34,16 @@ describe("GET /api/health", () => {
     // A secret that could be guessed counts as none, so no call would go out.
     stubPhoneEnv({ SARVAM_WEBHOOK_SECRET: "short" });
     expect(await phoneAgent()).toBe("incomplete");
+  });
+
+  it("says whether video wishes could really be dubbed", async () => {
+    const videoWishes = async () => (await (await GET()).json()).videoWishes;
+    vi.stubEnv("VIDEO_WISHES_ENABLED", "true");
+    vi.stubEnv("DUB_VOICE_FEMALE", "test-female");
+    vi.stubEnv("DUB_VOICE_MALE", "test-male");
+    expect(await videoWishes()).toBe("ready");
+    vi.stubEnv("DUB_VOICE_MALE", "");
+    expect(await videoWishes()).toBe("incomplete");
   });
 
   it("notices when the database cannot be reached", async () => {
