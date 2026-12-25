@@ -53,6 +53,28 @@ export async function markRinging(id: string, attemptId: string): Promise<CallRo
   return unwrap(await db().from("calls").select().eq("id", id).single<CallRow>());
 }
 
+export async function findCallById(id: string): Promise<CallRow | null> {
+  return unwrap(await db().from("calls").select().eq("id", id).maybeSingle<CallRow>());
+}
+
+/** Takes the call for one delivery of its result. Null when another has it, or it is saved. */
+export async function claimCallResult(id: string, staleSeconds: number): Promise<CallRow | null> {
+  const claimed = unwrap(await db().rpc("claim_call_result", { p_call: id, p_stale_seconds: staleSeconds })) as CallRow[];
+  return claimed[0] ?? null;
+}
+
+/** Lets a later delivery try again. */
+export async function releaseCallResult(id: string): Promise<void> {
+  unwrap(await db().from("calls").update({ result_claimed_at: null }).eq("id", id));
+}
+
+export async function saveCallResult(
+  id: string,
+  change: Pick<CallRow, "status"> & Partial<Pick<CallRow, "attempt_id" | "interaction_id" | "transcript" | "needs_family_call">>,
+): Promise<void> {
+  unwrap(await db().from("calls").update({ ...change, result_saved_at: new Date().toISOString() }).eq("id", id));
+}
+
 export const toCall = (row: CallRow): Call => ({
   id: row.id,
   memberId: row.member_id,
