@@ -1,6 +1,8 @@
-import type { Language, NewMember } from "@/lib/contract";
+import { POST as advanceRoute } from "@/app/api/episodes/[id]/advance/route";
+import { POST as createRoute } from "@/app/api/episodes/route";
+import { EpisodeProgressResponse, type Language, type NewMember } from "@/lib/contract";
 import { toneWav } from "../../scripts/offline/tone";
-import { createFamily, joinFamily, person } from "../helpers/api";
+import { call, createFamily, joinFamily, person } from "../helpers/api";
 import type { World } from "../helpers/world";
 
 export const WORDS: Partial<Record<Language, { transcript: string; english: string }>> = {
@@ -52,3 +54,19 @@ export async function addNote(world: World, speaker: Person, change: NoteChange 
 
 export const rows = async <T = Record<string, unknown>>(world: World, sql: string, params: unknown[] = []) =>
   (await world.db.query<T>(sql, params)).rows;
+
+export const advance = (who: Person, episodeId: string, body: unknown = { language: who.language }) =>
+  call(advanceRoute, { cookie: who.cookie, body }, { id: episodeId });
+
+export const progressOf = async (response: Response) => {
+  if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`);
+  return EpisodeProgressResponse.parse(await response.json()).progress;
+};
+
+/** A family with one note from each speaker, and an episode that has not been advanced yet. */
+export async function newEpisode(world: World) {
+  const { dadi, appa } = await twoSpeakers();
+  const notes = [await addNote(world, dadi, { minutesAgo: 2 }), await addNote(world, appa)];
+  const id = (await progressOf(await call(createRoute, { cookie: dadi.cookie, method: "POST" }))).id;
+  return { dadi, appa, notes, id };
+}

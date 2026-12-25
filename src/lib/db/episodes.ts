@@ -58,3 +58,36 @@ export async function listSegments(episodeId: string): Promise<SegmentRow[]> {
   return unwrap(await db().from("episode_segments").select().eq("episode_id", episodeId)
     .order("language").order("position").returns<SegmentRow[]>());
 }
+
+/** An episode, only if it belongs to this family. */
+export async function findEpisode(id: string, familyId: string): Promise<EpisodeRow | null> {
+  return unwrap(await db().from("episodes").select().eq("id", id).eq("family_id", familyId).maybeSingle<EpisodeRow>());
+}
+
+/** The notes of an episode, in the order they were recorded. */
+export async function episodeNotes(episode: Pick<EpisodeRow, "id" | "family_id">): Promise<NoteRow[]> {
+  const links = unwrap(await db().from("episode_notes").select("note_id").eq("episode_id", episode.id)
+    .returns<{ note_id: string }[]>());
+  return familyNotesByIds(episode.family_id, links.map((link) => link.note_id));
+}
+
+/** Lets one request write the script. False when someone else is doing it. */
+export async function claimScript(episodeId: string, staleSeconds: number): Promise<boolean> {
+  const claimed = unwrap(await db().rpc("claim_script", { p_episode: episodeId, p_stale_seconds: staleSeconds }));
+  return (claimed as EpisodeRow[]).length > 0;
+}
+
+/** Changes an episode, but only while it is still in the status we saw. */
+export async function updateEpisode(
+  id: string, whileStatus: EpisodeStatus, change: Partial<EpisodeRow>,
+): Promise<void> {
+  unwrap(await db().from("episodes").update(change).eq("id", id).eq("status", whileStatus));
+}
+
+/** Puts in the whole plan, replacing whatever an earlier try left behind. */
+export async function replaceSegments(
+  episodeId: string, segments: Omit<SegmentRow, "id" | "attempts" | "claimed_at" | "error" | "episode_id">[],
+): Promise<void> {
+  unwrap(await db().from("episode_segments").delete().eq("episode_id", episodeId));
+  unwrap(await db().from("episode_segments").insert(segments.map((s) => ({ ...s, episode_id: episodeId }))));
+}

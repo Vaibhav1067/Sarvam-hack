@@ -1,16 +1,14 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { POST as create } from "@/app/api/episodes/route";
-import { EpisodeProgressResponse } from "@/lib/contract";
 import { call } from "../helpers/api";
 import { createWorld, type World } from "../helpers/world";
-import { addNote, rows, startFamily, twoSpeakers, type Person } from "./helpers";
+import { addNote, progressOf, rows, startFamily, twoSpeakers, type Person } from "./helpers";
 
 let world: World;
 beforeAll(async () => { world = await createWorld(); }, 60_000);
 beforeEach(() => world.reset());
 
 const make = (who: Person, body?: unknown) => call(create, { cookie: who.cookie, body, method: "POST" });
-const progressOf = async (response: Response) => EpisodeProgressResponse.parse(await response.json()).progress;
 const notesOf = async (episodeId: string) =>
   (await rows<{ note_id: string }>(world, "select note_id from episode_notes where episode_id = $1", [episodeId]))
     .map((r) => r.note_id).sort();
