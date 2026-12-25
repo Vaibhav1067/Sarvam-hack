@@ -72,7 +72,7 @@ export function createFakeSarvam(): FakeSarvam {
         : ((await request.json()) as Record<string, unknown>);
       const call = { path: new URL(request.url).pathname, body };
       fake.calls.push(call);
-      const reply = (await fake.override?.(call)) ?? answer(call);
+      const reply = (await fake.override?.(call)) ?? (await answer(call));
       return Response.json(reply.body, { status: reply.status ?? 200, headers: reply.headers });
     },
   };
