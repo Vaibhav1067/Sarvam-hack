@@ -6,6 +6,11 @@ export type NoteRow = {
   id: string; family_id: string; member_id: string; source: NoteSource; audio_path: string | null;
   duration_ms: number; transcript: string | null; transcript_en: string | null; language_code: string | null;
   status: NoteStatus; error: string | null; created_at: string;
+  /** Letters only: the photo, and the Document AI job that is reading it. */
+  photo_path: string | null; job_id: string | null;
+  needs_call: boolean;
+  /** What the note is about, as numbers, for finding it again by meaning. */
+  embedding: number[] | null;
 };
 
 export async function insertNote(
@@ -53,6 +58,7 @@ export const toNote = (row: NoteRow, used: Set<string>): Note => ({
   transcriptEn: row.transcript_en,
   languageCode: row.language_code,
   isNew: !used.has(row.id),
+  needsCall: row.needs_call,
   createdAt: new Date(row.created_at).toISOString(),
 });
 

@@ -11,9 +11,10 @@ import { z } from "zod";
 // Shared values
 // ---------------------------------------------------------------------------
 
-/** Languages a member can choose to listen in. */
+/** Languages a member can choose to listen in: every language that Bulbul speaks. */
 export const LANGUAGES = [
-  "hi-IN", "en-IN", "ta-IN", "te-IN", "kn-IN", "mr-IN", "bn-IN", "gu-IN", "pa-IN",
+  "hi-IN", "en-IN", "ta-IN", "te-IN", "kn-IN", "mr-IN", "bn-IN", "gu-IN", "pa-IN", "ml-IN",
+  "od-IN",
 ] as const;
 export const Language = z.enum(LANGUAGES);
 export type Language = z.infer<typeof Language>;
@@ -25,8 +26,11 @@ export type VoiceGender = z.infer<typeof VoiceGender>;
 export const NoteStatus = z.enum(["uploaded", "transcribing", "ready", "failed"]);
 export type NoteStatus = z.infer<typeof NoteStatus>;
 
-/** "recording" came from the app. "phone" came from a call with the voice agent. */
-export const NoteSource = z.enum(["recording", "phone"]);
+/**
+ * "recording" came from the app. "phone" came from a call with the voice agent. "letter" is a
+ * photo of something written, such as an old letter or a recipe. Only a recording has sound.
+ */
+export const NoteSource = z.enum(["recording", "phone", "letter"]);
 export type NoteSource = z.infer<typeof NoteSource>;
 
 export const EpisodeStatus = z.enum(["scripting", "voicing", "ready", "failed"]);
@@ -43,6 +47,8 @@ export type SegmentKind = z.infer<typeof SegmentKind>;
 
 /** Longest recording we accept. Saaras refuses anything over 30 seconds. */
 export const MAX_NOTE_MS = 28_000;
+/** Longest video wish. Dubbing is paid by the second, for every language. */
+export const MAX_WISH_MS = 15_000;
 /** Shorter than this is almost always an accidental tap. */
 export const MIN_NOTE_MS = 1_500;
 export const MIN_EPISODE_NOTES = 2;
@@ -153,6 +159,8 @@ export const Note = z.object({
   languageCode: z.string().nullable(),
   /** False once the note has been used in an episode. */
   isNew: z.boolean(),
+  /** True when this person sounded unwell, upset or in danger. Show "Please call [name] now". */
+  needsCall: z.boolean(),
   createdAt: Timestamp,
 });
 export type Note = z.infer<typeof Note>;
@@ -175,6 +183,66 @@ export type NoteResponse = z.infer<typeof NoteResponse>;
 /** GET /api/notes. Newest first. */
 export const NotesResponse = z.object({ notes: z.array(Note) });
 export type NotesResponse = z.infer<typeof NotesResponse>;
+
+// ---------------------------------------------------------------------------
+// Letters: a photo of something written
+// ---------------------------------------------------------------------------
+
+// POST /api/letters takes multipart form data: "photo", a JPEG, PNG or WebP image of up to 4 MB.
+// Returns NoteResponse with source "letter" and status "transcribing".
+// POST /api/letters/[id]/advance looks whether it has been read. Returns NoteResponse. The
+// browser calls it every few seconds until the status is "ready" or "failed".
+
+// ---------------------------------------------------------------------------
+// Speaking instead of typing
+// ---------------------------------------------------------------------------
+
+/**
+ * POST /api/dictate takes the same multipart form as POST /api/notes. The recording is not
+ * kept. The text is tidy: no "um", and with punctuation. It is empty when nothing was heard.
+ */
+export const DictateResponse = z.object({ text: z.string(), languageCode: z.string().nullable() });
+export type DictateResponse = z.infer<typeof DictateResponse>;
+
+// ---------------------------------------------------------------------------
+// Video wishes
+// ---------------------------------------------------------------------------
+
+export const WishStatus = z.enum(["uploaded", "dubbing", "ready", "failed"]);
+export type WishStatus = z.infer<typeof WishStatus>;
+
+export const Wish = z.object({
+  id: Id,
+  memberId: Id,
+  status: WishStatus,
+  /** Why it failed, in words for the person. Null unless status is "failed". */
+  error: z.string().nullable(),
+  /** The video as it was recorded. A signed link that expires. */
+  originalUrl: z.string().nullable(),
+  /** The same video dubbed into my language. Null when it is not ready, or needs no dub. */
+  dubbedUrl: z.string().nullable(),
+  createdAt: Timestamp,
+});
+export type Wish = z.infer<typeof Wish>;
+
+/** POST /api/wishes takes multipart form data: "video", up to 4 MB, and "durationMs". */
+export const CreateWishFields = z.object({
+  durationMs: z.coerce
+    .number()
+    .int()
+    .min(MIN_NOTE_MS, "That was very short. Please record for a few seconds.")
+    .max(MAX_WISH_MS + 500, "Please keep it under 15 seconds."),
+});
+/** Returned by POST /api/wishes and POST /api/wishes/[id]/advance. */
+export const WishResponse = z.object({ wish: Wish });
+export type WishResponse = z.infer<typeof WishResponse>;
+/** GET /api/wishes, newest first, and DELETE /api/wishes/[id], which removes it for everyone. */
+export const WishesResponse = z.object({
+  /** False hides the whole feature, because dubbing costs much more than anything else. */
+  enabled: z.boolean(),
+  wishes: z.array(Wish),
+});
+export type WishesResponse = z.infer<typeof WishesResponse>;
 
 // ---------------------------------------------------------------------------
 // Episodes

@@ -12,6 +12,8 @@ describe("the language a question was typed in", () => {
     ["আজ কী রান্না করলেন?", "en-IN", "bn-IN"],
     ["આજે તમે શું બનાવ્યું?", "en-IN", "gu-IN"],
     ["ਅੱਜ ਤੁਸੀਂ ਕੀ ਬਣਾਇਆ?", "en-IN", "pa-IN"],
+    ["ഇന്ന് എന്താണ് പാചകം ചെയ്തത്?", "en-IN", "ml-IN"],
+    ["ଆଜି କଣ ରାନ୍ଧିଲେ?", "en-IN", "od-IN"],
     ["2026 ??", "kn-IN", "kn-IN"],
   ] as const)("reads %s from its letters", (text, writer, expected) => {
     expect(languageOfText(text, writer)).toBe(expected);
