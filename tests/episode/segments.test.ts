@@ -83,3 +83,21 @@ describe("segments for a listener who speaks another language", () => {
     });
   });
 });
+
+describe("a note from a phone call, which has no recording", () => {
+  const PHONE: PlanNote = { ...HINDI, audioPath: null, durationMs: 0 };
+  const spoken = (language: "hi-IN" | "ta-IN") =>
+    planSegments(SCRIPT, [PHONE, TAMIL], language).filter((s) => s.noteId === "hindi" && s.kind !== "host");
+
+  it("is spoken in the same language from the words themselves", () => {
+    expect(spoken("hi-IN")).toEqual([expect.objectContaining({
+      kind: "translated_voice", status: "pending", text: "अचार बनाया।", sourceText: "अचार बनाया।", sourceLanguage: "hi-IN",
+    })]);
+  });
+
+  it("is spoken translated to everyone else", () => {
+    expect(spoken("ta-IN")).toEqual([expect.objectContaining({
+      kind: "translated_voice", sourceText: "अचार बनाया।", sourceLanguage: "hi-IN", text: "I made pickle.",
+    })]);
+  });
+});
