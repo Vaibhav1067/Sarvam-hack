@@ -340,14 +340,21 @@ export class EpisodeEngine {
     // An equal copy changes nothing. Screens that build a new object on every render
     // would otherwise be told to render again, for ever.
     if (sameParts(episode, this.episode)) return;
-    episode.segments.forEach((segment, index) => {
-      // A part that had no audio before is worth loading now.
-      if (segment.audioUrl !== null && this.episode.segments[index]?.audioUrl === null) {
-        this.clips.delete(index);
-        this.measured.delete(index);
-      }
-    });
+    // Parts that had no audio before are worth loading now.
+    const arrived = episode.segments.flatMap((segment, index) =>
+      segment.audioUrl !== null && this.episode.segments[index]?.audioUrl === null ? [index] : [],
+    );
     this.episode = episode;
+    for (const index of arrived) {
+      this.clips.delete(index);
+      // The words already on screen stay until the part is left.
+      if (index !== this.current?.index) this.measured.delete(index);
+    }
+    // Line the next part up again if it was waiting as text.
+    if (this.current && this.queued && arrived.includes(this.queued.index)) {
+      this.queued = null;
+      void this.queueNext(this.current);
+    }
     this.emit();
   }
 

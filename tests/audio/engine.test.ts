@@ -742,6 +742,23 @@ describe("EpisodeEngine given another episode", () => {
     expect(names(show)).toContain("goodbye");
   });
 
+  it("plays the next part if its audio arrives after it was lined up as text", async () => {
+    const show = rig([{ name: "welcome" }, { name: "asha", audio: false }]);
+    await show.begin();
+    await show.run(0.5);
+    show.engine.setEpisode(makeEpisode([{ name: "welcome" }, { name: "asha" }]));
+    await show.until(() => show.state() === "ended");
+    expect(names(show)).toContain("asha");
+  });
+
+  it("keeps showing the words of a part whose audio arrives while it is on screen", async () => {
+    const show = rig([{ name: "note", audio: false }, { name: "goodbye" }]);
+    await show.engine.play();
+    await show.run(3.5);
+    show.engine.setEpisode(makeEpisode([{ name: "note" }, { name: "goodbye" }]));
+    expect(show.engine.getSnapshot()).toMatchObject({ index: 0, isTextOnly: true });
+  });
+
   it("does nothing when asked to play an episode with no parts yet", async () => {
     const show = rig([]);
     await show.engine.play();
