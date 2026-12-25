@@ -65,7 +65,8 @@ export function FamilyCircles({ members, meId, recorded }: Props) {
                   member={member}
                   colour={colours.get(member.id)!}
                   spoken={spoken}
-                  className={`${round} ${spoken ? "" : "border-6! text-ink-soft"}`}
+                  // Faint until the notes are in, so that empty does not read as silent.
+                  className={`${round} ${spoken ? "" : "border-6! text-ink-soft"} ${recorded ? "" : "opacity-40"}`}
                 />
                 <span className="mt-1.5 px-1 text-center leading-tight">
                   <span className="block font-display text-lg font-bold sm:text-xl">{member.relation}</span>
