@@ -12,18 +12,36 @@ const PRICES = {
   translate: 2 / 1_000,
   /** Bulbul v4 Flash, per 1,000 characters. */
   speak: 2 / 1_000,
+  /** Dictate, per minute of audio. */
+  dictate: 0.5 / 60,
+  /** Document AI Parse, per page. */
+  read: 0.5,
+  /** Sarvam Prism, per million tokens read. Its answers are free. */
+  decide: 4 / 1_000_000,
+  /** EmbeddingGemma 2 in Token Factory, per million tokens. */
+  embed: 2 / 1_000_000,
+  /** Dubbing, per minute of video and per language. */
+  dub: 40 / 60,
   /** Sarvam 105B, per million tokens. Reasoning is billed as output. */
   chatInput: 10 / 1_000_000,
   chatOutput: 25 / 1_000_000,
 } as const;
 
-export type Product = "transcribe" | "translate" | "speak" | "chat";
+export type Product = "transcribe" | "translate" | "speak" | "chat" | "dictate" | "read" | "decide" | "embed" | "dub";
 export type Cost = { units: number; credits: number };
 
 export const cost = {
   transcribe: (seconds: number): Cost => ({ units: seconds, credits: seconds * PRICES.transcribe }),
   translate: (characters: number): Cost => ({ units: characters, credits: characters * PRICES.translate }),
   speak: (characters: number): Cost => ({ units: characters, credits: characters * PRICES.speak }),
+  dictate: (seconds: number): Cost => ({ units: seconds, credits: seconds * PRICES.dictate }),
+  read: (pages: number): Cost => ({ units: pages, credits: pages * PRICES.read }),
+  decide: (tokens: number): Cost => ({ units: tokens, credits: tokens * PRICES.decide }),
+  embed: (tokens: number): Cost => ({ units: tokens, credits: tokens * PRICES.embed }),
+  dub: (seconds: number, languages: number): Cost => ({
+    units: seconds * languages,
+    credits: seconds * languages * PRICES.dub,
+  }),
   chat: (input: number, output: number): Cost => ({
     units: input + output,
     credits: input * PRICES.chatInput + output * PRICES.chatOutput,
