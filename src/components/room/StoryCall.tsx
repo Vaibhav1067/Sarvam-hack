@@ -71,10 +71,10 @@ export function StoryCall({ member, latest, onPlaced }: Props) {
       {!open ? (
         <button type="button" disabled={underway} className={`${quietButton} mt-1`} onClick={prepare}>
           <PhoneIcon />
-          Call {member.name} for a story
+          {member.name.length > 14 ? "Call for a story" : `Call ${member.name} for a story`}
         </button>
       ) : (
-        <form onSubmit={call} noValidate className="mt-1 rounded-xl border-2 border-line bg-white p-3 text-ink">
+        <form onSubmit={call} noValidate className="mt-2 rounded-3xl bg-line/45 p-4">
           <label className="block font-semibold">
             The one question to ask {member.name}
             <textarea
@@ -92,7 +92,7 @@ export function StoryCall({ member, latest, onPlaced }: Props) {
             </p>
           ) : null}
           <button type="submit" disabled={thinking || calling} className={`${keyButton} mt-3 w-full`}>
-            {calling ? "Placing the call" : `Phone ${member.name} now`}
+            {calling ? "Placing the call" : member.name.length > 14 ? "Phone them now" : `Phone ${member.name} now`}
           </button>
           <button type="button" className={`${textLink} w-full justify-center`} onClick={() => setOpen(false)}>
             Not now

@@ -1,6 +1,6 @@
 # Ghar FM
 
-A project for the Sarvam Year-End Hackathon, track "Call Family More". Built by Vaibhav.
+A project for the Sarvam Year-End Hackathon, track "Call Family More". Built by team Cracked: Vaibhav, Armaan and Anushka.
 
 Family members each record a short voice note in their own language. Ghar FM turns the notes into one short radio episode with a warm host, and every listener hears it in their own language. Each speaker's real voice plays first. The episode ends with a reason to call someone and a big Call button. Family members without a smartphone can take part through a phone call from a voice agent.
 
@@ -57,6 +57,11 @@ Speech, translation and chat use `https://api.sarvam.ai` with the header `api-su
 - **Translate**: `POST /translate`. `input`, `source_language_code`, `target_language_code`, `model` "mayura:v1", `mode` "modern-colloquial", optional `speaker_gender`. Returns `translated_text`. Limit of 1,000 characters. Mayura covers 11 languages. "sarvam-translate:v1" covers 23, formal mode only, 2,000 characters.
 - **Chat**: `POST /v2/chat/completions`, in the SDK `client.chat.completionsV2`. Model "sarvam-105b". Supports `response_format` json_schema with strict true. Always set `max_tokens`. Reasoning tokens count towards it, so a small value can return empty content. JSON arrives as a string in `message.content`.
 - **Text to speech**: `POST /text-to-speech`. `text` (2,500 characters), `language_code`, `model` "bulbul:v4-flash", `speaker`, `output_audio_codec` "mp3". Returns `audios`, an array of base64 strings. A speaker that does not fit the model returns 400.
+- **Prism**: `client.decisions.create`, model "sarvam-prism", `state` and `questions` of type noul, choice or score. A noul answers with the probability of yes.
+- **Embeddings**: `POST /v2/embeddings`, model "embeddinggemma-2", not in the SDK. 768 numbers of length 1. Texts need the prefix `title: none | text: `, questions `task: search result | query: `.
+- **Dictate**: `client.dictate.transcribe`, up to 30 seconds. `text` is the tidy version. Calls Odia "or-IN".
+- **Document AI**: `client.docAi.parse`, then `getStatus` and `getResults`. 0.5 credits a page.
+- **Dubbing**: `client.dubbing`: create, PUT the file to `upload_url` without our key, start, then `getExportStatus`. Always `voice_cloning: false`, one speaker and a preset `voice_id`. 40 credits a minute for each language. Calls Odia "or-IN".
 - **Errors**: 402 means no credits, and retrying does not help. 429 with the code `seat_budget_exhausted_error` does not clear by waiting either. Retry other 429s and 5xx.
 - **Voice Agents** use `https://apps.sarvam.ai` with the header `X-API-Key`, which is a different key.
   - Outbound call: `POST /api/outbounds/v1/orgs/{org}/workspaces/{ws}/outbounds`. `app_config` needs `app_id`, `app_version` and `connection_config`. Returns `attempt_id`.

@@ -2,9 +2,8 @@
 
 /** The family room: who has spoken this week, and what to do next. */
 import Link from "next/link";
-import { useState } from "react";
-import { getCalls, getFamily, getTalks, listEpisodes, listNotes } from "@/lib/api";
-import { stationsFor } from "@/lib/ui/dial";
+import { useCallback, useState } from "react";
+import { checkLetter, getCalls, getFamily, getTalks, listEpisodes, listNotes } from "@/lib/api";
 import { plural } from "@/lib/ui/format";
 import { keyButton, textLink } from "@/lib/ui/styles";
 import { usePoll } from "@/lib/ui/usePoll";
@@ -14,10 +13,11 @@ import { FamilyProblem } from "../FamilyProblem";
 import { MicIcon } from "../icons";
 import { Loading } from "../Loading";
 import { Notice } from "../Notice";
-import { RadioDial } from "../RadioDial";
+import { WishesLink } from "../wishes/WishesLink";
 import { AddMember } from "./AddMember";
 import { Alerts } from "./Alerts";
 import { LatestEpisode, PastEpisodes } from "./Episodes";
+import { FamilyCircles } from "./FamilyCircles";
 import { FamilyList } from "./FamilyList";
 import { Invite } from "./Invite";
 import { MakeEpisode } from "./MakeEpisode";
@@ -37,6 +37,13 @@ export function RoomScreen() {
   usePoll(writing || calling, notes.reload);
   usePoll(calling, calls.reload);
 
+  // Someone may have closed the page while their letter was still being read.
+  const beingRead = list.find((note) => note.source === "letter" && note.status === "transcribing")?.id;
+  const readOn = useCallback(() => {
+    if (beingRead) checkLetter(beingRead).catch(() => {});
+  }, [beingRead]);
+  usePoll(beingRead !== undefined, readOn);
+
   if (!family.data) {
     return family.error ? (
       <FamilyProblem error={family.error} retry={family.reload} />
@@ -51,17 +58,24 @@ export function RoomScreen() {
 
   return (
     <>
-      <Alerts alerts={calls.data?.alerts ?? []} />
-      <h1 className="mb-4">{home.name}</h1>
-      <RadioDial label="Languages in your family" stations={stationsFor(home.members)} selected={me.language} />
+      <Alerts calls={calls.data?.alerts ?? []} notes={list} members={home.members} meId={me.id} />
+      <h1 className="mb-5 text-center text-[2rem] md:text-5xl">{home.name}</h1>
+      <FamilyCircles members={home.members} meId={me.id} recorded={notes.data ? recordedThisWeek(list, now) : null} />
 
-      <div className="mt-8 grid items-start gap-10 lg:grid-cols-2">
-        <div className="min-w-0 space-y-10">
-          <Link href="/record" className={`${keyButton} min-h-20! w-full text-2xl!`}>
-            <MicIcon className="size-8" />
-            Record your voice note
+      <div className="mx-auto mt-6 max-w-md">
+        <Link href="/record" className={`${keyButton} min-h-20! w-full px-4! text-[1.375rem]! min-[24rem]:text-2xl!`}>
+          <MicIcon className="size-8" />
+          Record your voice note
+        </Link>
+        <div className="flex flex-wrap justify-center gap-x-8">
+          <Link href="/letter" className={textLink}>
+            Add an old letter
           </Link>
+        </div>
+      </div>
 
+      <div className="mt-12 grid items-start gap-14 lg:grid-cols-2 lg:gap-16">
+        <div className="min-w-0 space-y-12">
           {failure ? (
             <Notice
               tone="problem"
@@ -82,10 +96,10 @@ export function RoomScreen() {
             </Notice>
           ) : null}
 
-          {notes.data ? <MakeEpisode notes={list} members={home.members} now={now} /> : null}
           {latest ? <LatestEpisode episode={latest} /> : null}
           {episodes.loading && !episodes.data ? <Loading>Looking for your episodes</Loading> : null}
-          {episodes.data && !latest ? (
+          {notes.data ? <MakeEpisode notes={list} members={home.members} now={now} first={!latest} /> : null}
+          {!notes.data && episodes.data && !latest ? (
             <p>No episodes yet. Your first one appears here once two people have recorded.</p>
           ) : null}
           {notes.data ? (
@@ -98,13 +112,11 @@ export function RoomScreen() {
           ) : null}
         </div>
 
-        <div className="min-w-0 space-y-10">
+        <div className="min-w-0 space-y-12">
           <section aria-labelledby="family-heading">
-            <h2 id="family-heading" className="mb-2">
-              The family
-            </h2>
+            <h2 id="family-heading">The family</h2>
             {talks.data ? (
-              <p className="mb-3 font-semibold text-ink-soft">
+              <p className="mb-4 text-ink-soft">
                 {talks.data.thisWeek === 0
                   ? "No family calls yet this week."
                   : `${plural(talks.data.thisWeek, "family call")} this week.`}
@@ -113,7 +125,7 @@ export function RoomScreen() {
             <FamilyList
               members={home.members}
               me={me}
-              recorded={recordedThisWeek(list, now)}
+              recorded={notes.data ? recordedThisWeek(list, now) : null}
               calls={calls.data}
               onCallPlaced={calls.reload}
             />
@@ -121,6 +133,8 @@ export function RoomScreen() {
           </section>
 
           <Invite familyName={home.name} code={home.inviteCode} />
+
+          <WishesLink />
 
           <section aria-labelledby="stories-heading">
             <h2 id="stories-heading">Old family stories</h2>

@@ -31,7 +31,7 @@ export function DemoScreen({ hasCall }: { hasCall: boolean }) {
         The demo did not load. Check the network and try again.
       </Notice>
     ) : (
-      <Loading>Tuning in to the demo</Loading>
+      <Loading>Opening the demo</Loading>
     );
   }
 

@@ -10,6 +10,7 @@ import {
 import { listMembers, type MemberRow } from "../db/families";
 import type { NoteRow } from "../db/notes";
 import { notFound } from "../server/http";
+import { moodOf } from "../server/notes";
 import { MAX_ATTEMPTS, progressOf, STALE_SECONDS } from "./progress";
 import { retryFailed } from "./retry";
 import { writeScript } from "./script";
@@ -36,14 +37,17 @@ async function writeShow(episode: EpisodeRow, notes: NoteRow[]): Promise<void> {
   const memberById = new Map(members.map((member) => [member.id, member]));
   const speakerOf = (note: NoteRow) => memberById.get(note.member_id)!;
 
-  const script = await writeScript(notes.map((note) => ({
+  const moods = await Promise.all(notes.map(moodOf));
+  const script = await writeScript(notes.map((note, index) => ({
     id: note.id,
     memberId: note.member_id,
     name: speakerOf(note).name,
     relation: speakerOf(note).relation,
     transcript: wordsOf(note),
     english: note.transcript_en ?? wordsOf(note),
+    mood: moods[index],
     hasPhone: speakerOf(note).phone !== null,
+    fromLetter: note.source === "letter",
   })), { familyId: episode.family_id, episodeId: episode.id });
 
   const languages = LANGUAGES.filter((language) => members.some((member) => member.language === language));

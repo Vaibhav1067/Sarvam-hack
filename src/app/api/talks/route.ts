@@ -1,5 +1,6 @@
 import { TalkRequest, type TalksResponse } from "@/lib/contract";
 import { findMember } from "@/lib/db/families";
+import { clearWorries } from "@/lib/db/notes";
 import { isFamilyEpisode, recordTalk, talksThisWeek } from "@/lib/db/talks";
 import { ApiProblem, notFound, readJson, requireMember, route } from "@/lib/server/http";
 
@@ -15,5 +16,6 @@ export const POST = route(async (request) => {
   if (!(await findMember(memberId, me.family_id))) throw notFound("person");
   if (episodeId && !(await isFamilyEpisode(episodeId, me.family_id))) throw notFound("episode");
   await recordTalk(me.family_id, me.id, memberId, episodeId);
+  await clearWorries(me.family_id, memberId);
   return count(me.family_id);
 });

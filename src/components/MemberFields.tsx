@@ -49,6 +49,7 @@ export function MemberFields({ values, onChange, errors, about }: Props) {
       <ChoiceGroup
         legend={me ? "Which language do you want to hear?" : "Which language do they speak?"}
         choices={languages}
+        tone={me ? "yours" : "ink"}
         value={values.language}
         error={errors.language}
         onChange={(language) => set({ language })}
@@ -56,7 +57,7 @@ export function MemberFields({ values, onChange, errors, about }: Props) {
       <ChoiceGroup
         legend={me ? "Which voice should read your words?" : "Which voice should read their words?"}
         hint={`People who speak other languages hear ${me ? "your" : "their"} real voice first, then this one.`}
-        columns="grid-cols-2"
+        columns="grid-cols-1 sm:grid-cols-2"
         choices={voices}
         value={values.voiceGender}
         error={errors.voiceGender}

@@ -3,20 +3,20 @@
 /** The words as they are spoken. The part playing now is dark. Tap a line to hear it. */
 import { useEffect, useRef } from "react";
 import type { Segment } from "@/lib/contract";
-import { voiceColours } from "@/lib/ui/circles";
+import type { VoiceColour } from "@/lib/ui/circles";
 
 const voiceOf: Partial<Record<Segment["kind"], string>> = {
   original_voice: "real voice",
   translated_voice: "translated",
 };
 
-export function Transcript({ segments, index, onPick }: {
+export function Transcript({ segments, colours, index, onPick }: {
   segments: Segment[];
+  colours: Map<string, VoiceColour>;
   index: number;
   onPick: (index: number) => void;
 }) {
   const box = useRef<HTMLOListElement>(null);
-  const colours = voiceColours(segments);
 
   // Scroll only this box, never the page, so the controls stay where the thumb is.
   useEffect(() => {
@@ -29,7 +29,7 @@ export function Transcript({ segments, index, onPick }: {
     <ol
       ref={box}
       aria-label="What is being said"
-      className="relative -mx-5 h-[max(8.5rem,calc(75dvh-26.5rem))] overflow-y-auto px-2 pb-10 [mask-image:linear-gradient(transparent_6px,#000_14px_75%,transparent)] lg:h-72"
+      className="relative -mx-5 h-[max(8.5rem,calc(75dvh-26.5rem))] overflow-y-auto [scrollbar-width:none] px-2 pb-10 [mask-image:linear-gradient(transparent_6px,#000_14px_75%,transparent)] lg:h-72"
     >
       {segments.map((segment, i) => (
         <li key={segment.id}>

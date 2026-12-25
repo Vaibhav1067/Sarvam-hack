@@ -4,12 +4,14 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createEpisode } from "@/lib/api";
 import type { Member, Note } from "@/lib/contract";
-import { keyButton } from "@/lib/ui/styles";
+import { quietButton } from "@/lib/ui/styles";
 import { asApiError } from "@/lib/ui/useResource";
 import { episodeReadiness } from "@/lib/ui/week";
 import { Notice } from "../Notice";
 
-export function MakeEpisode({ notes, members, now }: { notes: Note[]; members: Member[]; now: number }) {
+type Props = { notes: Note[]; members: Member[]; now: number; first: boolean };
+
+export function MakeEpisode({ notes, members, now, first }: Props) {
   const router = useRouter();
   const [making, setMaking] = useState(false);
   const [failure, setFailure] = useState("");
@@ -28,14 +30,14 @@ export function MakeEpisode({ notes, members, now }: { notes: Note[]; members: M
   }
 
   return (
-    <section aria-labelledby="make-heading">
-      <h2 id="make-heading">This week&apos;s show</h2>
-      <p id="make-why" className="mt-1 mb-3">
+    <section aria-labelledby="make-heading" className="text-center">
+      <h2 id="make-heading">{first ? "Your first episode" : "This week's show"}</h2>
+      <p id="make-why" className="mt-1 mb-3 text-balance">
         {message}
       </p>
       <button
         type="button"
-        className={`${keyButton} w-full`}
+        className={`${quietButton} w-full`}
         aria-describedby="make-why"
         disabled={!canMake || making}
         onClick={make}

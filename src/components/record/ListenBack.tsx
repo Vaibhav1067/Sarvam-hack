@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { quietButton } from "@/lib/ui/styles";
 import { PauseIcon, PlayIcon } from "../icons";
+import { bigCircle, Stage, type CircleColour, type Listener } from "./Stage";
 
-export function ListenBack({ url }: { url: string }) {
+/** The person's circle, now the way to hear themselves. */
+export function ListenBack({ url, colour, others }: { url: string; colour: CircleColour; others: Listener[] }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [broken, setBroken] = useState(false);
@@ -28,10 +29,12 @@ export function ListenBack({ url }: { url: string }) {
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
       />
-      <button type="button" className={quietButton} onClick={toggle}>
-        {playing ? <PauseIcon /> : <PlayIcon />}
-        {playing ? "Pause" : "Listen back"}
-      </button>
+      <Stage others={others} colour={colour}>
+        <button type="button" className={`${bigCircle} ${colour}`} onClick={toggle}>
+          {playing ? <PauseIcon className="size-16" /> : <PlayIcon className="size-16" />}
+          {playing ? "Pause" : "Listen back"}
+        </button>
+      </Stage>
       {broken ? (
         <p role="status" className="text-ink-soft">
           This phone cannot play it back. You can still send it.

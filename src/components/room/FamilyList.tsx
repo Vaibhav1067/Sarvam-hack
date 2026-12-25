@@ -1,46 +1,43 @@
-/** Who is in the family and who has been heard this week. */
+/** Who listens in which language, and who can be phoned for a story. */
 import type { CallsResponse, Member } from "@/lib/contract";
+import { memberColours } from "@/lib/ui/circles";
 import { LANGUAGE_INFO } from "@/lib/ui/languages";
+import { MemberCircle } from "../MemberCircle";
 import { StoryCall } from "./StoryCall";
 
 type Props = {
   members: Member[];
   me: Member;
-  recorded: Set<string>;
+  /** Null until the notes have arrived. */
+  recorded: Set<string> | null;
   calls: CallsResponse | null;
   onCallPlaced: () => void;
 };
 
 export function FamilyList({ members, me, recorded, calls, onCallPlaced }: Props) {
+  const colours = memberColours(members);
   return (
-    <ul>
+    <ul className="space-y-4">
       {members.map((member) => {
-        const heard = recorded.has(member.id);
         return (
-          <li key={member.id} className="border-t-2 border-line py-3">
-            <div className="flex items-center gap-3">
-              <span
-                aria-hidden
-                className={`size-5 shrink-0 rounded-full border-2 ${heard ? "border-call bg-call" : "border-ink-soft bg-transparent"}`}
-              />
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-xl font-bold">
-                  {member.relation}, {member.name}
-                  {member.id === me.id ? " (you)" : ""}
-                </p>
-                <p className="text-base text-ink-soft">
-                  {heard ? "Recorded this week" : "Not recorded yet this week"}, listens in{" "}
-                  <span lang={member.language}>{LANGUAGE_INFO[member.language].own}</span>
-                </p>
-              </div>
+          <li key={member.id} className="flex gap-3">
+            <MemberCircle member={member} colour={colours.get(member.id)!} spoken={recorded?.has(member.id) ?? false} className="size-12 text-xl" />
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-xl leading-tight font-bold">
+                {member.relation}, {member.name}
+                {member.id === me.id ? " (you)" : ""}
+              </p>
+              <p className="text-[1.0625rem] text-ink-soft">
+                Listens in <span lang={member.language}>{LANGUAGE_INFO[member.language].own}</span>
+              </p>
+              {calls?.enabled && member.canBeCalled && member.id !== me.id ? (
+                <StoryCall
+                  member={member}
+                  latest={calls.calls.find((call) => call.memberId === member.id)}
+                  onPlaced={onCallPlaced}
+                />
+              ) : null}
             </div>
-            {calls?.enabled && member.canBeCalled && member.id !== me.id ? (
-              <StoryCall
-                member={member}
-                latest={calls.calls.find((call) => call.memberId === member.id)}
-                onPlaced={onCallPlaced}
-              />
-            ) : null}
           </li>
         );
       })}

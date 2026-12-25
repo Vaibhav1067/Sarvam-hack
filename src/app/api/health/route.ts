@@ -1,6 +1,7 @@
 import { db, unwrap } from "@/lib/db/client";
 import { phoneSettings } from "@/lib/phone/config";
 import { startOfDayIST } from "@/lib/sarvam/credits";
+import { videoWishes } from "@/lib/sarvam/dub";
 
 /** Never stored: the answer is only useful when it is fresh. */
 export const dynamic = "force-dynamic";
@@ -34,5 +35,8 @@ export async function GET(): Promise<Response> {
     appUrl: /^https?:\/\/[^/]+$/.test(process.env.APP_URL ?? ""),
   };
   const ok = Object.values(checks).every(Boolean);
-  return Response.json({ ok, checks, phoneAgent: phoneAgent() }, { status: ok ? 200 : 503 });
+  return Response.json(
+    { ok, checks, phoneAgent: phoneAgent(), videoWishes: videoWishes() },
+    { status: ok ? 200 : 503 },
+  );
 }

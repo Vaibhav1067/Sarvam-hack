@@ -80,15 +80,16 @@ function toScript(reply: unknown, request: ScriptRequest): Script {
 function templateScript(notes: ScriptNote[]): Script {
   const longestFirst = [...notes].sort((a, b) => b.english.length - a.english.length);
   const callee = longestFirst.find((note) => note.hasPhone) ?? longestFirst[0]!;
-  const opening = (index: number) =>
-    index === 0 ? "First, a voice note from" : index === notes.length - 1 ? "And last, a voice note from" : "Next, a voice note from";
+  const order = (index: number) => (index === 0 ? "First" : index === notes.length - 1 ? "And last" : "Next");
+  const opening = (note: ScriptNote, index: number) =>
+    `${order(index)}, ${note.fromLetter ? "something written, shared by" : "a voice note from"} ${note.name}.`;
   return {
     title: "News from home",
     intro: "Welcome to Ghar FM. Here is what the family has been saying.",
-    items: notes.map((note, index) => ({ noteId: note.id, hostLines: [`${opening(index)} ${note.name}.`] })),
+    items: notes.map((note, index) => ({ noteId: note.id, hostLines: [opening(note, index)] })),
     outro: "That is all from home today. Thank you for listening.",
     callMemberId: callee.memberId,
-    callReason: `Give ${callee.name} a call and ask to hear more about that voice note.`,
+    callReason: `Give ${callee.name} a call and ask to hear more about ${callee.fromLetter ? "what they sent" : "that voice note"}.`,
   };
 }
 

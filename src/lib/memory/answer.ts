@@ -2,9 +2,10 @@ import "server-only";
 import { z } from "zod";
 import type { StoryResponse } from "../contract";
 import { listMembers, type MemberRow } from "../db/families";
-import { listNotes, searchNotes, type NoteRow } from "../db/notes";
+import { listNotes, noteEmbeddings, saveEmbedding, searchNotes, type ListedNote } from "../db/notes";
 import { signAudio } from "../db/storage";
 import { chatJson } from "../sarvam/chat";
+import { asDocument, asQuery, embed } from "../sarvam/embed";
 import type { Scope } from "../sarvam/scope";
 import { translate } from "../sarvam/translate";
 import { languageOfText } from "../typedLanguage";
@@ -46,12 +47,49 @@ const Reply = z.object({
   found: z.boolean(), answer: z.string(), note_ids: z.array(z.string()), ask_member_id: z.string(),
 });
 
-async function notesFor(familyId: string, question: string): Promise<NoteRow[]> {
+const similarity = (a: number[], b: number[]) => a.reduce((sum, x, i) => sum + x * (b[i] ?? 0), 0);
+
+/**
+ * The notes whose meaning is closest to the question, best first. Notes without a vector get
+ * one now, in the same request as the question. Empty when that cannot be done.
+ */
+async function byMeaning(familyId: string, question: string, notes: ListedNote[]): Promise<ListedNote[]> {
+  try {
+    const vectors = await noteEmbeddings(familyId);
+    const missing = notes.filter((n) => !vectors.has(n.id));
+    const [query, ...made] = await embed(
+      [asQuery(question), ...missing.map((n) => asDocument(n.transcript_en!))], familyId);
+    await Promise.all(missing.map((note, i) => {
+      vectors.set(note.id, made[i]!);
+      return saveEmbedding(note.id, made[i]!);
+    }));
+    const closeness = new Map(notes.map((n) => [n.id, similarity(query!, vectors.get(n.id)!)]));
+    return notes.toSorted((a, b) => closeness.get(b.id)! - closeness.get(a.id)!);
+  } catch (error) {
+    console.warn(`Search by meaning skipped: ${error instanceof Error ? error.name : "Unknown"}`);
+    return [];
+  }
+}
+
+/** One from each list in turn, so that neither way of searching can crowd out the other. */
+function takeTurns(first: ListedNote[], second: ListedNote[]): ListedNote[] {
+  const turns = Array.from({ length: Math.max(first.length, second.length) }, (_, i) => [first[i], second[i]]);
+  return unique(turns.flat().filter((note) => note !== undefined));
+}
+
+/** Each note once, where it first appears. */
+const unique = (notes: ListedNote[]) => [...new Map(notes.map((n) => [n.id, n])).values()];
+
+/** The closest notes by meaning and by words, then the newest. */
+async function notesFor(familyId: string, question: string): Promise<ListedNote[]> {
   const recent = (await listNotes(familyId)).filter((n) => n.status === "ready" && n.transcript_en);
   if (recent.length <= MAX_NOTES) return recent;
-  const matches = await searchNotes(familyId, question, MAX_MATCHES);
-  const known = new Set(matches.map((n) => n.id));
-  return [...matches, ...recent.filter((n) => !known.has(n.id))].slice(0, MAX_NOTES);
+  const [meaning, words] = await Promise.all([
+    byMeaning(familyId, question, recent),
+    searchNotes(familyId, question, MAX_MATCHES),
+  ]);
+  const matches = takeTurns(meaning, words).slice(0, MAX_MATCHES);
+  return unique([...matches, ...recent]).slice(0, MAX_NOTES);
 }
 
 /** Answers a question using only this family's notes, or says that they do not know. */
@@ -115,7 +153,7 @@ export async function answerStory(me: MemberRow, question: string): Promise<Stor
 }
 
 /** What was said, in the reader's language. Stored under the note, so it goes when the note goes. */
-function sourceText(note: NoteRow, me: MemberRow): Promise<string> | string {
+function sourceText(note: ListedNote, me: MemberRow): Promise<string> | string {
   if (note.transcript && note.language_code === me.language) return note.transcript;
   return translate({
     text: note.transcript_en!, from: "en-IN", to: me.language, scope: { familyId: me.family_id, noteId: note.id },

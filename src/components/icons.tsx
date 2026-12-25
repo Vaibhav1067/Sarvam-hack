@@ -55,6 +55,12 @@ export const MicIcon = (props: IconProps) => (
     <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7" />
   </Icon>
 );
+export const VideoIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <rect x="3" y="6.5" width="12" height="11" rx="2.5" fill="currentColor" />
+    <path fill="currentColor" d="M18 11l3-2.2v6.4L18 13Z" />
+  </Icon>
+);
 export const StopIcon = (props: IconProps) => (
   <Icon {...props}>
     <rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" />

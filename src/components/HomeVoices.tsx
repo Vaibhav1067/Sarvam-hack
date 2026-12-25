@@ -9,16 +9,21 @@ import { LANGUAGE_INFO } from "@/lib/ui/languages";
  * Middle and width of each circle, in hundredths of the drawing's width. Neighbours are
  * chosen so that the overprinted colours stay warm: green only ever touches yellow.
  */
-const VOICES: { language: Language; x: number; y: number; size: number; colour: string }[] = [
-  { language: "hi-IN", x: 25, y: 29, size: 48, colour: "bg-pink" },
-  { language: "en-IN", x: 60, y: 19, size: 37, colour: "bg-yours" },
-  { language: "ta-IN", x: 56, y: 52, size: 44, colour: "bg-orange" },
-  { language: "te-IN", x: 88, y: 31, size: 33, colour: "bg-green" },
-  { language: "kn-IN", x: 28, y: 68, size: 34, colour: "bg-orchid" },
-  { language: "bn-IN", x: 86, y: 63, size: 32, colour: "bg-yours" },
-  { language: "gu-IN", x: 6, y: 58, size: 23, colour: "bg-pink" },
-  { language: "pa-IN", x: 62, y: 80, size: 21, colour: "bg-pink" },
+export const VOICES: { language: Language; x: number; y: number; size: number; colour: string }[] = [
+  { language: "hi-IN", x: 25, y: 28, size: 46, colour: "bg-pink" },
+  { language: "en-IN", x: 59, y: 19, size: 36, colour: "bg-yours" },
+  { language: "ta-IN", x: 55, y: 51, size: 42, colour: "bg-orange" },
+  { language: "te-IN", x: 87, y: 30, size: 31, colour: "bg-green" },
+  { language: "kn-IN", x: 28, y: 66, size: 33, colour: "bg-orchid" },
+  { language: "bn-IN", x: 86, y: 57, size: 31, colour: "bg-yours" },
+  { language: "gu-IN", x: 6, y: 57, size: 22, colour: "bg-pink" },
+  { language: "pa-IN", x: 55, y: 81, size: 22, colour: "bg-pink" },
+  { language: "ml-IN", x: 80.5, y: 80, size: 27, colour: "bg-orchid" },
+  { language: "od-IN", x: 10, y: 82, size: 23, colour: "bg-yours" },
 ];
+
+/** These scripts run wider than the others, letter for letter. */
+const WIDE: Partial<Record<Language, number>> = { "ta-IN": 0.86, "te-IN": 0.82, "ml-IN": 0.68 };
 
 /** The largest type that keeps a greeting inside its circle, one word to a line. */
 function greetingSize(greeting: string, size: number): number {
@@ -32,7 +37,7 @@ export function HomeVoices() {
   const [spoken, setSpoken] = useState<Language | null>(null);
   return (
     <div role="group" aria-label="Languages Ghar FM speaks" className="@container relative isolate w-full">
-      <div className="h-[91cqw]" />
+      <div className="h-[95cqw]" />
       {VOICES.map(({ language, x, y, size, colour }) => {
         const { english, greeting, letter } = LANGUAGE_INFO[language];
         const open = spoken === language;
@@ -59,7 +64,7 @@ export function HomeVoices() {
               aria-hidden
               lang={language}
               className={`font-display leading-tight! font-bold ${open ? "w-min wrap-normal" : ""}`}
-              style={{ fontSize: `${open ? greetingSize(greeting, size) : size * 0.5}cqw` }}
+              style={{ fontSize: `${open ? greetingSize(greeting, size) * (WIDE[language] ?? 1) : size * 0.5}cqw` }}
             >
               {open ? greeting : letter}
             </span>

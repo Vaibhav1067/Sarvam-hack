@@ -10,6 +10,13 @@ type Props<T extends string> = {
   value: T | "";
   onChange: (value: T) => void;
   columns?: string;
+  /** Yellow is only for the listener's own language. Every other answer is marked in ink. */
+  tone?: "yours" | "ink";
+};
+
+const chosen = {
+  yours: "has-checked:border-yours has-checked:bg-yours",
+  ink: "has-checked:border-ink has-checked:bg-ink has-checked:text-white",
 };
 
 /** Large tappable answers. Underneath they are ordinary radio buttons, so keyboards work. */
@@ -21,6 +28,7 @@ export function ChoiceGroup<T extends string>({
   value,
   onChange,
   columns = "grid-cols-2 sm:grid-cols-3",
+  tone = "ink",
 }: Props<T>) {
   const id = useId();
   const describedBy = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].join(" ").trim();
@@ -36,7 +44,7 @@ export function ChoiceGroup<T extends string>({
         {choices.map((choice) => (
           <label
             key={choice.value}
-            className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-ink-soft bg-white px-2 py-2 text-center text-ink has-checked:border-yours has-checked:bg-yours has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
+            className={`flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-full border-2 border-ink-soft bg-white px-3 py-1.5 text-center text-ink has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink ${chosen[tone]}`}
           >
             <input
               type="radio"
@@ -46,10 +54,10 @@ export function ChoiceGroup<T extends string>({
               onChange={() => onChange(choice.value)}
               className="sr-only"
             />
-            <span lang={choice.lang} className="font-display text-xl font-semibold">
+            <span lang={choice.lang} className="font-display text-xl leading-tight font-bold">
               {choice.title}
             </span>
-            {choice.detail ? <span className="text-base leading-tight">{choice.detail}</span> : null}
+            {choice.detail ? <span className="text-[1.0625rem] leading-tight">{choice.detail}</span> : null}
           </label>
         ))}
       </div>
