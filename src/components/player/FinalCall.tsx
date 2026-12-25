@@ -12,7 +12,8 @@ import { MessageIcon, PhoneIcon } from "../icons";
 
 type Props = { call: CallTarget | null; episodeId: string; isDemo: boolean; onReplay: () => void };
 
-const huge = `${callButton} relative min-h-32 w-full flex-col gap-1 rounded-3xl text-3xl`;
+// The overrides are marked important: the shared button already sets a size and a radius.
+const huge = `${callButton} relative min-h-36! w-full flex-col rounded-3xl! py-5 text-3xl!`;
 
 export function FinalCall({ call, episodeId, isDemo, onReplay }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
