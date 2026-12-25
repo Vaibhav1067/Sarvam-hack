@@ -30,7 +30,7 @@ export class DatabaseError extends Error {
 }
 
 /** Returns the data, or throws. Supabase reports problems instead of throwing them. */
-export function unwrap<T>(result: { data: T; error: PostgrestError | null }): T {
+export function unwrap<T>(result: { data: T; error: null } | { data: null; error: PostgrestError }): T {
   if (result.error) throw new DatabaseError(result.error.code, result.error.message);
   return result.data;
 }
