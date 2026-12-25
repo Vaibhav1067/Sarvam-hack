@@ -83,11 +83,9 @@ export function FinalCall({ call, episodeId, isDemo, onReplay }: Props) {
       <button type="button" className={`${quietButton} w-full`} onClick={onReplay}>
         Listen again
       </button>
-      {isDemo ? null : (
-        <Link href="/room" className={textLink}>
-          Back to your family
-        </Link>
-      )}
+      <Link href={isDemo ? "/start" : "/room"} className={textLink}>
+        {isDemo ? "Start your own family" : "Back to your family"}
+      </Link>
     </div>
   );
 }
