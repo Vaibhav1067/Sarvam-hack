@@ -119,7 +119,8 @@ export async function writeScript(notes: ScriptNote[], scope: Scope): Promise<Sc
   try {
     return (await askSarvam(notes, scope)) ?? templateScript(notes);
   } catch (error) {
-    if (error instanceof SarvamError && error.kind === "bad_request") return templateScript(notes);
-    throw error;
+    if (!(error instanceof SarvamError && error.kind === "bad_request")) throw error;
+    console.warn(`Sarvam refused the script request (${error.status}). Using the plain script.`);
+    return templateScript(notes);
   }
 }

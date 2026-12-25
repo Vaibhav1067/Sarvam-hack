@@ -116,8 +116,12 @@ describe("when no script can be had", () => {
 
   it("writes a plain one when Sarvam refuses the request", async () => {
     world.sarvam.override = () => sarvamError(400, "invalid_request_error");
+    const log = vi.spyOn(console, "warn");
     expect((await writeScript(NOTES, scope)).items).toHaveLength(2);
     expect(world.sarvam.calls).toHaveLength(1);
+    // Silence here would hide a request that is wrong every time.
+    expect(log).toHaveBeenCalledWith("Sarvam refused the script request (400). Using the plain script.");
+    log.mockRestore();
   });
 
   it("suggests calling someone with a phone, the one who said the most", async () => {
