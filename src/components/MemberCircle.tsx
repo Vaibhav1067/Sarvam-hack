@@ -11,6 +11,31 @@ const OUTLINES: Record<VoiceColour, string> = {
   "bg-orchid": "border-orchid",
 };
 
+const PLACES: { letter: string; colour: VoiceColour }[] = [
+  { letter: "अ", colour: "bg-pink" },
+  { letter: "அ", colour: "bg-green" },
+  { letter: "A", colour: "bg-orange" },
+  { letter: "అ", colour: "bg-orchid" },
+];
+
+/** Four places in a family. The empty ones are for whoever comes next. */
+export function Gathering({ filled }: { filled: number }) {
+  return (
+    <div aria-hidden className="isolate flex justify-center">
+      {PLACES.map(({ letter, colour }, place) => (
+        <span
+          key={colour}
+          className={`-mx-2 grid size-20 place-items-center rounded-full border-4 font-display text-3xl leading-none font-bold mix-blend-multiply ${
+            place < filled ? `${colour} ${OUTLINES[colour]}` : "border-dashed border-ink-soft text-ink-soft"
+          }`}
+        >
+          {place < filled ? letter : "+"}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 type Props = {
   member: Pick<Member, "language">;
   colour: VoiceColour;
