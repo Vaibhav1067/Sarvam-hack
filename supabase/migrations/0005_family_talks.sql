@@ -92,3 +92,18 @@ $$;
 
 revoke execute on function record_talk(uuid, uuid, uuid, uuid, integer) from public, anon, authenticated;
 grant execute on function record_talk(uuid, uuid, uuid, uuid, integer) to service_role;
+
+-- A phone note has the same id as its call. Deleting the note also forgets the words kept
+-- on the call, so that nothing of what was said stays behind.
+create function forget_call_words() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  update calls set transcript = null where id = old.id;
+  return old;
+end;
+$$;
+
+create trigger notes_forget_call_words after delete on notes
+for each row when (old.source = 'phone') execute function forget_call_words();
+
+revoke execute on function forget_call_words() from public, anon, authenticated;

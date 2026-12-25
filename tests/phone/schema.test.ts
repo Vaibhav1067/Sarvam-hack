@@ -156,3 +156,20 @@ describe("record_talk", () => {
     await db.exec("reset role");
   });
 });
+
+describe("deleting a phone note", () => {
+  it("also forgets the words kept with its call", async () => {
+    const a = await seed("AAAA");
+    const callId = (await db.query<{ id: string }>(
+      `insert into calls (family_id, member_id, status, transcript) values ($1, $2, 'completed', '["a story"]') returning id`,
+      [a.familyId, a.asha],
+    )).rows[0]!.id;
+    await db.query(
+      "insert into notes (id, family_id, member_id, source, status) values ($1, $2, $3, 'phone', 'ready')",
+      [callId, a.familyId, a.asha],
+    );
+    await db.query("delete from notes where id = $1", [callId]);
+    expect((await db.query("select status, transcript from calls")).rows)
+      .toEqual([{ status: "completed", transcript: null }]);
+  });
+});
