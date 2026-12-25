@@ -67,4 +67,22 @@ describe("the API client", () => {
     expect(fetch.mock.calls[0]![0]).toBe("/api/episodes/abc?language=ta-IN");
   });
 
+  it("uses the sample family without the network when mocks are on", async () => {
+    vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    const family = await api.getFamily();
+    expect(family.family.name).toBe(mockFamily.family.name);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("moves a sample episode forward until it is ready", async () => {
+    vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "true");
+    let { progress } = await api.createEpisode();
+    for (let step = 0; step < 20 && progress.status !== "ready"; step++) {
+      ({ progress } = await api.advanceEpisode(progress.id, { language: "ta-IN" }));
+    }
+    expect(progress.status).toBe("ready");
+    expect(progress.readyLanguages).toContain("ta-IN");
+  }, 20_000);
 });

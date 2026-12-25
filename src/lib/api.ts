@@ -1,7 +1,7 @@
 /**
  * The browser's only way to the server. One function per route in the contract.
  * Every answer is checked against the contract before a screen sees it.
- * A failed request throws an ApiError with a message written for the person.
+ * With NEXT_PUBLIC_USE_MOCKS=true the same functions answer from sample data.
  */
 import type { z } from "zod";
 import {
@@ -78,29 +78,37 @@ async function request<S extends z.ZodType>(
   return parsed.data;
 }
 
+const mocking = () => process.env.NEXT_PUBLIC_USE_MOCKS === "true";
+const fake = () => import("./ui/fakeApi");
 const at = (id: string) => encodeURIComponent(id);
 
 export async function createFamily(input: CreateFamilyRequest) {
+  if (mocking()) return (await fake()).createFamily(input);
   return request(FamilyResponse, "/api/families", { method: "POST", json: input });
 }
 
 export async function joinFamily(input: JoinFamilyRequest) {
+  if (mocking()) return (await fake()).joinFamily(input);
   return request(FamilyResponse, "/api/families/join", { method: "POST", json: input });
 }
 
 export async function getFamily() {
+  if (mocking()) return (await fake()).getFamily();
   return request(FamilyResponse, "/api/families/me");
 }
 
 export async function addMember(input: AddMemberRequest) {
+  if (mocking()) return (await fake()).addMember(input);
   return request(FamilyResponse, "/api/members", { method: "POST", json: input });
 }
 
 export async function listNotes() {
+  if (mocking()) return (await fake()).listNotes();
   return request(NotesResponse, "/api/notes");
 }
 
 export async function sendNote({ blob, mimeType, durationMs }: NoteUpload) {
+  if (mocking()) return (await fake()).sendNote({ blob, mimeType, durationMs });
   const extension = mimeType.includes("mp4") ? "m4a" : mimeType.includes("ogg") ? "ogg" : "webm";
   const form = new FormData();
   form.set("audio", blob, `note.${extension}`);
@@ -109,18 +117,22 @@ export async function sendNote({ blob, mimeType, durationMs }: NoteUpload) {
 }
 
 export async function retryNote(noteId: string) {
+  if (mocking()) return (await fake()).retryNote(noteId);
   return request(NoteResponse, `/api/notes/${at(noteId)}/retry`, { method: "POST" });
 }
 
 export async function deleteNote(noteId: string) {
+  if (mocking()) return (await fake()).deleteNote(noteId);
   return request(NotesResponse, `/api/notes/${at(noteId)}`, { method: "DELETE" });
 }
 
 export async function createEpisode(input: CreateEpisodeRequest = {}) {
+  if (mocking()) return (await fake()).createEpisode(input);
   return request(EpisodeProgressResponse, "/api/episodes", { method: "POST", json: input });
 }
 
 export async function advanceEpisode(episodeId: string, input: AdvanceEpisodeRequest, signal?: AbortSignal) {
+  if (mocking()) return (await fake()).advanceEpisode(episodeId, input);
   return request(EpisodeProgressResponse, `/api/episodes/${at(episodeId)}/advance`, {
     method: "POST",
     json: input,
@@ -129,33 +141,41 @@ export async function advanceEpisode(episodeId: string, input: AdvanceEpisodeReq
 }
 
 export async function listEpisodes() {
+  if (mocking()) return (await fake()).listEpisodes();
   return request(EpisodesResponse, "/api/episodes");
 }
 
 export async function getEpisode(episodeId: string, language: Language) {
+  if (mocking()) return (await fake()).getEpisode(episodeId, language);
   return request(EpisodeResponse, `/api/episodes/${at(episodeId)}?language=${language}`);
 }
 
 export async function getTalks() {
+  if (mocking()) return (await fake()).getTalks();
   return request(TalksResponse, "/api/talks");
 }
 
 export async function addTalk(input: TalkRequest) {
+  if (mocking()) return (await fake()).addTalk(input);
   return request(TalksResponse, "/api/talks", { method: "POST", json: input });
 }
 
 export async function getCalls() {
+  if (mocking()) return (await fake()).getCalls();
   return request(CallsResponse, "/api/calls");
 }
 
 export async function placeCall(input: PlaceCallRequest) {
+  if (mocking()) return (await fake()).placeCall(input);
   return request(CallResponse, "/api/calls", { method: "POST", json: input });
 }
 
 export async function askStory(input: StoryRequest) {
+  if (mocking()) return (await fake()).askStory(input);
   return request(StoryResponse, "/api/stories", { method: "POST", json: input });
 }
 
 export async function suggestQuestion(input: QuestionRequest) {
+  if (mocking()) return (await fake()).suggestQuestion(input);
   return request(QuestionResponse, "/api/questions", { method: "POST", json: input });
 }
