@@ -19,6 +19,8 @@ const LIMITS = {
   noteByFamily: { max: 40, seconds: DAY, message: "Your family has recorded a lot today. Please come back tomorrow." },
   episodeByFamily: { max: 6, seconds: DAY, message: "Your family has made enough episodes for today. Please come back tomorrow." },
   retryByFamily: { max: 20, seconds: DAY, message: "That is enough tries for today. Please come back tomorrow." },
+  wishByMember: { max: 2, seconds: DAY, message: "You have sent two video wishes today. Please come back tomorrow." },
+  wishByFamily: { max: 4, seconds: DAY, message: "Your family has sent four video wishes today. Please come back tomorrow." },
   callByFamily: { max: 5, seconds: DAY, message: "Your family has made enough story calls for today." },
   storyByFamily: { max: 30, seconds: DAY, message: "That is a lot of questions for one day. Please come back tomorrow." },
   demoCallByAddress: { max: 5, seconds: DAY, message: "You have tried the demo call a few times. Please come back tomorrow." },
