@@ -63,6 +63,20 @@ export function useRecorder(): Recorder {
     }
   }, []);
 
+  const discard = useCallback(() => {
+    drop();
+    dispatch({ type: "reset" });
+  }, [drop]);
+
+  const restore = useCallback(
+    (recording: Omit<Recording, "url">) => {
+      if (!mountedRef.current) return;
+      drop();
+      dispatch({ type: "restored", recording: withUrl(recording) });
+    },
+    [drop, withUrl],
+  );
+
   const getLevel = useCallback(() => captureRef.current?.getLevel() ?? 0, []);
 
   return {
@@ -74,8 +88,7 @@ export function useRecorder(): Recorder {
     getLevel,
     start,
     stop,
-    // Added with their tests next.
-    discard: () => {},
-    restore: () => {},
+    discard,
+    restore,
   };
 }

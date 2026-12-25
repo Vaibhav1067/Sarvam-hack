@@ -150,3 +150,43 @@ describe("useRecorder", () => {
     expect(mic.getUserMedia).not.toHaveBeenCalled();
   });
 });
+
+describe("useRecorder with a finished recording", () => {
+  it("throws it away and frees its URL", async () => {
+    const hook = render();
+    await recordFor(hook, 3_000);
+    await act(async () => hook.result.current.discard());
+    expect(hook.result.current).toMatchObject({ state: "idle", recording: null, elapsedMs: 0 });
+    expect(revoked).toEqual(["blob:1"]);
+  });
+
+  it("can be discarded while still recording", async () => {
+    const hook = render();
+    await start(hook);
+    await act(async () => hook.result.current.discard());
+    expect(hook.result.current).toMatchObject({ state: "idle", recording: null });
+    expect(mic.released()).toBe(true);
+    expect(made).toEqual([]);
+  });
+
+  it("frees the old URL when recording again and when the screen is left", async () => {
+    const hook = render();
+    await recordFor(hook, 3_000);
+    await start(hook);
+    expect(revoked).toEqual(["blob:1"]);
+    await wait(3_000);
+    await act(async () => hook.result.current.stop());
+    hook.unmount();
+    expect(revoked).toEqual(["blob:1", "blob:2"]);
+  });
+
+  it("puts back a recording kept after a failed upload", async () => {
+    const hook = render();
+    const kept = { blob: new Blob(["voice"]), mimeType: "audio/mp4", durationMs: 9_000 };
+    await act(async () => hook.result.current.restore(kept));
+    expect(hook.result.current).toMatchObject({ state: "review", elapsedMs: 9_000, recording: { ...kept, url: "blob:1" } });
+    await act(async () => hook.result.current.restore({ ...kept, durationMs: 4_000 }));
+    expect(revoked).toEqual(["blob:1"]);
+    expect(mic.getUserMedia).not.toHaveBeenCalled();
+  });
+});
