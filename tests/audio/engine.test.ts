@@ -496,3 +496,91 @@ describe("EpisodeEngine with links that have expired", () => {
     expect(show.engine.getSnapshot().segment?.audioUrl).toBe(url("welcome", 1));
   });
 });
+
+describe("EpisodeEngine when the phone takes the speaker", () => {
+  async function playing() {
+    const show = rig(three);
+    await show.begin();
+    await show.run(1);
+    return show;
+  }
+
+  it.each(["interrupted", "suspended"] as const)("waits when the context becomes %s on its own", async (taken) => {
+    const show = await playing();
+    show.context.change(taken);
+    await show.run(0.1);
+    expect(show.state()).toBe("interrupted");
+    const at = show.engine.getSnapshot().positionMs;
+    await show.run(30);
+    expect(show.engine.getSnapshot()).toMatchObject({ state: "interrupted", positionMs: at });
+    expect(show.context.playing()).toEqual([]);
+
+    await show.engine.play();
+    await show.run(0.2);
+    expect(show.state()).toBe("playing");
+    expect(show.context.playing()).toEqual(["welcome"]);
+    expect(show.context.sources).toHaveLength(2);
+  });
+
+  it("stays interrupted while the call is still going on", async () => {
+    const show = await playing();
+    show.context.change("interrupted");
+    await show.run(0.1);
+    show.context.stuck = true;
+    await show.engine.play();
+    await show.run(1);
+    expect(show.state()).toBe("interrupted");
+    show.context.change("running");
+    await show.run(0.1);
+    expect(show.state()).toBe("playing");
+  });
+
+  it("stays paused if the call arrives while paused", async () => {
+    const show = await playing();
+    show.engine.pause();
+    await show.run(0.1);
+    show.context.change("interrupted");
+    await show.run(0.1);
+    expect(show.state()).toBe("paused");
+    await show.engine.play();
+    await show.run(0.1);
+    expect(show.state()).toBe("playing");
+  });
+
+  it("does not mistake its own pause for a call when play follows at once", async () => {
+    const show = await playing();
+    show.engine.pause();
+    await show.engine.play();
+    await show.run(0.2);
+    expect(show.state()).toBe("playing");
+    expect(show.context.playing()).toEqual(["welcome"]);
+  });
+
+  it("can be paused while interrupted", async () => {
+    const show = await playing();
+    show.context.change("interrupted");
+    await show.run(0.1);
+    show.engine.pause();
+    expect(show.state()).toBe("paused");
+  });
+
+  it("stays silent when skipping while interrupted", async () => {
+    const show = await playing();
+    show.context.change("interrupted");
+    await show.run(0.1);
+    show.engine.next();
+    await show.run(1);
+    expect(show.engine.getSnapshot()).toMatchObject({ state: "interrupted", index: 1 });
+    expect(show.context.playing()).toEqual([]);
+  });
+
+  it("is interrupted if the browser refuses to start the sound", async () => {
+    const show = rig(three);
+    vi.spyOn(show.context, "resume").mockRejectedValueOnce(new Error("NotAllowedError"));
+    await show.engine.play();
+    await show.run(0.1);
+    expect(show.state()).toBe("interrupted");
+    await show.begin();
+    expect(show.state()).toBe("playing");
+  });
+});

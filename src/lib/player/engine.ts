@@ -62,6 +62,9 @@ export class EpisodeEngine {
   private started = false;
   private ended = false;
   private paused = false;
+  private interrupted = false;
+  /** Calls to resume() still unanswered. A "suspended" state is expected until then. */
+  private resuming = 0;
   private introPlayed = false;
   private ticker: ReturnType<typeof setInterval> | undefined;
   private snapshot: PlayerSnapshot;
@@ -81,9 +84,9 @@ export class EpisodeEngine {
 
   /** Call from a tap: the first one creates the audio context, which browsers require. */
   play = async (): Promise<void> => {
-    const context = (this.context ??= this.options.createContext());
-    const resumed = context.resume();
+    const context = this.open();
     this.paused = false;
+    this.resume(context);
     if (!this.started) {
       this.started = true;
       void this.startFrom(this.index, this.playIntro(context));
@@ -92,13 +95,13 @@ export class EpisodeEngine {
       void this.startFrom(0, context.currentTime);
     }
     this.emit();
-    await resumed;
   };
 
   /** Suspending the context stops the audio clock, so everything holds its place. */
   pause = (): void => {
     if (!this.started || this.ended || this.paused) return;
     this.paused = true;
+    this.interrupted = false;
     this.context!.suspend().catch(() => {});
     this.emit();
   };
@@ -113,6 +116,45 @@ export class EpisodeEngine {
   }
 
   // -------------------------------------------------------------------------
+  // The audio context
+  // -------------------------------------------------------------------------
+
+  private open(): AudioContext {
+    if (!this.context) {
+      this.context = this.options.createContext();
+      this.context.onstatechange = () => this.contextChanged();
+    }
+    return this.context;
+  }
+
+  /** Not awaited by callers: during a phone call iPhones may not answer for minutes. */
+  private resume(context: AudioContext): void {
+    if (context.state === "running") this.interrupted = false;
+    this.resuming++;
+    context
+      .resume()
+      .catch(() => {})
+      .finally(() => {
+        this.resuming--;
+        this.contextChanged();
+      });
+  }
+
+  /** Notices when a phone call or another app takes the speaker. */
+  private contextChanged(): void {
+    const context = this.context;
+    if (!context || !this.started || this.ended || this.paused) return;
+    if (context.state === "running") {
+      this.interrupted = false;
+    } else if (context.state === "interrupted" || this.resuming === 0) {
+      this.interrupted = true;
+      // Stops the system restarting the show by itself. The listener taps play.
+      context.suspend().catch(() => {});
+    }
+    this.emit();
+  }
+
+  // -------------------------------------------------------------------------
   // Skipping
   // -------------------------------------------------------------------------
 
@@ -124,7 +166,7 @@ export class EpisodeEngine {
     if (this.ended) {
       // A tap on a part after the show is over asks to hear it.
       this.ended = false;
-      this.context!.resume().catch(() => {});
+      this.resume(this.context!);
     }
     if (this.started) void this.startFrom(this.index, this.context!.currentTime);
     else this.emit();
@@ -320,6 +362,7 @@ export class EpisodeEngine {
   private state(): PlayerState {
     if (!this.started) return "idle";
     if (this.ended) return "ended";
+    if (this.interrupted) return "interrupted";
     if (this.paused) return "paused";
     return this.isWaiting() ? "loading" : "playing";
   }

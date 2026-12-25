@@ -120,7 +120,9 @@ export class FakeAudioContext {
     return Promise.resolve({ name, duration: Number(seconds) });
   }
   resume() {
-    if (!this.stuck) this.change("running");
+    // Like an iPhone during a call, a stuck context leaves the promise unanswered.
+    if (this.stuck) return new Promise<void>(() => {});
+    this.change("running");
     return Promise.resolve();
   }
   suspend() {
