@@ -180,6 +180,18 @@ describe("sending a video wish", () => {
   });
 });
 
+describe("offline mode", () => {
+  it("sends dubbing, the upload and the download to the fake Sarvam at SARVAM_BASE_URL", async () => {
+    vi.stubEnv("SARVAM_BASE_URL", "http://127.0.0.1:4545");
+    world.hosts.set("127.0.0.1:4545", (request) => world.sarvam.handle(request));
+    const { asha, others } = await family("ta-IN");
+    const wish = await wishOf(await sendWish(asha.cookie));
+    expect(wish.status).toBe("dubbing");
+    expect((await wishOf(await advanceWish(others[0]!.cookie, wish.id))).status).toBe("ready");
+    expect(uploadsAndDownloads().map((c) => c.body.method)).toEqual(["PUT", "GET"]);
+  });
+});
+
 describe("when Sarvam cannot dub it", () => {
   it("keeps the video to watch and says why", async () => {
     const { asha } = await family("ta-IN");
