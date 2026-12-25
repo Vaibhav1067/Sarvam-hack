@@ -173,3 +173,53 @@ describe("EpisodeEngine handing a real voice over to its translation", () => {
     await show.until(() => show.state() === "ended");
   });
 });
+
+describe("EpisodeEngine pause and resume", () => {
+  it("freezes where it is and carries on from there", async () => {
+    const show = rig(three);
+    await show.begin();
+    await show.run(1);
+    show.engine.pause();
+    const at = show.engine.getSnapshot().positionMs;
+    await show.run(20);
+    expect(show.state()).toBe("paused");
+    expect(show.context.state).toBe("suspended");
+    expect(show.engine.getSnapshot().positionMs).toBe(at);
+    expect(vi.getTimerCount()).toBe(0);
+
+    await show.engine.play();
+    await show.run(0.2);
+    expect(show.state()).toBe("playing");
+    expect(show.context.playing()).toEqual(["welcome"]);
+    expect(show.context.sources).toHaveLength(2);
+    expect(show.engine.getSnapshot().positionMs).toBeGreaterThan(at);
+  });
+
+  it("stays paused when the clip it was waiting for arrives", async () => {
+    const show = rig(three);
+    const release = show.server.hold(show.episode.segments[0]!.audioUrl!);
+    await show.engine.play();
+    show.engine.pause();
+    release();
+    await show.run(5);
+    expect(show.state()).toBe("paused");
+    expect(show.context.playing()).toEqual([]);
+    await show.begin();
+    expect(show.context.playing()).toEqual(["welcome"]);
+  });
+
+  it("ignores pause before anything has started", async () => {
+    const show = rig(three);
+    show.engine.pause();
+    expect(show.state()).toBe("idle");
+    expect(show.createContext).not.toHaveBeenCalled();
+  });
+
+  it("starts the first part once for a double tap", async () => {
+    const show = rig(three);
+    await Promise.all([show.engine.play(), show.engine.play()]);
+    await show.run(3.5);
+    expect(show.createContext).toHaveBeenCalledOnce();
+    expect(show.context.sources.filter((source) => source.buffer!.name === "welcome")).toHaveLength(1);
+  });
+});

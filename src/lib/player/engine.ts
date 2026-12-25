@@ -49,6 +49,7 @@ export class EpisodeEngine {
   private queued: Scheduled | null = null;
   private started = false;
   private ended = false;
+  private paused = false;
   private introPlayed = false;
   private ticker: ReturnType<typeof setInterval> | undefined;
   private snapshot: PlayerSnapshot;
@@ -70,6 +71,7 @@ export class EpisodeEngine {
   play = async (): Promise<void> => {
     const context = (this.context ??= this.options.createContext());
     const resumed = context.resume();
+    this.paused = false;
     if (!this.started) {
       this.started = true;
       void this.startFrom(this.index, this.playIntro(context));
@@ -77,9 +79,16 @@ export class EpisodeEngine {
       this.ended = false;
       void this.startFrom(0, context.currentTime);
     }
-    this.ticker ??= setInterval(this.tick, TICK_MS);
     this.emit();
     await resumed;
+  };
+
+  /** Suspending the context stops the audio clock, so everything holds its place. */
+  pause = (): void => {
+    if (!this.started || this.ended || this.paused) return;
+    this.paused = true;
+    this.context!.suspend().catch(() => {});
+    this.emit();
   };
 
   /** Plays the jingle if it is due, and returns when the first part may begin. */
@@ -175,8 +184,6 @@ export class EpisodeEngine {
       void this.queueNext(this.current);
     } else if (this.current && this.isLast(this.current) && now >= this.current.startAt + this.current.seconds) {
       this.ended = true;
-      clearInterval(this.ticker);
-      this.ticker = undefined;
       context.suspend().catch(() => {});
     }
     this.emit();
@@ -193,6 +200,7 @@ export class EpisodeEngine {
   private state(): PlayerState {
     if (!this.started) return "idle";
     if (this.ended) return "ended";
+    if (this.paused) return "paused";
     return this.isWaiting() ? "loading" : "playing";
   }
 
@@ -224,9 +232,20 @@ export class EpisodeEngine {
     };
   }
 
+  /** The timer only runs while there is something to move on to. */
+  private syncTicker(state: PlayerState): void {
+    if (state === "playing" || state === "loading") {
+      this.ticker ??= setInterval(this.tick, TICK_MS);
+    } else {
+      clearInterval(this.ticker);
+      this.ticker = undefined;
+    }
+  }
+
   /** Publishes a new snapshot, but only when something a screen shows has changed. */
   private emit(): void {
     const next = this.read();
+    this.syncTicker(next.state);
     const last = this.snapshot;
     const changed =
       next.state !== last.state ||
