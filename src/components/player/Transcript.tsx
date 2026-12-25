@@ -1,12 +1,13 @@
 "use client";
 
-/** The words as they are spoken. The part playing now is lit. Tap a line to hear it. */
+/** The words as they are spoken. The part playing now is dark. Tap a line to hear it. */
 import { useEffect, useRef } from "react";
 import type { Segment } from "@/lib/contract";
+import { voiceColours } from "@/lib/ui/circles";
 
 const voiceOf: Partial<Record<Segment["kind"], string>> = {
-  original_voice: "Real voice",
-  translated_voice: "Translated",
+  original_voice: "real voice",
+  translated_voice: "translated",
 };
 
 export function Transcript({ segments, index, onPick }: {
@@ -15,19 +16,20 @@ export function Transcript({ segments, index, onPick }: {
   onPick: (index: number) => void;
 }) {
   const box = useRef<HTMLOListElement>(null);
+  const colours = voiceColours(segments);
 
   // Scroll only this box, never the page, so the controls stay where the thumb is.
   useEffect(() => {
     const list = box.current;
     const line = list?.children[index] as HTMLElement | undefined;
-    if (list && line) list.scrollTo({ top: line.offsetTop - list.clientHeight / 4, behavior: "smooth" });
+    if (list && line) list.scrollTo({ top: line.offsetTop - 6, behavior: "smooth" });
   }, [index, segments]);
 
   return (
     <ol
       ref={box}
       aria-label="What is being said"
-      className="on-cloth relative h-[max(9rem,calc(100dvh-34rem))] lg:h-80 space-y-1 overflow-y-auto rounded-xl border-4 border-brass p-2"
+      className="relative -mx-5 h-[max(8.5rem,calc(75dvh-26.5rem))] overflow-y-auto px-2 pb-10 [mask-image:linear-gradient(transparent_6px,#000_14px_75%,transparent)] lg:h-72"
     >
       {segments.map((segment, i) => (
         <li key={segment.id}>
@@ -35,20 +37,33 @@ export function Transcript({ segments, index, onPick }: {
             type="button"
             aria-current={i === index ? "true" : undefined}
             onClick={() => onPick(i)}
-            className={`block w-full cursor-pointer rounded-lg px-3 py-2 text-left ${
-              i === index ? "bg-glass shadow-[inset_6px_0_0_var(--color-needle)]" : ""
-            }`}
+            className={`block w-full cursor-pointer rounded-xl px-3 py-2 text-left ${i === index ? "" : "text-ink-soft"}`}
           >
-            <span className="block text-base font-bold text-ink-soft">
+            <span className="flex items-center gap-2 text-base">
+              <Dots kind={segment.kind} colour={segment.memberId ? colours.get(segment.memberId) : undefined} />
               {segment.speakerName}
-              {voiceOf[segment.kind] ? `, ${voiceOf[segment.kind]!.toLowerCase()}` : ""}
+              {voiceOf[segment.kind] ? `, ${voiceOf[segment.kind]}` : ""}
             </span>
-            <span lang={segment.audioLanguage} className="block">
+            <span
+              lang={segment.audioLanguage}
+              className={`block font-display text-[1.375rem] leading-snug ${i === index ? "font-semibold" : ""}`}
+            >
               {segment.text}
             </span>
           </button>
         </li>
       ))}
     </ol>
+  );
+}
+
+/** The same circles as on the stage, small: theirs, yours, or yours over theirs. */
+function Dots({ kind, colour }: { kind: Segment["kind"]; colour?: string }) {
+  const dot = "size-3.5 rounded-full mix-blend-multiply";
+  return (
+    <span aria-hidden className="isolate flex">
+      {colour ? <span className={`${dot} ${colour}`} /> : null}
+      {kind === "original_voice" ? null : <span className={`${dot} bg-yours ${colour ? "-ml-1.5" : ""}`} />}
+    </span>
   );
 }

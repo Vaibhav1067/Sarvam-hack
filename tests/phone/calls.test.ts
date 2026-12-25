@@ -1,9 +1,10 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { GET as list, POST as place } from "@/app/api/calls/route";
-import { CallResponse, CallsResponse } from "@/lib/contract";
+import { POST as addMember } from "@/app/api/members/route";
+import { CallResponse, CallsResponse, FamilyResponse } from "@/lib/contract";
 import { isWebhookToken } from "@/lib/phone/token";
 import { sarvamError } from "../../scripts/offline/fake-sarvam";
-import { call } from "../helpers/api";
+import { call, person } from "../helpers/api";
 import { createWorld, type World } from "../helpers/world";
 import { PHONE_ENV, stubPhoneEnv } from "./env";
 import { ASHA_PHONE, phoneFamily } from "./family";
@@ -118,11 +119,25 @@ describe("when the call may not be placed", () => {
     await refused(await ask(cookie, asha.id), 503, /switched off/);
   });
 
-  it("limits how many calls a family asks for in a day", async () => {
-    const { cookie, asha } = await phoneFamily();
+  it("limits how many calls a family places in a day", async () => {
+    const { cookie } = await phoneFamily();
+    const numbers = Array.from({ length: 6 }, (_, i) => `+91987650000${i}`);
+    vi.stubEnv("CALL_ALLOWLIST", numbers.join(","));
     const statuses: number[] = [];
-    for (let i = 0; i < 6; i++) statuses.push((await ask(cookie, asha.id)).status);
-    expect(statuses).toEqual([201, 409, 409, 409, 409, 429]);
+    for (const phone of numbers) {
+      const added = await call(addMember, { cookie, body: { ...person({ name: phone }), phone, phoneConsent: true } });
+      const { family } = FamilyResponse.parse(await added.json());
+      statuses.push((await ask(cookie, family.members.find((m) => m.name === phone)!.id)).status);
+    }
+    expect(statuses).toEqual([201, 201, 201, 201, 201, 429]);
+  });
+
+  it("does not count a call that the rules stopped", async () => {
+    const { cookie, asha } = await phoneFamily();
+    vi.setSystemTime(new Date("2026-12-25T21:30:00+05:30"));
+    for (let i = 0; i < 6; i++) expect((await ask(cookie, asha.id)).status).toBe(409);
+    vi.setSystemTime(new Date("2026-12-26T09:05:00+05:30"));
+    expect((await ask(cookie, asha.id)).status).toBe(201);
   });
 });
 

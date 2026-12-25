@@ -42,6 +42,12 @@ const host = {
   "ta-IN": ["கர் எஃப்எம்-க்கு வரவேற்கிறோம். இன்று மூன்று குரல்கள்.", "முதலில், பாட்டியின் சமையலறையிலிருந்து.", "அடுத்து, ஒரு புதிய சமையல்காரர்.", "இப்போது மீரா அத்தை.", "பாட்டியை அழைத்து ஊறுகாய் செய்முறையைக் கேளுங்கள்."],
 } as const;
 
+const reason = {
+  "hi-IN": "उनसे पूछिए कि वे आम का अचार कैसे बनाती हैं।",
+  "en-IN": "Ask her how she makes the mango pickle.",
+  "ta-IN": "மாங்காய் ஊறுகாய் எப்படிச் செய்கிறார் என்று அவரிடம் கேளுங்கள்.",
+} as const;
+
 type MockLanguage = keyof typeof host;
 
 export const mockNotes: NotesResponse = {
@@ -92,7 +98,7 @@ export function mockEpisode(language: Language): EpisodeResponse {
     language: lang,
     languages: ["hi-IN", "ta-IN", "en-IN"],
     segments,
-    call: { memberId: asha.id, name: asha.name, relation: asha.relation, reason: "Ask her how she makes the mango pickle.", phone: null },
+    call: { memberId: asha.id, name: asha.name, relation: asha.relation, reason: reason[lang], phone: null },
     createdAt: "2026-12-25T06:00:00.000Z",
   };
   return { episode };

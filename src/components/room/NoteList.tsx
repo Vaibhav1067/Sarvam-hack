@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { deleteNote, retryNote } from "@/lib/api";
 import type { Member, Note } from "@/lib/contract";
-import { clock, day } from "@/lib/ui/format";
+import { day, seconds } from "@/lib/ui/format";
 import { quietButton, textLink } from "@/lib/ui/styles";
 import { asApiError } from "@/lib/ui/useResource";
 import { splitByWeek } from "@/lib/ui/week";
@@ -54,8 +54,8 @@ export function NoteList({ notes, members, me, now, onChanged }: Props) {
           <span className="font-display text-xl font-bold">
             {speaker ? `${speaker.relation}, ${speaker.name}` : "Someone in the family"}
           </span>
-          <span className="shrink-0 text-base text-fg-soft">
-            {day(note.createdAt)}, {clock(note.durationMs)}
+          <span className="shrink-0 text-base text-ink-soft">
+            {day(note.createdAt)}, {seconds(note.durationMs)}
           </span>
         </p>
         {note.transcript ? (
@@ -63,7 +63,7 @@ export function NoteList({ notes, members, me, now, onChanged }: Props) {
             {note.transcript}
           </p>
         ) : null}
-        <p className={`mt-1 text-base font-semibold ${note.status === "failed" ? "text-needle" : "text-accent"}`}>
+        <p className={`mt-1 text-base font-semibold ${note.status === "failed" ? "text-problem" : "text-ink-soft"}`}>
           {note.source === "phone" ? "From a phone call. " : ""}
           {stateOf(note)}
         </p>
@@ -78,9 +78,9 @@ export function NoteList({ notes, members, me, now, onChanged }: Props) {
               {busy === note.id ? "Trying" : "Try again"}
             </button>
           ) : null}
-          {note.memberId === me.id ? (
+          {note.memberId === me.id || note.source === "phone" ? (
             <button type="button" className={textLink} onClick={() => setDoomed(note)}>
-              Delete<span className="sr-only"> your note from {day(note.createdAt)}</span>
+              Delete<span className="sr-only"> the note from {day(note.createdAt)}</span>
             </button>
           ) : null}
         </div>
@@ -102,7 +102,7 @@ export function NoteList({ notes, members, me, now, onChanged }: Props) {
       {thisWeek.length > 0 ? <ul>{thisWeek.map(row)}</ul> : null}
       {earlier.length > 0 ? (
         <details>
-          <summary className="min-h-14 cursor-pointer content-center font-semibold text-accent">
+          <summary className="min-h-14 cursor-pointer content-center font-semibold text-ink-soft">
             Earlier notes ({earlier.length})
           </summary>
           <ul>{earlier.map(row)}</ul>
@@ -117,7 +117,10 @@ export function NoteList({ notes, members, me, now, onChanged }: Props) {
         onCancel={() => setDoomed(null)}
         onConfirm={() => doomed && run(doomed.id, () => deleteNote(doomed.id))}
       >
-        <p>Your recording is removed for good. Episodes that use this note are removed as well.</p>
+        <p>
+          {doomed?.source === "phone" ? "What was said on this call" : "Your recording"} is removed for good. Episodes
+          that use this note are removed as well.
+        </p>
       </ConfirmDialog>
     </section>
   );

@@ -26,4 +26,11 @@ describe("the demo episode", () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new TypeError("offline"))));
     expect(Object.keys(await loadDemo())).toContain("en-IN");
   });
+
+  it("gives the reason to call in the listener's own language", () => {
+    const reasons = (["hi-IN", "ta-IN", "en-IN"] as const).map((language) => mockEpisode(language).episode.call!.reason);
+    expect(reasons[0]).toMatch(/\p{Script=Devanagari}/u);
+    expect(reasons[1]).toMatch(/\p{Script=Tamil}/u);
+    expect(reasons[2]).toBe("Ask her how she makes the mango pickle.");
+  });
 });

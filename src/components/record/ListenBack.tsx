@@ -33,7 +33,7 @@ export function ListenBack({ url }: { url: string }) {
         {playing ? "Pause" : "Listen back"}
       </button>
       {broken ? (
-        <p role="status" className="text-fg-soft">
+        <p role="status" className="text-ink-soft">
           This phone cannot play it back. You can still send it.
         </p>
       ) : null}

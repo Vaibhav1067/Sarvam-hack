@@ -5,7 +5,7 @@ export function Making({ progress, quiet = false }: { progress: EpisodeProgress 
   const total = progress?.total ?? 0;
   const made = progress ? progress.done : 0;
   return (
-    <div className={quiet ? "text-base text-fg-soft" : "text-center"}>
+    <div className={quiet ? "text-base text-ink-soft" : "text-center"}>
       <p role="status" className={quiet ? "" : "font-display text-2xl font-semibold"}>
         {progress?.message ?? "Warming up the radio"}
       </p>
@@ -15,9 +15,9 @@ export function Making({ progress, quiet = false }: { progress: EpisodeProgress 
             value={made}
             max={total}
             aria-label="Parts of the show that are ready"
-            className="mt-2 block h-3 w-full appearance-none overflow-hidden rounded-full bg-teak-raised [&::-moz-progress-bar]:bg-glass [&::-webkit-progress-bar]:bg-teak-raised [&::-webkit-progress-value]:bg-glass"
+            className="mt-2 block h-3 w-full appearance-none overflow-hidden rounded-full bg-line [&::-moz-progress-bar]:bg-yours [&::-webkit-progress-bar]:bg-line [&::-webkit-progress-value]:bg-yours"
           />
-          <p className="mt-1 text-base text-fg-soft">
+          <p className="mt-1 text-base text-ink-soft">
             {made} of {total} parts ready
           </p>
         </>

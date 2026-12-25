@@ -4,14 +4,15 @@
 import { useEffect, useRef, useState } from "react";
 import type { Episode, Language, Segment } from "@/lib/contract";
 import { usePlayer } from "@/lib/player/usePlayer";
-import { speakerOrListener } from "@/lib/ui/dial";
 import { matchPosition } from "@/lib/ui/matchPosition";
+import { englishName } from "@/lib/ui/languages";
 import { textLink } from "@/lib/ui/styles";
+import { LanguagePicker } from "./LanguagePicker";
 import { Notice } from "./Notice";
 import { Controls } from "./player/Controls";
 import { FinalCall } from "./player/FinalCall";
 import { Transcript } from "./player/Transcript";
-import { RadioDial } from "./RadioDial";
+import { VoiceStage } from "./player/VoiceStage";
 
 type Props = {
   episode: Episode;
@@ -21,12 +22,12 @@ type Props = {
   isDemo?: boolean;
 };
 
-const role: Record<Segment["kind"], string> = {
-  host: "Your host",
-  outro: "Your host",
-  original_voice: "Real voice",
-  translated_voice: "Translated voice",
-};
+/** What is heard now, in words. */
+function voiceLine(segment: Segment): string {
+  const language = englishName(segment.audioLanguage);
+  if (segment.kind === "original_voice") return `Real voice, in ${language}`;
+  return segment.kind === "translated_voice" ? `Now in ${language}` : "Your host";
+}
 
 export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo = false }: Props) {
   const player = usePlayer({ episode, refresh });
@@ -51,48 +52,34 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
 
   if (state === "ended" || skipped) {
     return (
-      <div className="on-cloth -mx-4 -mt-6 -mb-16 min-h-[calc(100dvh-4rem)] px-4 pt-6 pb-16">
-        <FinalCall
-          call={episode.call}
-          episodeId={episode.id}
-          isDemo={isDemo}
-          onReplay={() => {
-            setSkipped(false);
-            player.jumpTo(0);
-            play();
-          }}
-        />
-      </div>
+      <FinalCall
+        call={episode.call}
+        episodeId={episode.id}
+        isDemo={isDemo}
+        onReplay={() => {
+          setSkipped(false);
+          player.jumpTo(0);
+          play();
+        }}
+      />
     );
   }
 
-  const real = segment?.kind === "original_voice";
-
   return (
-    <div className="-mt-3 space-y-3">
-      {isDemo ? <p className="text-center text-fg-soft">This family is invented, so you can try the show.</p> : null}
-      <h1 className="text-center text-2xl">{episode.title}</h1>
-
-      <RadioDial
+    <div className="space-y-4">
+      <h1 className="text-[1.625rem]">{episode.title}</h1>
+      <LanguagePicker
         label="Choose the language you listen in"
-        stations={languages}
+        languages={languages}
         selected={episode.language}
-        needle={speakerOrListener(segment, episode.language, languages)}
-        onSelect={(language) => language !== episode.language && onLanguage(language)}
+        onSelect={onLanguage}
       />
-
+      <VoiceStage segments={episode.segments} index={index} listener={episode.language} />
       {segment ? (
-        <div className="flex min-h-10 items-center justify-between gap-3">
-          <p className="font-display text-2xl font-bold">{segment.speakerName}</p>
-          <p
-            className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-1 font-semibold ${
-              real ? "border-2 border-eye text-eye" : "text-fg-soft"
-            }`}
-          >
-            {real ? <span aria-hidden className="size-3 rounded-full bg-eye shadow-[0_0_10px_2px_var(--color-eye)]" /> : null}
-            {role[segment.kind]}
-          </p>
-        </div>
+        <p className="text-center">
+          <span className="block font-display text-3xl leading-tight font-extrabold">{segment.speakerName}</span>
+          <span className="text-ink-soft">{voiceLine(segment)}</span>
+        </p>
       ) : null}
 
       {state === "interrupted" ? (
@@ -100,7 +87,7 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
       ) : null}
       {silent ? <Notice tone="problem">The sound did not start. Tap play once more.</Notice> : null}
       {player.isTextOnly && state === "playing" ? (
-        <p role="status" className="text-fg-soft">
+        <p role="status" className="text-ink-soft">
           This part has no sound, so read it here.
         </p>
       ) : null}
@@ -114,8 +101,8 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
         }}
       />
 
-      <div className="on-teak sticky bottom-0 -mx-4 border-t-2 border-line px-4 pt-2 pb-3">
-        <Controls player={player} onPlay={play} />
+      <div className="sticky bottom-0 -mx-5 bg-white px-5 pt-1 pb-3">
+        <Controls player={player} segments={episode.segments} onPlay={play} />
       </div>
 
       <p className="text-center">
@@ -130,6 +117,11 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
           Skip to who to call
         </button>
       </p>
+      {isDemo ? (
+        <p className="text-center text-base text-balance text-ink-soft">
+          An invented family, with voices made by AI. In your family, &ldquo;Real voice&rdquo; is the real recording.
+        </p>
+      ) : null}
     </div>
   );
 }

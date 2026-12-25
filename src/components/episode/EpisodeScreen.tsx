@@ -152,7 +152,7 @@ export function EpisodeScreen({ id, initialLanguage }: { id: string; initialLang
         ) : null}
         {running || !error ? <Making progress={progress} /> : null}
         {problems}
-        <p className="text-center text-fg-soft">If you leave, open this page again and it carries on.</p>
+        <p className="text-center text-balance text-ink-soft">If you leave, open this page again and it carries on.</p>
       </div>
     );
   }

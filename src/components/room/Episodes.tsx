@@ -10,8 +10,8 @@ const titleOf = (episode: EpisodeSummary) => episode.title ?? "A new show";
 /** The newest show, ready to be switched on. */
 export function LatestEpisode({ episode }: { episode: EpisodeSummary }) {
   return (
-    <section aria-labelledby="latest-heading" className="on-teak rounded-t-[2.5rem] rounded-b-xl border-4 border-brass p-5">
-      <p className="text-fg-soft">
+    <section aria-labelledby="latest-heading" className="rounded-t-[2.5rem] rounded-b-xl border-4 border-line p-5">
+      <p className="text-ink-soft">
         {unfinished(episode) ? "Not finished yet" : "Latest episode"}, {day(episode.createdAt)}
       </p>
       <h2 id="latest-heading" className="mt-1 mb-4">
@@ -37,7 +37,7 @@ export function PastEpisodes({ episodes }: { episodes: EpisodeSummary[] }) {
         {episodes.map((episode) => (
           <li key={episode.id} className="border-t-2 border-line">
             <Link href={`/episode/${episode.id}`} className="flex min-h-16 items-center gap-4 py-2">
-              <span className="w-24 shrink-0 text-base text-fg-soft">{day(episode.createdAt)}</span>
+              <span className="w-24 shrink-0 text-base text-ink-soft">{day(episode.createdAt)}</span>
               <span className="font-semibold underline underline-offset-4">
                 {titleOf(episode)}
                 {unfinished(episode) ? " (not finished)" : ""}

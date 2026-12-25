@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DemoScreen } from "@/components/DemoScreen";
 import { Screen } from "@/components/Screen";
+import { agentSettings } from "@/lib/phone/config";
 
 export const metadata: Metadata = {
   title: "Demo episode",
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function DemoPage() {
   return (
-    <Screen surface="teak" back={{ href: "/", label: "Home" }}>
-      <DemoScreen />
+    <Screen back={{ href: "/", label: "Home" }}>
+      <DemoScreen hasCall={agentSettings() !== null} />
     </Screen>
   );
 }

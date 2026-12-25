@@ -9,7 +9,7 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
   return (
     <Screen back={{ href: "/", label: "Home" }}>
       <h1>Join your family</h1>
-      <p className="mt-2 mb-7 text-fg-soft">A few questions, then you are on the radio.</p>
+      <p className="mt-2 mb-7 text-ink-soft">A few questions, then you are on the radio.</p>
       <FamilyForm mode="join" initialCode={typeof code === "string" ? code.toUpperCase() : ""} />
     </Screen>
   );

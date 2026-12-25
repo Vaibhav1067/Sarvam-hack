@@ -104,7 +104,7 @@ export function RoomScreen() {
               The family
             </h2>
             {talks.data ? (
-              <p className="mb-3 font-semibold text-accent">
+              <p className="mb-3 font-semibold text-ink-soft">
                 {talks.data.thisWeek === 0
                   ? "No family calls yet this week."
                   : `${plural(talks.data.thisWeek, "family call")} this week.`}

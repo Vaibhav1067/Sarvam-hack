@@ -1,26 +1,20 @@
 @import "tailwindcss";
 
 /*
- * The colours of an old valve radio: teak cabinet, cream speaker cloth, brass trim,
- * a lit amber tuning glass, a red needle and the green "magic eye".
+ * Overprinted ink on white paper. Every voice has its own colour and yellow is always the
+ * listener. All five are light enough for plum text.
  */
 @theme {
-  --color-teak: #2b180d;
-  --color-teak-raised: #44291a;
-  --color-cloth: #ede0c2;
-  --color-paper: #fbf5e6;
-  --color-ink: #24150b;
-  --color-ink-soft: #55402d;
-  --color-cream: #f5ead0;
-  --color-cream-soft: #d9c5a3;
-  --color-brass: #cda652;
-  --color-brass-deep: #6f500d;
-  --color-glass: #f4c766;
-  --color-needle: #a9281a;
-  --color-eye: #a8e27c;
-  --color-call: #1b6a3b;
-  --color-call-edge: #0f4224;
-  --color-warning: #f7d9ac;
+  --color-ink: #3b0a45;
+  --color-ink-soft: #6f4a78;
+  --color-line: #e5d8e9;
+  --color-yours: #ffc928;
+  --color-pink: #ff5c9a;
+  --color-green: #3ccb7f;
+  --color-orange: #ff8a3d;
+  --color-orchid: #dd8bff;
+  --color-call: #0b7a43;
+  --color-problem: #b3122f;
 
   --font-display: var(--font-anek-latin), var(--font-anek-devanagari), var(--font-anek-tamil),
     var(--font-anek-telugu), var(--font-anek-kannada), var(--font-anek-bangla), var(--font-anek-gujarati),
@@ -29,54 +23,20 @@
     var(--font-anek-bangla), var(--font-anek-gujarati), var(--font-anek-gurmukhi), system-ui, sans-serif;
 }
 
-/* Colours that follow the surface a part sits on. */
-@theme inline {
-  --color-fg: var(--fg);
-  --color-fg-soft: var(--fg-soft);
-  --color-accent: var(--accent);
-  --color-line: var(--line);
-}
-
-/* The cabinet: screens about listening and speaking. */
-.on-teak {
-  --fg: var(--color-cream);
-  --fg-soft: var(--color-cream-soft);
-  --accent: var(--color-brass);
-  --line: #6b4a30;
-  --key: var(--color-brass);
-  --key-fg: var(--color-ink);
-  --key-edge: #7d6128;
-  color: var(--fg);
-  background-color: var(--color-teak);
-}
-
-/* The speaker cloth: screens where the family gets things done. */
-.on-cloth {
-  --fg: var(--color-ink);
-  --fg-soft: var(--color-ink-soft);
-  --accent: var(--color-brass-deep);
-  --line: #bfa876;
-  --key: var(--color-teak);
-  --key-fg: var(--color-cream);
-  --key-edge: #0f0703;
-  color: var(--fg);
-  background-color: var(--color-cloth);
-  /* The weave of the speaker cloth. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h3v1H0zM3 3h3v1H3z' fill='%23d8c79f' fill-opacity='.55'/%3E%3C/svg%3E");
-}
-
 @layer base {
   html {
     color-scheme: light;
-    background-color: var(--color-teak);
+    background-color: #fff;
     -webkit-text-size-adjust: 100%;
   }
 
   body {
+    color: var(--color-ink);
     font-family: var(--font-body);
     font-size: 1.125rem;
     line-height: 1.55;
-    overflow-wrap: break-word;
+    /* A long name must wrap, not widen the page. "break-word" does not shrink flex items. */
+    overflow-wrap: anywhere;
   }
 
   h1,
@@ -89,8 +49,10 @@
   }
 
   h1 {
-    font-size: 2rem;
-    font-stretch: 108%;
+    font-size: 2.25rem;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
   }
 
   h2 {
@@ -114,7 +76,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--accent, var(--color-brass));
+    outline: 3px solid var(--color-ink);
     outline-offset: 3px;
   }
 
@@ -136,13 +98,24 @@
 
 @keyframes ring {
   0% {
-    opacity: 0.9;
+    opacity: 0.7;
     transform: scale(1);
   }
   60%,
   100% {
     opacity: 0;
-    transform: scale(1.06, 1.22);
+    transform: scale(1.28);
+  }
+}
+
+/* On the front page the voices come together once. */
+.gather {
+  animation: gather 1.1s cubic-bezier(0.2, 0.9, 0.25, 1) backwards;
+}
+
+@keyframes gather {
+  from {
+    transform: translate(var(--from-x), var(--from-y)) scale(0.7);
   }
 }
 

@@ -46,7 +46,7 @@ export function AddMember({ onAdded }: { onAdded: (family: FamilyResponse) => vo
     return (
       <div className="mt-2">
         {added ? (
-          <p role="status" className="mb-2 font-semibold text-accent">
+          <p role="status" className="mb-2 font-semibold text-ink-soft">
             {added} is in the family now.
           </p>
         ) : null}
@@ -66,11 +66,11 @@ export function AddMember({ onAdded }: { onAdded: (family: FamilyResponse) => vo
           type="checkbox"
           checked={consent}
           onChange={(event) => setConsent(event.target.checked)}
-          className="mt-1 size-7 shrink-0 accent-teak"
+          className="mt-1 size-7 shrink-0 accent-ink"
         />
         <span>
           I asked them, and they agreed to get a phone call from Ghar FM.
-          <span className="block text-base text-fg-soft">Without this tick they are never phoned.</span>
+          <span className="block text-base text-ink-soft">Without this tick they are never phoned.</span>
         </span>
       </label>
       {failure ? <Notice tone="problem">{failure}</Notice> : null}

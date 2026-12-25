@@ -4,7 +4,7 @@ import { NotesResponse } from "@/lib/contract";
 import { call } from "../helpers/api";
 import { createWorld, type World } from "../helpers/world";
 import {
-  addNote, advance, finish, newEpisode, progressOf, remove, rows, startFamily,
+  addNote, advance, finish, newEpisode, progressOf, remove, rows, startFamily, twoSpeakers,
 } from "./helpers";
 
 let world: World;
@@ -71,6 +71,14 @@ describe("deleting a note", () => {
     expect(await count("notes")).toBe(2);
     expect(await count("episodes")).toBe(1);
     expect(files()).toEqual(before);
+  });
+
+  it("lets anyone in the family delete a phone note, because its speaker has no app", async () => {
+    const { dadi, appa } = await twoSpeakers();
+    const note = await addNote(world, dadi, { phone: true });
+    expect((await remove(await startFamily({}, "Iyer"), note)).status).toBe(404);
+    expect((await remove(appa, note)).status).toBe(200);
+    expect(await count("notes")).toBe(0);
   });
 
   it("can be tried again when storage fails, because files go before rows", async () => {

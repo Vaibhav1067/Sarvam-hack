@@ -16,7 +16,7 @@ export function SourceNote({ speaker, when, text, audioUrl, lang }: Props) {
     <li className="border-t-2 border-line py-3">
       <p className="font-display text-xl font-bold">
         {speaker}
-        <span className="ml-3 font-sans text-base font-normal text-fg-soft">{when}</span>
+        <span className="ml-3 font-sans text-base font-normal text-ink-soft">{when}</span>
       </p>
       <p lang={lang}>{text}</p>
       {audioUrl ? (
@@ -42,7 +42,7 @@ export function SourceNote({ speaker, when, text, audioUrl, lang }: Props) {
             {playing ? "Pause" : `Hear ${speaker}`}
           </button>
           {broken ? (
-            <p role="status" className="mt-1 text-needle">
+            <p role="status" className="mt-1 text-problem">
               The recording did not play. Ask your question again to get a fresh link.
             </p>
           ) : null}

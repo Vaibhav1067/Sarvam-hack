@@ -64,7 +64,7 @@ export function StoryCall({ member, latest, onPlaced }: Props) {
   return (
     <div className="mt-2">
       {latest ? (
-        <p role="status" className="font-semibold text-accent">
+        <p role="status" className="font-semibold text-ink-soft">
           {said[latest.status]}
         </p>
       ) : null}
@@ -74,7 +74,7 @@ export function StoryCall({ member, latest, onPlaced }: Props) {
           Call {member.name} for a story
         </button>
       ) : (
-        <form onSubmit={call} noValidate className="mt-1 rounded-xl border-2 border-line bg-paper p-3 text-ink">
+        <form onSubmit={call} noValidate className="mt-1 rounded-xl border-2 border-line bg-white p-3 text-ink">
           <label className="block font-semibold">
             The one question to ask {member.name}
             <textarea
@@ -87,7 +87,7 @@ export function StoryCall({ member, latest, onPlaced }: Props) {
             />
           </label>
           {problem ? (
-            <p role="alert" className="mt-1 font-semibold text-needle">
+            <p role="alert" className="mt-1 font-semibold text-problem">
               {problem}
             </p>
           ) : null}

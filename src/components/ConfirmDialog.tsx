@@ -34,7 +34,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel
         event.preventDefault();
         onCancel();
       }}
-      className="on-cloth m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl border-4 border-brass p-5 backdrop:bg-teak/80"
+      className="m-auto w-[min(28rem,calc(100%-2rem))] rounded-2xl border-4 border-line p-5 backdrop:bg-ink/80"
     >
       <h2 id={id}>{title}</h2>
       <div className="mt-2">{children}</div>
@@ -42,7 +42,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel
         <button type="button" autoFocus className={keyButton} onClick={onCancel}>
           {cancelLabel}
         </button>
-        <button type="button" disabled={busy} className={`${quietButton} text-needle!`} onClick={onConfirm}>
+        <button type="button" disabled={busy} className={`${quietButton} text-problem!`} onClick={onConfirm}>
           {confirmLabel}
         </button>
       </div>
