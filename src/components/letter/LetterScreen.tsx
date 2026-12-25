@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { checkLetter, getFamily, listNotes, sendLetter } from "@/lib/api";
 import type { Note } from "@/lib/contract";
-import { keyButton, quietButton, textLink } from "@/lib/ui/styles";
+import { memberColours } from "@/lib/ui/circles";
+import { keyButton, quietButton } from "@/lib/ui/styles";
 import { usePoll } from "@/lib/ui/usePoll";
 import { asApiError, useResource } from "@/lib/ui/useResource";
 import { FamilyProblem } from "../FamilyProblem";
 import { Loading } from "../Loading";
 import { Notice } from "../Notice";
+import { LetterDrawing } from "./LetterDrawing";
 import { PhotoChoice } from "./PhotoChoice";
 import { shrink } from "./shrink";
 
@@ -99,11 +101,18 @@ export function LetterScreen() {
     return <FamilyProblem error={family.error} retry={family.reload} />;
   }
 
+  const me = family.data?.me;
+  const colour = me && memberColours(family.data!.family.members).get(me.id);
+  const choosing = !note && !photo;
+
   return (
     <div className="space-y-5">
-      <div>
+      <div className="text-center">
+        {choosing ? (
+          <div className="mb-6 h-44">{me && colour ? <LetterDrawing colour={colour} language={me.language} /> : null}</div>
+        ) : null}
         <h1>Share a letter</h1>
-        <p className="mt-2 text-ink-soft">
+        <p className="mt-2 text-balance text-ink-soft">
           An old letter, a recipe or a diary page. We read it, and the family hears it in the next episode.
         </p>
       </div>
@@ -120,7 +129,7 @@ export function LetterScreen() {
             The family hears these words in the next episode. If they are not right, delete the letter in the family room.
           </p>
           <Link href="/room" className={`${keyButton} w-full`}>
-            Back to the room
+            Back to your family
           </Link>
           <button type="button" className={`${quietButton} w-full`} onClick={startAgain}>
             Share another
@@ -136,7 +145,7 @@ export function LetterScreen() {
       ) : note ? (
         <>
           <Loading>Reading your letter</Loading>
-          <p className="text-ink-soft">This can take a minute. Keep this page open.</p>
+          <p className="text-center text-ink-soft">This can take a minute. Keep this page open.</p>
         </>
       ) : (
         <>
@@ -161,10 +170,9 @@ export function LetterScreen() {
               </PhotoChoice>
             </>
           )}
-          <p className="text-ink-soft">The photo is sent to Sarvam to be read. Your family can see the words.</p>
-          <Link href="/room" className={textLink}>
-            Back to the room
-          </Link>
+          <p className="text-center text-balance text-ink-soft">
+            The photo is sent to Sarvam to be read. Your family can see the words.
+          </p>
         </>
       )}
     </div>

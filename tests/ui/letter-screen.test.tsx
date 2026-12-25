@@ -20,12 +20,14 @@ const note = (change: Partial<Note> = {}): Note => ({
 });
 const read = note({ status: "ready", transcript: "Two mangoes and one spoon of salt.", languageCode: "en-IN" });
 
+const me = { id: "me", language: "ta-IN" };
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
   URL.createObjectURL = () => "blob:photo";
   URL.revokeObjectURL = () => {};
   vi.mocked(shrink).mockReset().mockResolvedValue(new Blob(["small"], { type: "image/jpeg" }));
-  vi.mocked(getFamily).mockReset().mockResolvedValue({ me: { id: "me" } } as FamilyResponse);
+  vi.mocked(getFamily).mockReset().mockResolvedValue({ me, family: { members: [me] } } as FamilyResponse);
   vi.mocked(listNotes).mockReset().mockResolvedValue({ notes: [] });
   vi.mocked(sendLetter).mockReset().mockResolvedValue({ note: note() });
   vi.mocked(checkLetter).mockReset().mockResolvedValue({ note: read });
@@ -67,7 +69,7 @@ describe("sharing a letter", () => {
 
     await wait(3_000);
     expect(screen.getByText(read.transcript!)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Back to the room" }).getAttribute("href")).toBe("/room");
+    expect(screen.getByRole("link", { name: "Back to your family" }).getAttribute("href")).toBe("/room");
     await wait(10_000);
     expect(checkLetter).toHaveBeenCalledTimes(1);
   });
