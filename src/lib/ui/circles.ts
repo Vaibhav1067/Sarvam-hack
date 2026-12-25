@@ -8,7 +8,12 @@ import type { Language, Segment } from "../contract";
 const COLOURS = ["bg-pink", "bg-green", "bg-orange", "bg-orchid"] as const;
 export type VoiceColour = (typeof COLOURS)[number];
 
-/** One colour per person, in the order they are heard. */
+/** One colour per person, in the order they joined, so it is the same on every screen. */
+export function memberColours(members: { id: string }[]): Map<string, VoiceColour> {
+  return new Map(members.map(({ id }, i) => [id, COLOURS[i % COLOURS.length]!]));
+}
+
+/** One colour per person, in the order they are heard. For a show without a family, as in the demo. */
 export function voiceColours(segments: Pick<Segment, "memberId">[]): Map<string, VoiceColour> {
   const colours = new Map<string, VoiceColour>();
   for (const { memberId } of segments) {
