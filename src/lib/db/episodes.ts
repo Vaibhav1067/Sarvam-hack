@@ -41,7 +41,7 @@ export async function addEpisodeNotes(episodeId: string, noteIds: string[]): Pro
 /** Ready notes that are in no episode yet, newest first. */
 export async function unusedReadyNotes(familyId: string, max: number): Promise<NoteRow[]> {
   const ready = unwrap(await db().from("notes").select().eq("family_id", familyId).eq("status", "ready")
-    .order("created_at", { ascending: false }).limit(200).returns<NoteRow[]>());
+    .order("created_at", { ascending: false }).limit(100).returns<NoteRow[]>());
   const used = await usedNoteIds(ready.map((note) => note.id));
   return ready.filter((note) => !used.has(note.id)).slice(0, max);
 }
