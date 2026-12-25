@@ -110,3 +110,18 @@ describe("making audio", () => {
     expect(await progressOf(await advance(dadi, id))).toMatchObject({ status: "ready" });
   });
 });
+
+describe("what the person watching is told", () => {
+  it("says translated when the note was in another language, even if the English was already made", async () => {
+    const dadi = await startFamily();
+    const meera = await join(dadi, { name: "Meera", relation: "Chithi", language: "en-IN" });
+    await addNote(world, dadi, { minutesAgo: 2 });
+    await addNote(world, dadi, { phone: true, language: "en-IN" });
+    const { id } = await progressOf(await call(create, { cookie: dadi.cookie, method: "POST" }));
+    await progressOf(await advance(meera, id));
+    const messages: string[] = [];
+    for (let i = 0; i < 5; i++) messages.push((await progressOf(await advance(meera, id))).message);
+    expect(messages).toContain("Translated Dadi for English listeners");
+    expect(messages).toContain("Gave Dadi a voice for English listeners");
+  });
+});

@@ -8,23 +8,23 @@ import { translate } from "../sarvam/translate";
 import { hostVoice, memberVoice } from "../sarvam/voices";
 import { LANGUAGE_NAMES } from "./progress";
 
-/** The family member a segment is about, if any. */
-async function personOf(segment: SegmentRow, familyId: string): Promise<MemberRow | null> {
-  if (segment.member_id) return findMember(segment.member_id, familyId);
-  if (!segment.note_id) return null;
-  const [note] = await familyNotesByIds(familyId, [segment.note_id]);
-  return note ? findMember(note.member_id, familyId) : null;
+/** The note a segment is about, and the family member it is about, if any. */
+async function aboutOf(segment: SegmentRow, familyId: string) {
+  const [note] = segment.note_id ? await familyNotesByIds(familyId, [segment.note_id]) : [];
+  const memberId = segment.member_id ?? note?.member_id;
+  return { note, person: memberId ? await findMember(memberId, familyId) : null };
 }
 
 const listenersOf = (segment: SegmentRow) => `for ${LANGUAGE_NAMES[segment.language as Language]} listeners`;
 
 /** What was just made, in words for the person watching. */
-function describe(segment: SegmentRow, person: MemberRow | null): string {
+function describe(segment: SegmentRow, person: MemberRow | null, noteLanguage?: string | null): string {
   const listeners = listenersOf(segment);
   if (segment.kind === "outro") return `Recorded the goodbye ${listeners}`;
   if (!person) return `Recorded the welcome ${listeners}`;
   if (segment.kind === "host") return `Introduced ${person.relation} ${listeners}`;
-  const isTranslated = segment.source_language !== segment.language;
+  // English listeners hear the English made when the note arrived: still a translation.
+  const isTranslated = (noteLanguage ?? person.language) !== segment.language;
   return isTranslated ? `Translated ${person.relation} ${listeners}` : `Gave ${person.relation} a voice ${listeners}`;
 }
 
@@ -69,10 +69,10 @@ const STOPS: SarvamErrorKind[] = ["daily_limit", "no_credits", "auth"];
  * without counting the try, and the problem is thrown to the person.
  */
 export async function voiceSegment(episode: EpisodeRow, segment: SegmentRow): Promise<string> {
-  const person = await personOf(segment, episode.family_id);
+  const { note, person } = await aboutOf(segment, episode.family_id);
   try {
     await makeAudio(episode, segment, person);
-    return describe(segment, person);
+    return describe(segment, person, note?.language_code);
   } catch (error) {
     if (error instanceof SarvamError && STOPS.includes(error.kind)) {
       await updateSegment(segment.id, { status: "pending", attempts: segment.attempts - 1, claimed_at: null });
