@@ -62,3 +62,33 @@ $$;
 
 revoke execute on function claim_call_result(uuid, integer) from public, anon, authenticated;
 grant execute on function claim_call_result(uuid, integer) to service_role;
+
+-- Counts a family call, unless the same two people were already counted in the last
+-- p_window_seconds. Returns true when it was counted.
+create function record_talk(
+  p_family uuid, p_caller uuid, p_called uuid, p_episode uuid, p_window_seconds integer
+) returns boolean
+language plpgsql set search_path = public as $$
+begin
+  perform pg_advisory_xact_lock(hashtextextended('talk:' || p_caller::text || p_called::text, 0));
+  if exists (
+    select 1 from family_talks t
+    where t.member_id = p_caller
+      and t.called_member_id = p_called
+      and t.created_at > now() - make_interval(secs => p_window_seconds)
+      -- A worry raised since then is only cleared by a newer talk, so this tap must count.
+      and not exists (
+        select 1 from calls c
+        where c.member_id = p_called and c.needs_family_call and c.result_saved_at > t.created_at
+      )
+  ) then
+    return false;
+  end if;
+  insert into family_talks (family_id, member_id, called_member_id, episode_id)
+  values (p_family, p_caller, p_called, p_episode);
+  return true;
+end;
+$$;
+
+revoke execute on function record_talk(uuid, uuid, uuid, uuid, integer) from public, anon, authenticated;
+grant execute on function record_talk(uuid, uuid, uuid, uuid, integer) to service_role;

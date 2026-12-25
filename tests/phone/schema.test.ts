@@ -121,3 +121,38 @@ describe("claim_call_result", () => {
     await db.exec("reset role");
   });
 });
+
+describe("record_talk", () => {
+  const record = async (familyId: string, caller: string, called: string) =>
+    (await db.query<{ counted: boolean }>(
+      "select record_talk($1, $2, $3, null, 600) as counted", [familyId, caller, called],
+    )).rows[0]!.counted;
+
+  it("counts two taps within 10 minutes for the same person once", async () => {
+    const a = await seed("AAAA");
+    expect(await record(a.familyId, a.kavin, a.asha)).toBe(true);
+    expect(await record(a.familyId, a.kavin, a.asha)).toBe(false);
+    expect(await record(a.familyId, a.asha, a.kavin)).toBe(true);
+    await db.query("update family_talks set created_at = now() - interval '11 minutes'");
+    expect(await record(a.familyId, a.kavin, a.asha)).toBe(true);
+  });
+
+  it("counts a new call made after the phone agent raised a worry", async () => {
+    const a = await seed("AAAA");
+    await record(a.familyId, a.kavin, a.asha);
+    await db.query("update family_talks set created_at = now() - interval '5 minutes'");
+    await db.query(
+      `insert into calls (family_id, member_id, status, needs_family_call, result_saved_at)
+       values ($1, $2, 'completed', true, now() - interval '1 minute')`, [a.familyId, a.asha],
+    );
+    expect(await record(a.familyId, a.kavin, a.asha)).toBe(true);
+    expect(await record(a.familyId, a.kavin, a.asha)).toBe(false);
+  });
+
+  it("is only for the server", async () => {
+    await db.exec("set role anon");
+    await expect(record("6f9619ff-8b86-4d01-b42d-00c04fc964ff", "6f9619ff-8b86-4d01-b42d-00c04fc964ff", "6f9619ff-8b86-4d01-b42d-00c04fc964ff"))
+      .rejects.toThrow(/permission denied/);
+    await db.exec("reset role");
+  });
+});
