@@ -79,6 +79,22 @@ export function slam(stage, place, words, k, { size = 120, from = 900, spin = 0,
   if (shadow && e > 0.004) stage.text(place.t(dx * e + from * e * 0.32, dy * e + from * e * 0.5, 0.5), words, { size, ...o, deep: 0, color: "#b79bc2", blur: 26, a: 0.5 * k, print: true });
   stage.text(p, words, { size, ...o, a: clamp(k * 5) });
 }
+/**
+ * Circles that rush out of the middle and past us while one colour fills the frame, so that a cut is never empty.
+ * u is the time from the cut, below 0 before it. The scenes on both sides call it, and it runs on through the cut.
+ */
+export function rush(stage, u, colours) {
+  if (u < -0.24 || u > 0.4) return;
+  stage.flatten();
+  for (let i = 0; i < 12; i++) {
+    const age = u + 0.24 - i * 0.024;
+    if (age <= 0) continue;
+    const turn = i * 2.4 + 0.6, far = 70 * Math.exp(age * 9), r = far * (0.3 + (i % 3) * 0.07), p = at(Math.cos(turn) * far * 1.25, Math.sin(turn) * far * 0.85);
+    if (far > 2400) continue;
+    stage.box(p, r * 2, r * 2, r, colours[i % colours.length], { a: clamp(age * 25) });
+    stage.text(p.rz(Math.sin(i * 5) * 20 + age * 60), LANGUAGES[(i * 3) % 11][0], { size: r, weight: 700, print: false, a: clamp(age * 25) });
+  }
+}
 /** The colour that filled the frame opens like an eye, and the next place is behind it. */
 export function iris(stage, colour, t, seconds = 0.36, x = 0, y = 0) {
   if (t >= seconds) return;

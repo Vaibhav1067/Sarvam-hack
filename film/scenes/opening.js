@@ -1,7 +1,7 @@
 /** 0 to 10.5: Dadi talks, Kavin is flattened, then his circle slides over hers. */
 import { FLOOD } from "../timing.js";
 import { INK, PINK, SOFT, YOURS, at, back, clamp, io, lerp, out, rand, seg, soft, wobble, world, into } from "../stage.js";
-import { aim, dadi, fly, iris, person, stand, zoom } from "./parts.js";
+import { aim, dadi, fly, iris, person, rush as through, stand, zoom } from "./parts.js";
 
 const LINES = [-385, -210, -35, 140, 315], SIZE = 134, LEFT = 0, FLOOR = 512, R = 190, KX = 480;
 const home = { x: -545, y: 20, r: 300 };
@@ -30,19 +30,26 @@ function kavin(stage, t, list, extra = {}) {
   person(stage, world, at(KX, FLOOR - (R * Math.sqrt(1 - squash)), 3), R, YOURS, "அ", { squash: clamp(squash + shiver * (1 - squash), -0.2, 0.95), ...extra });
 }
 
-function flood(stage, t) {
-  const list = paragraph(stage), talk = stage.level("flood", t), before = stage.level("flood", t - 0.07);
+function flood(stage, moment) {
+  // Frame 0 stands still, sharp and complete, because it is the picture people see before they press play.
+  const t = moment < 0.02 ? 0 : moment, list = paragraph(stage), talk = Math.max(stage.level("flood", t), 0.75 * (1 - seg(t, 0, 0.2))), before = stage.level("flood", t - 0.07);
   const hit = list.reduce((sum, { land }) => sum + wobble(t - land, 34, 9), 0);
-  const pull = io(seg(t, -0.12, 0.95));
+  const pull = io(seg(t, 0, 0.72));
   stage.cam({
-    x: lerp(home.x - 20, 0, pull), y: lerp(home.y + 40, 0, pull) + hit * 7, dist: zoom(560, 2230, pull) - t * 12,
-    yaw: lerp(-26, 5, soft(seg(t, 0, 4.7))), pitch: lerp(10, 2, soft(seg(t, 0, 4))), roll: lerp(-6, 0, pull), aperture: 9, focus: lerp(560, 2200, pull),
+    x: lerp(-330, 0, pull), y: lerp(-40, 0, pull) + hit * 7, dist: zoom(1340, 2230, pull) - t * 12,
+    yaw: lerp(-14, 5, soft(seg(t, 0, 4.7))), pitch: lerp(5, 2, soft(seg(t, 0, 4))), roll: lerp(-5, 0, pull), aperture: 9 * seg(t, 0, 0.3), focus: lerp(1300, 2200, pull),
   });
   kavin(stage, t, list, { tilt: Math.sin(t * 3) * 6 + hit * 3 });
   dadi(stage, world, at(home.x, home.y + talk * 8, 60 + talk * 40).rz(Math.sin(t * 5.3) * 3), home.r * (1 + talk * 0.05), { squash: 0.13 - talk * 0.3, late: (before - 0.4) * 0.5 });
   for (const { text, land, line, x, wide, i } of list) {
     const k = seg(t, land - 0.42, land);
     if (k <= 0) continue;
+    if (i === 0) {
+      // The first word is already in the air.
+      const e = io(seg(t, 0, land)), z = 90 * (1 - e) + Math.sin(Math.PI * e) * 130;
+      stage.text(at(lerp(-20, x + wide / 2, e), lerp(-60, LINES[0], e), z).rz(-7 * (1 - e)).ry(-10 * (1 - e)).s(lerp(1.5, 1, e) * (1 + wobble(t - land, 30, 10) * 0.07)), text, { size: SIZE, deep: z > 4 ? 22 : 0, side: PINK, print: z <= 4 });
+      continue;
+    }
     // Out of her mouth, over our heads, down onto the page.
     const e = k ** 1.25, far = Math.sin(Math.PI * Math.min(1, e * 1.02)), spin = (rand(i) - 0.5) * 80;
     const cx = lerp(home.x + 120, x + wide / 2, e), cy = lerp(home.y + 60, LINES[line], e) - far * (140 + rand(i + 9) * 160);
@@ -90,9 +97,10 @@ function lens(stage, t) {
   dadi(stage, world, at(px, y, 40), r, { letter: null, size: 0.0001, squash: 0.02 * (1 - talk) });
   const words = at(px, y, 44), shift = (list) => list.map(([cx, cy, cr, keep]) => [cx - px, cy, cr, keep]);
   stage.text(words, HINDI, { size: 87, lh: 1.42, clip: shift(outside) });
-  stage.text(words, TAMIL, { size: 67, lh: 1.6, clip: shift(over), a: 1 - dive * 1.2 });
+  stage.text(words, TAMIL, { size: 67, lh: 1.6, clip: shift(over), a: 1 - seg(dive, 0.85, 1) });
   person(stage, world, at(x, lerp(y, 0, sweep), 46 + high), r * (1 + talk * 0.012), YOURS, null, { shadow: 0.3 });
   iris(stage, YOURS, t, 0.3, -300, 0);
+  through(stage, t - 3.75, [YOURS, PINK, "#ff7a1a"]);
 }
 
 export const opening = [
