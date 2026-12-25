@@ -57,10 +57,12 @@ export function createFakeSarvam(): FakeSarvam {
     }
   }
 
+  const dubbing = fakeDubbing();
   const fake: FakeSarvam = {
     calls: [],
     override: null,
     async handle(request) {
+      if (new URL(request.url).pathname.startsWith("/dubbing")) return dubbing(request, fake);
       if (!request.headers.get("api-subscription-key")) {
         const { status, body } = sarvamError(403, "invalid_api_key_error");
         return Response.json(body, { status });
@@ -129,5 +131,78 @@ function fakeScript(body: Record<string, unknown>) {
     outro: "That is all from home today.",
     call_member_id: notes[0]?.member_id ?? "",
     call_reason: "Ask to hear the rest of the story.",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Dubbing. The upload and download addresses are served here too, and the "dub" that
+// comes back is the video that was uploaded.
+// ---------------------------------------------------------------------------
+
+const DUB_LANGUAGES = ["en-IN", "hi-IN", "bn-IN", "gu-IN", "kn-IN", "ml-IN", "mr-IN", "or-IN", "pa-IN", "ta-IN", "te-IN", "as-IN"];
+
+type DubJob = { targets: string[]; isStarted: boolean; video?: Uint8Array<ArrayBuffer>; contentType?: string };
+
+function fakeDubbing() {
+  const jobs = new Map<string, DubJob>();
+  let count = 0;
+  const data = (content: unknown): Reply => ({ body: { status: "success", message: "ok", data: content } });
+  const refuse = (status: number): Reply => ({ status, body: { status: "error", message: "refused", code: "InvalidInputError" } });
+  const send = ({ status = 200, body, headers }: Reply) => Response.json(body, { status, headers });
+
+  function answer({ path, body }: SarvamCall, origin: string): Reply {
+    if (path === "/dubbing/jobs") {
+      const targets = body.target_langs as string[] | undefined;
+      const isValid = targets?.length && targets.every((t) => DUB_LANGUAGES.includes(t)) &&
+        body.src_lang && (body.voice_cloning !== false || body.voice_id);
+      if (!isValid) return refuse(400);
+      const id = `dub_${++count}`;
+      jobs.set(id, { targets, isStarted: false });
+      return data({ job_id: id, upload_url: `${origin}/dubbing-files/${id}`, processing_started: false, voice_cloning: body.voice_cloning });
+    }
+    const [, , , id = "", action] = path.split("/");
+    const job = jobs.get(id);
+    if (!job) return refuse(404);
+    if (action === "start") {
+      if (!job.video) return refuse(400);
+      job.isStarted = true;
+      return data({ job_id: id, status: "processing" });
+    }
+    if (action === "live-status") {
+      return data({ job_id: id, status: job.isStarted ? "completed" : "queued", progress: job.isStarted ? 100 : 0 });
+    }
+    const done = job.isStarted ? job.targets : [];
+    return data({
+      exports: done.map((language) => ({
+        id: `${id}-${language}`, export_type: "video", target_language: language, status: "completed",
+        is_stale: false, download_url: `${origin}/dubbing-files/${id}/${language}`,
+      })),
+    });
+  }
+
+  /** File storage behind the signed addresses. It must never be sent our key. */
+  async function files(request: Request, fake: FakeSarvam, url: URL): Promise<Response> {
+    fake.calls.push({ path: url.pathname, body: { method: request.method, ...Object.fromEntries(request.headers) } });
+    if (request.headers.has("api-subscription-key")) return send(refuse(403));
+    const job = jobs.get(url.pathname.split("/")[2] ?? "");
+    if (!job) return send(refuse(404));
+    if (request.method === "PUT") {
+      job.video = new Uint8Array(await request.arrayBuffer());
+      job.contentType = request.headers.get("content-type") ?? "video/mp4";
+      return new Response(null, { status: 201 });
+    }
+    return job.video
+      ? new Response(job.video, { headers: { "content-type": job.contentType! } })
+      : send(refuse(404));
+  }
+
+  return async function handle(request: Request, fake: FakeSarvam): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith("/dubbing-files/")) return files(request, fake, url);
+    if (!request.headers.get("api-subscription-key")) return send(refuse(403));
+    const text = await request.text();
+    const call = { path: url.pathname, body: text ? (JSON.parse(text) as Record<string, unknown>) : {} };
+    fake.calls.push(call);
+    return send((await fake.override?.(call)) ?? answer(call, url.origin));
   };
 }
