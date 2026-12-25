@@ -5,6 +5,7 @@
   "description": "One short family radio show, heard by everyone in their own language.",
   "scripts": {
     "dev": "next dev",
+    "dev:offline": "tsx scripts/dev-offline.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",

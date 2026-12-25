@@ -51,7 +51,7 @@ export function createFakeSarvam(): FakeSarvam {
         return { body: { request_id: "test", audios: [toneWav(Math.min(8, 1 + text.length / 18), isLow ? 130 : 220).toString("base64")] } };
       }
       case "/v2/chat/completions":
-        return { body: chat(fakeScript(body)) };
+        return { body: chat(fakeChat(body)) };
       default:
         return sarvamError(404, "not_found_error");
     }
@@ -88,6 +88,30 @@ export function chat(content: unknown) {
     }],
     usage: { prompt_tokens: 900, completion_tokens: 400, total_tokens: 1300 },
   };
+}
+
+/** Answers in the shape that the request asks for. */
+function fakeChat(body: Record<string, unknown>) {
+  const format = body.response_format as { json_schema?: { name?: string } } | undefined;
+  switch (format?.json_schema?.name) {
+    case "family_story": return fakeStory(body);
+    case "family_question": return { question: "Will you tell us the rest of that story?" };
+    default: return fakeScript(body);
+  }
+}
+
+/** "Finds" the note that shares the most longer words with the question. */
+function fakeStory(body: Record<string, unknown>) {
+  const messages = body.messages as { role: string; content: string }[];
+  const { question, members, notes } = JSON.parse(messages.findLast((m) => m.role === "user")!.content) as {
+    question: string; members: { id: string }[]; notes: { id: string; told_by: string; text: string }[];
+  };
+  const words = question.toLowerCase().match(/[a-z]{4,}/g) ?? [];
+  const shared = (n: { text: string }) => words.filter((word) => n.text.toLowerCase().includes(word)).length;
+  const [note] = notes.toSorted((a, b) => shared(b) - shared(a));
+  return note && shared(note) > 0
+    ? { found: true, answer: `${note.told_by} told this: ${note.text}`, note_ids: [note.id], ask_member_id: "" }
+    : { found: false, answer: "", note_ids: [], ask_member_id: members[0]?.id ?? "" };
 }
 
 /** Writes a valid script for whatever notes are in the request. */

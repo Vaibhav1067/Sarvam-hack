@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // CLAUDE.md holds the rules for this repo. Next.js should not add its own file.
+  agentRules: false,
   async headers() {
     return [
       {
