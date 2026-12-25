@@ -5,7 +5,7 @@
 import { MAX_NOTE_MS } from "../contract";
 import { readLevel } from "./level";
 import { pickMimeType } from "./mime";
-import { toRecorderError } from "./machine";
+import { isTooShort, toRecorderError } from "./machine";
 import type { RecorderError, Recording } from "./types";
 
 export type CaptureEvents = {
@@ -67,15 +67,21 @@ export function startCapture(events: CaptureEvents): Capture {
     else release();
   }
 
-  function deliver(chunks: Blob[], mimeType: string) {
+  function deliver(chunks: Blob[], mimeType: string, broke: boolean) {
     if (cancelled) return;
     const durationMs = Math.min(Math.round((stoppedAt ?? startedAt) - startedAt), MAX_NOTE_MS);
     const type = mimeType || chunks[0]?.type || "audio/mp4";
     const blob = new Blob(chunks, { type });
-    events.onFinished({ blob, mimeType: type, durationMs });
+    // A quick tap may have no sound in it at all. That is "too short", not a fault.
+    const usable = isTooShort(durationMs) ? !broke : blob.size > 0;
+    if (usable) events.onFinished({ blob, mimeType: type, durationMs });
+    else events.onError("failed");
   }
 
   async function run() {
+    if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      return events.onError("unsupported");
+    }
     try {
       context = new AudioContext();
       context.resume().catch(() => {});
@@ -92,10 +98,16 @@ export function startCapture(events: CaptureEvents): Capture {
     media.ondataavailable = (event) => {
       if (event.data.size > 0) chunks.push(event.data);
     };
+    let broke = false;
+    media.onerror = () => {
+      broke = true; // The browser still sends what it has, then "stop".
+    };
     media.onstop = () => {
       halt();
-      deliver(chunks, media.mimeType || chosen || "");
+      deliver(chunks, media.mimeType || chosen || "", broke);
     };
+    // A phone call can take the microphone away. Keep what was said until then.
+    stream.getAudioTracks().forEach((track) => track.addEventListener("ended", halt));
 
     if (context) {
       analyser = context.createAnalyser();

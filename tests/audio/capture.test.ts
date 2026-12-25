@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startCapture, type CaptureEvents } from "@/lib/recorder/capture";
-import { fakeClock, installMicrophone, mic, FakeMicContext, settle } from "./fakes/microphone";
+import { domError, fakeClock, installMicrophone, mic, FakeMicContext, settle } from "./fakes/microphone";
 
 function listen() {
   return {
@@ -120,5 +120,114 @@ describe("startCapture", () => {
     expect(mic.recorders).toHaveLength(0);
     expect(events.onStarted).not.toHaveBeenCalled();
     expect(mic.released()).toBe(true);
+  });
+});
+
+describe("startCapture when something goes wrong", () => {
+  it.each([
+    ["NotAllowedError", "denied"],
+    ["NotFoundError", "no_microphone"],
+    ["NotReadableError", "failed"],
+  ])("reports %s from the microphone as %s", async (name, expected) => {
+    mic.getUserMedia.mockRejectedValue(domError(name));
+    const events = listen();
+    await startCapture(events).ready;
+    expect(events.onError).toHaveBeenCalledExactlyOnceWith(expected);
+    expect(mic.released()).toBe(true);
+  });
+
+  it("says unsupported without MediaRecorder, and does not ask for the microphone", async () => {
+    vi.stubGlobal("MediaRecorder", undefined);
+    const events = listen();
+    await startCapture(events).ready;
+    expect(events.onError).toHaveBeenCalledExactlyOnceWith("unsupported");
+    expect(mic.getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it("says unsupported where there is no microphone access, such as plain http", async () => {
+    vi.stubGlobal("navigator", {});
+    const events = listen();
+    await startCapture(events).ready;
+    expect(events.onError).toHaveBeenCalledExactlyOnceWith("unsupported");
+  });
+
+  it("releases the microphone when the recorder cannot be made", async () => {
+    mic.recorderError = domError("NotSupportedError");
+    const events = listen();
+    await startCapture(events).ready;
+    expect(events.onError).toHaveBeenCalledExactlyOnceWith("unsupported");
+    expect(mic.released()).toBe(true);
+  });
+
+  it("still records when there is no AudioContext for the level meter", async () => {
+    vi.stubGlobal("AudioContext", undefined);
+    const events = listen();
+    const capture = startCapture(events);
+    await capture.ready;
+    expect(events.onStarted).toHaveBeenCalledOnce();
+    expect(capture.getLevel()).toBe(0);
+  });
+
+  it("keeps what was recorded when a phone call takes the microphone", async () => {
+    const events = listen();
+    await startCapture(events).ready;
+    await vi.advanceTimersByTimeAsync(5_000);
+    mic.streams[0]!.tracks[0]!.endByItself();
+    await settle();
+    expect(events.onFinished.mock.calls[0]![0].durationMs).toBe(5_000);
+    expect(mic.released()).toBe(true);
+  });
+
+  it("keeps what was recorded when the browser stops the recorder itself", async () => {
+    const events = listen();
+    await startCapture(events).ready;
+    await vi.advanceTimersByTimeAsync(5_000);
+    mic.recorders[0]!.stopByItself();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(events.onFinished).toHaveBeenCalledOnce();
+    expect(events.onFinished.mock.calls[0]![0].durationMs).toBe(5_000);
+    expect(mic.released()).toBe(true);
+  });
+
+  it("fails when a long recording comes out empty", async () => {
+    mic.chunk = "";
+    const events = listen();
+    const capture = startCapture(events);
+    await capture.ready;
+    await vi.advanceTimersByTimeAsync(5_000);
+    capture.stop();
+    await settle();
+    expect(events.onError).toHaveBeenCalledExactlyOnceWith("failed");
+    expect(events.onFinished).not.toHaveBeenCalled();
+  });
+
+  it("passes on an empty quick tap, so it can be called too short", async () => {
+    mic.chunk = "";
+    const events = listen();
+    const capture = startCapture(events);
+    await capture.ready;
+    await vi.advanceTimersByTimeAsync(200);
+    capture.stop();
+    await settle();
+    expect(events.onFinished.mock.calls[0]![0].durationMs).toBe(200);
+    expect(events.onError).not.toHaveBeenCalled();
+  });
+
+  it("keeps a long recording that ended in a recorder error", async () => {
+    const events = listen();
+    await startCapture(events).ready;
+    await vi.advanceTimersByTimeAsync(5_000);
+    mic.recorders[0]!.onerror!();
+    mic.recorders[0]!.stopByItself();
+    expect(events.onFinished).toHaveBeenCalledOnce();
+  });
+
+  it("fails when a recorder error cuts it off straight away", async () => {
+    const events = listen();
+    await startCapture(events).ready;
+    mic.recorders[0]!.onerror!();
+    mic.recorders[0]!.stopByItself();
+    expect(events.onError).toHaveBeenCalledExactlyOnceWith("failed");
+    expect(events.onFinished).not.toHaveBeenCalled();
   });
 });
