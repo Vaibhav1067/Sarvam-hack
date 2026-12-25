@@ -1,6 +1,7 @@
 import { POST as advanceRoute } from "@/app/api/episodes/[id]/advance/route";
+import { GET as readRoute } from "@/app/api/episodes/[id]/route";
 import { POST as createRoute } from "@/app/api/episodes/route";
-import { EpisodeProgressResponse, type Language, type NewMember } from "@/lib/contract";
+import { EpisodeProgressResponse, EpisodeResponse, type Language, type NewMember } from "@/lib/contract";
 import { toneWav } from "../../scripts/offline/tone";
 import { call, createFamily, joinFamily, person } from "../helpers/api";
 import type { World } from "../helpers/world";
@@ -88,3 +89,11 @@ export const segmentsOf = (world: World, episodeId: string) => rows<StoredSegmen
   world, "select * from episode_segments where episode_id = $1 order by language, position", [episodeId]);
 
 export const callsTo = (world: World, path: string) => world.sarvam.calls.filter((c) => c.path === path);
+
+export const read = (who: Person, episodeId: string, language?: string) => call(
+  readRoute, { cookie: who.cookie, url: `https://ghar.test/api/episodes/x${language ? `?language=${language}` : ""}` }, { id: episodeId });
+
+export const episodeOf = async (response: Response) => {
+  if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`);
+  return EpisodeResponse.parse(await response.json()).episode;
+};

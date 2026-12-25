@@ -48,7 +48,8 @@ async function makeAudio(episode: EpisodeRow, segment: SegmentRow, person: Membe
   // Line by line, so that the reason to call stays on its own line.
   const lines: string[] = [];
   for (const line of (segment.source_text ?? segment.text).split("\n")) {
-    lines.push(await translate({ text: line, from: segment.source_language ?? language, to: language, gender, scope }));
+    const translated = await translate({ text: line, from: segment.source_language ?? language, to: language, gender, scope });
+    lines.push(translated.replace(/\s+/g, " ").trim());
   }
   const text = lines.join("\n");
   // Kept before speaking, so that there is something to read even if that fails.
