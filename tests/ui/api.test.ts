@@ -3,7 +3,7 @@ import * as api from "@/lib/api";
 import { mockFamily, mockNotes } from "@/lib/mocks";
 
 function reply(body: unknown, status = 200) {
-  return vi.fn(async (_input: string, _init?: RequestInit) => new Response(JSON.stringify(body), { status }));
+  return vi.fn<typeof fetch>(async () => new Response(JSON.stringify(body), { status }));
 }
 
 describe("the API client", () => {
