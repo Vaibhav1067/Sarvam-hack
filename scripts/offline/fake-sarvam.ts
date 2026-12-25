@@ -52,6 +52,10 @@ export function createFakeSarvam(): FakeSarvam {
       }
       case "/v2/chat/completions":
         return { body: chat(fakeChat(body)) };
+      case "/v2/systemone":
+        return fakeDecisions(body);
+      case "/v2/embeddings":
+        return fakeEmbeddings(body);
       default:
         return sarvamError(404, "not_found_error");
     }
@@ -129,5 +133,67 @@ function fakeScript(body: Record<string, unknown>) {
     outro: "That is all from home today.",
     call_member_id: notes[0]?.member_id ?? "",
     call_reason: "Ask to hear the rest of the story.",
+  };
+}
+
+// Sarvam Prism and EmbeddingGemma 2.
+
+const ALARMING = /\b(fell|fallen|hospital|cannot breathe|can't breathe|chest pain|bleeding)\b/i;
+const SAD = /\b(sad|died|passed away|worried|cried|crying|alone|miss you|hurts)\b/i;
+const HAPPY = /\b(happy|glad|won|passed|flowered|festival|wedding)\b/i;
+
+type FakeQuestion = { type?: string; instructions?: unknown; criteria?: Record<string, unknown> };
+
+/** Sure of a worry only for plain alarming words, and of nothing clever. */
+function fakeDecisions(body: Record<string, unknown>): Reply {
+  const questions = Object.entries((body.questions ?? {}) as Record<string, FakeQuestion>);
+  const isAskable = ({ type, instructions, criteria }: FakeQuestion) =>
+    (type === "noul" && Boolean(instructions || criteria)) ||
+    (type === "choice" && Object.keys(criteria ?? {}).length >= 2);
+  if (body.model !== "sarvam-prism" || body.state === undefined || !questions.length ||
+      !questions.every(([, question]) => isAskable(question))) {
+    return sarvamError(422, "unprocessable_entity_error");
+  }
+
+  const state = typeof body.state === "string" ? body.state : JSON.stringify(body.state);
+  const mood = ALARMING.test(state) || SAD.test(state) ? "sad or serious" : HAPPY.test(state) ? "happy" : "ordinary";
+  const answers = Object.fromEntries(questions.map(([id, { type, criteria }]) => {
+    if (type === "noul") return [id, { type, noul: ALARMING.test(state) ? 0.96 : 0.04 }];
+    const options = Object.keys(criteria!);
+    const choice = options.includes(mood) ? mood : options[0]!;
+    const probabilities = Object.fromEntries(options.map((o) => [o, o === choice ? 0.9 : 0.1 / (options.length - 1)]));
+    return [id, { type, choice, confidence: 0.85, probabilities }];
+  }));
+  const tokens = Math.ceil(JSON.stringify(body).length / 4);
+  return { body: { model: body.model, answers, usage: { input_tokens: tokens, output_tokens: 0 } } };
+}
+
+/** The same text always gives the same vector, and texts that share words give similar ones. */
+function fakeVector(text: string): number[] {
+  const vector = new Array<number>(768).fill(0);
+  const words = text.replace(/^(title: none \| text: |task: search result \| query: )/, "").toLowerCase();
+  for (const word of words.match(/\p{L}{3,}/gu) ?? []) {
+    let hash = 0;
+    for (const letter of word) hash = (hash * 31 + letter.codePointAt(0)!) % 767;
+    vector[hash]! += 1;
+  }
+  // Text without a single word still has a direction of its own.
+  const length = Math.hypot(...vector);
+  if (!length) vector[767] = 1;
+  return length ? vector.map((n) => n / length) : vector;
+}
+
+function fakeEmbeddings(body: Record<string, unknown>): Reply {
+  const { model, input } = body;
+  if (model !== "embeddinggemma-2" || !Array.isArray(input) || !input.length || !input.every((t) => typeof t === "string" && t)) {
+    return sarvamError(400, "invalid_request_error");
+  }
+  const tokens = Math.ceil(input.join(" ").length / 4);
+  return {
+    body: {
+      object: "list", model,
+      data: input.map((text: string, index) => ({ object: "embedding", index, embedding: fakeVector(text) })),
+      usage: { prompt_tokens: tokens, total_tokens: tokens },
+    },
   };
 }
