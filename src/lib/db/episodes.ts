@@ -125,3 +125,9 @@ export async function resetFailedSegments(episodeId: string): Promise<void> {
     .update({ status: "pending", attempts: 0, claimed_at: null, error: null })
     .eq("episode_id", episodeId).eq("status", "failed"));
 }
+
+/** A family's episodes, newest first. */
+export async function listEpisodes(familyId: string, max = 50): Promise<EpisodeRow[]> {
+  return unwrap(await db().from("episodes").select().eq("family_id", familyId)
+    .order("created_at", { ascending: false }).limit(max).returns<EpisodeRow[]>());
+}

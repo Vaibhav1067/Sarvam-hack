@@ -1,5 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { GET as readRoute } from "@/app/api/episodes/[id]/route";
+import { GET as list } from "@/app/api/episodes/route";
+import { EpisodesResponse } from "@/lib/contract";
 import { call } from "../helpers/api";
 import { createWorld, type World } from "../helpers/world";
 import { advance, episodeOf, finish, join, newEpisode, progressOf, read, startFamily, WORDS } from "./helpers";
@@ -80,5 +82,25 @@ describe("one episode", () => {
     expect((await read(stranger, id)).status).toBe(404);
     expect((await read(stranger, "nonsense")).status).toBe(404);
     expect((await call(readRoute, {}, { id })).status).toBe(401);
+  });
+});
+
+describe("the list of episodes", () => {
+  const listed = async (cookie: string) =>
+    EpisodesResponse.parse(await (await call(list, { cookie })).json()).episodes;
+
+  it("is newest first and shows only this family's", async () => {
+    const { dadi, id } = await finished();
+    const other = await newEpisode(world);
+    await world.db.query(
+      "insert into episodes (family_id, created_at) values ($1, now() - interval '1 day')", [dadi.familyId]);
+    const episodes = await listed(dadi.cookie);
+    expect(episodes.map((e) => [e.title, e.status])).toEqual([["Voices from home", "ready"], [null, "scripting"]]);
+    expect(episodes[0]!.id).toBe(id);
+    expect(episodes.map((e) => e.id)).not.toContain(other.id);
+  });
+
+  it("needs a family cookie", async () => {
+    expect((await call(list, {})).status).toBe(401);
   });
 });

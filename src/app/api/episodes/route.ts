@@ -1,8 +1,14 @@
-import { CreateEpisodeRequest, type EpisodeProgressResponse } from "@/lib/contract";
+import { CreateEpisodeRequest, type EpisodeProgressResponse, type EpisodesResponse } from "@/lib/contract";
 import { createEpisode } from "@/lib/episode/create";
+import { readEpisodeList } from "@/lib/episode/read";
 import { readJson, requireMember, route } from "@/lib/server/http";
 
 export const maxDuration = 60;
+
+export const GET = route(async (request) => {
+  const me = await requireMember(request);
+  return Response.json({ episodes: await readEpisodeList(me.family_id) } satisfies EpisodesResponse);
+});
 
 export const POST = route(async (request) => {
   const me = await requireMember(request);

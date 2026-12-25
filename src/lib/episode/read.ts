@@ -1,6 +1,8 @@
 import "server-only";
-import { Language, LANGUAGES, type Episode, type Segment } from "../contract";
-import { familyNotesByIds, findEpisode, listSegments, type EpisodeRow, type SegmentRow } from "../db/episodes";
+import { Language, LANGUAGES, type Episode, type EpisodeSummary, type Segment } from "../contract";
+import {
+  familyNotesByIds, findEpisode, listEpisodes, listSegments, type EpisodeRow, type SegmentRow,
+} from "../db/episodes";
 import { listMembers, type MemberRow } from "../db/families";
 import { signAudio } from "../db/storage";
 import { notFound } from "../server/http";
@@ -67,4 +69,14 @@ export async function readEpisode(me: MemberRow, episodeId: string, asked: strin
     call: callTarget(episode, own, members),
     createdAt: new Date(episode.created_at).toISOString(),
   };
+}
+
+/** The family's episodes, newest first. */
+export async function readEpisodeList(familyId: string): Promise<EpisodeSummary[]> {
+  return (await listEpisodes(familyId)).map((episode) => ({
+    id: episode.id,
+    title: episode.title,
+    status: episode.status,
+    createdAt: new Date(episode.created_at).toISOString(),
+  }));
 }
