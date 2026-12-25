@@ -44,7 +44,7 @@ export function AddMember({ onAdded }: { onAdded: (family: FamilyResponse) => vo
 
   if (!open) {
     return (
-      <div className="mt-2">
+      <div className="mt-5">
         {added ? (
           <p role="status" className="mb-2 font-semibold text-ink-soft">
             {added} is in the family now.
@@ -58,7 +58,7 @@ export function AddMember({ onAdded }: { onAdded: (family: FamilyResponse) => vo
   }
 
   return (
-    <form noValidate onSubmit={submit} className="mt-4 space-y-6 rounded-2xl border-2 border-line p-4">
+    <form noValidate onSubmit={submit} className="mt-6 space-y-6 rounded-[2rem] bg-line/45 p-5">
       <h3>Add someone without a smartphone</h3>
       <MemberFields about="them" values={member} onChange={setMember} errors={errors} />
       <label className="flex min-h-14 cursor-pointer items-start gap-3">
