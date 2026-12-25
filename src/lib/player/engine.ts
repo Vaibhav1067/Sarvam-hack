@@ -51,6 +51,8 @@ export class EpisodeEngine {
   /** Both are replaced, not cleared, so late work for an old episode writes nowhere. */
   private clips = new Map<number, Promise<Clip>>();
   private measured = new Map<number, Omit<TimedPart, "segment">>();
+  /** Parts whose download failed. They are tried again after the next skip or replay. */
+  private readonly failed = new Set<number>();
   /** The refresh in progress, shared by every download that fails while it runs. */
   private refreshing: Promise<boolean> | null = null;
 
@@ -253,6 +255,8 @@ export class EpisodeEngine {
     this.intro = null;
     this.current = null;
     this.queued = null;
+    for (const index of this.failed) this.clips.delete(index);
+    this.failed.clear();
   }
 
   private finish(): void {
@@ -271,7 +275,8 @@ export class EpisodeEngine {
     let clip = clips.get(index);
     if (!clip) {
       const segment = this.episode.segments[index]!;
-      clip = this.fetchClip(segment, () => clips.delete(index)).then((buffer) => {
+      const failed = () => void (clips === this.clips && this.failed.add(index));
+      clip = this.fetchClip(segment, failed).then((buffer) => {
         measured.set(index, measure(segment, buffer));
         return buffer;
       });
@@ -280,7 +285,7 @@ export class EpisodeEngine {
     return clip;
   }
 
-  private async fetchClip(segment: Segment, forget: () => void): Promise<Clip> {
+  private async fetchClip(segment: Segment, failed: () => void): Promise<Clip> {
     if (segment.audioUrl === null) return null;
     let bytes = await this.download(segment.audioUrl);
     if (!bytes) {
@@ -288,7 +293,7 @@ export class EpisodeEngine {
       if (link) bytes = await this.download(link);
     }
     if (!bytes) {
-      forget(); // The network may be back by the next visit.
+      failed(); // The network may be back by the next visit.
       return null;
     }
     try {

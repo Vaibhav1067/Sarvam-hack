@@ -471,9 +471,24 @@ describe("EpisodeEngine with links that have expired", () => {
     expect(show.context.playing()).toEqual(["asha"]);
   });
 
+  it("gives up on a part once, even when it failed while still being preloaded", async () => {
+    const show = rig(three);
+    show.server.expired.add(url("asha", 1));
+    show.server.expired.add(url("asha", 2));
+    const release = show.server.hold(url("welcome", 1));
+    await show.engine.play();
+    await show.run(0.2);
+    release();
+    await show.run(0.2);
+    expect(show.refresh).toHaveBeenCalledOnce();
+    expect(show.server.asked().filter((name) => name === "asha")).toHaveLength(2);
+    await show.until(() => show.engine.getSnapshot().index === 1);
+    expect(show.engine.getSnapshot().isTextOnly).toBe(true);
+  });
+
   it("tries a failed download again on the next visit", async () => {
     const show = rig(three);
-    show.server.fetch.mockRejectedValueOnce(new TypeError("network"));
+    // The first part and the one preloaded beside it.
     show.server.fetch.mockRejectedValueOnce(new TypeError("network"));
     show.server.fetch.mockRejectedValueOnce(new TypeError("network"));
     show.refresh.mockRejectedValue(new Error("offline"));
