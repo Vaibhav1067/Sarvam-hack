@@ -26,7 +26,6 @@ type Props = {
   label: string;
 };
 
-
 export function RadioDial({ stations, selected = null, needle, onSelect, travel = null, label }: Props) {
   const reduced = useReducedMotion();
   const { rows, stations: placed } = layoutStations(stations);
@@ -74,7 +73,8 @@ export function RadioDial({ stations, selected = null, needle, onSelect, travel 
       aria-label={label}
       className="relative overflow-hidden rounded-2xl border-[5px] border-brass bg-glass text-ink shadow-[0_0_0_2px_#1a0e06,0_0_28px_2px_rgba(244,199,102,0.38)]"
     >
-      <div ref={hand} aria-hidden className="pointer-events-none absolute inset-0 translate-x-[4%]">
+      {/* The start is a transform too. A translate class is another property and would be added to it. */}
+      <div ref={hand} aria-hidden className="pointer-events-none absolute inset-0" style={{ transform: "translateX(4%)" }}>
         <div className="absolute inset-y-0 -left-[2px] w-1 bg-needle shadow-[3px_0_4px_rgba(60,20,0,0.35)]" />
       </div>
 
