@@ -1,6 +1,6 @@
 import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createDatabase, resetDatabase } from "../helpers/database";
+import { createDatabase, resetDatabase } from "../../scripts/offline/database";
 
 let db: PGlite;
 beforeAll(async () => {
