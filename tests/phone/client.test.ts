@@ -1,9 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { placeCall, VoiceError } from "@/lib/phone/client";
+import { fetchTranscript, placeCall, VoiceError } from "@/lib/phone/client";
 import { phoneSettings } from "@/lib/phone/config";
 import { createWorld, type World } from "../helpers/world";
 import { stubPhoneEnv } from "./env";
-import { createFakeVoice, type FakeVoice } from "./voice";
+import { createFakeVoice, said, type FakeVoice } from "./voice";
 
 let world: World;
 let voice: FakeVoice;
@@ -75,5 +75,30 @@ describe("placing a call", () => {
     const error = await failure(placeCall(phoneSettings()!, call, 20));
     expect(error.outcome).toBe("uncertain");
     expect(voice.requests).toHaveLength(1);
+  });
+});
+
+describe("fetching what was said", () => {
+  it("asks for the call's transcript with the slash in its id escaped", async () => {
+    voice.messages = [said("नमस्ते", "assistant"), said("आज मैंने अचार डाला है")];
+    const messages = await fetchTranscript(phoneSettings()!, "20261007/9f1c-test");
+    expect(messages.map((m) => [m.role, m.content, m.language_name])).toEqual([
+      ["assistant", "नमस्ते", "Hindi"],
+      ["user", "आज मैंने अचार डाला है", "Hindi"],
+    ]);
+    expect(voice.requests).toEqual([expect.objectContaining({
+      method: "GET",
+      path: "/api/analytics/v1/org-test/ws-test/agent-test/transcripts/20261007%2F9f1c-test",
+      apiKey: "voice-key-for-tests",
+    })]);
+  });
+
+  it("returns nothing for a call Sarvam does not know", async () => {
+    await expect(fetchTranscript(phoneSettings()!, "20261007/unknown")).resolves.toEqual([]);
+  });
+
+  it("fails plainly when the service does", async () => {
+    voice.override = () => new Response("boom", { status: 500 });
+    await expect(fetchTranscript(phoneSettings()!, "20261007/9f1c-test")).rejects.toBeInstanceOf(VoiceError);
   });
 });

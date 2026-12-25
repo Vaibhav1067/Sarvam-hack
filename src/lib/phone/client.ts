@@ -80,3 +80,19 @@ export async function placeCall(
   );
   return { attemptId: answer.attempt_id };
 }
+
+const Transcript = z.object({
+  messages: z.array(z.object({
+    role: z.string(), content: z.string(), language_name: z.string().nullish(),
+  })),
+});
+export type TranscriptMessage = z.infer<typeof Transcript>["messages"][number];
+
+/** The whole call in the languages it was spoken in. Empty for an unknown id. */
+export async function fetchTranscript(settings: AgentSettings, interactionId: string): Promise<TranscriptMessage[]> {
+  const path = [settings.orgId, settings.workspaceId, settings.appId].map(encodeURIComponent).join("/");
+  const answer = await askVoice(
+    settings, `/api/analytics/v1/${path}/transcripts/${encodeURIComponent(interactionId)}`, Transcript,
+  );
+  return answer.messages;
+}
