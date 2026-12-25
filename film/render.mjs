@@ -63,7 +63,7 @@ if (o.still !== undefined) {
   output = ["-c:v", "libx264", "-preset", "medium", "-crf", o.crf ?? "15", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart"];
 }
 const sound = !picture && o.sound ? ["-ss", String(from), "-i", o.sound] : [];
-const turn = output.includes("-vf") ? [] : ["-vf", picture ? "vflip" : "vflip,scale=out_color_matrix=bt709:out_range=tv"];
+const turn = output.includes("-vf") ? [] : ["-vf", picture ? "vflip" : "vflip,scale=out_color_matrix=bt709:out_range=tv,setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709"];
 ffmpeg = spawn("ffmpeg", ["-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", `${width}x${height}`, "-r", String(fps), "-i", "-", ...sound, ...turn, ...output, ...(sound.length ? ["-c:a", "aac", "-b:a", "256k", "-shortest"] : []), target], { stdio: ["pipe", "inherit", "inherit"] });
 const done = new Promise((resolve) => ffmpeg.on("close", (code) => { gone = true; resolve(code); }));
 ffmpeg.stdin.on("error", () => {});

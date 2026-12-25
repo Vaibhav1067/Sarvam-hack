@@ -71,6 +71,11 @@ function letter(stage, t) {
 }
 
 // ---- 31, a New Year wish at night -------------------------------------------------------------------------
+/** How much of a spark shows at a place: none where the words stand. */
+const clear = (x, y) => {
+  const away = (left, top, right, bottom) => Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
+  return clamp(Math.min(away(-960, -260, -330, 150), away(300, -120, 960, 220)) / 70);
+};
 const ROCKETS = [[0.1, -640, -390, PINK], [0.5, 640, -400, YOURS], [0.8, -700, 400, GREEN], [1.0, 620, 420, ORCHID], [1.25, -330, -470, ORANGE], [1.5, 900, -330, PINK], [1.5, -900, -300, YOURS], [1.9, 330, -470, GREEN], [2.0, -480, 440, ORCHID]];
 function wish(stage, t) {
   stage.paper(INK); stage.dark = 0.35;
@@ -85,7 +90,7 @@ function wish(stage, t) {
     if (age <= 0 || age > 1.5) return;
     for (let ring = 0; ring < 4; ring++) for (let i = 0; i < 10 + ring * 5; i++) {
       const angle = ((i + ring * 0.5) / (10 + ring * 5)) * Math.PI * 2 + n, far = (90 + ring * 105) * out(age * 1.25), size = (25 - ring * 4) * (1 - seg(age, 0.45, 1.4));
-      if (size > 0.4) stage.disc(at(x + Math.cos(angle) * far, y + Math.sin(angle) * far + 60 * age * age, -200 + Math.sin(angle * 3 + n) * 200 * age), size, ring === 1 ? ORANGE : colour, { ...plain, a: 0.9 - ring * 0.12 });
+      if (size > 0.4) stage.disc(at(x + Math.cos(angle) * far, y + Math.sin(angle) * far + 60 * age * age, -200 + Math.sin(angle * 3 + n) * 200 * age), size, ring === 1 ? ORANGE : colour, { ...plain, a: (0.9 - ring * 0.12) * clear(x + Math.cos(angle) * far, y + Math.sin(angle) * far + 60 * age * age) });
     }
   });
   stand(stage, at(-590, -110, 40), "नया साल\nमुबारक!", yours ? 0 : seg(t, 0.25, 0.5), { size: 138, color: WHITE, print: false, lh: 1.16 });

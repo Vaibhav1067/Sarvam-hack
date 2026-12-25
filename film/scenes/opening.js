@@ -80,7 +80,7 @@ const ENGLISH = ["Today I made", "mango pickle,", "just the way", "your grandfat
 function lens(stage, t) {
   const r = 415, px = -470, y = 58, z = 130, dive = into(seg(t, 3.2, 3.75)), turn = soft(seg(t, 0, 3.4)), sweep = 1 - out(seg(t, 0, 0.7));
   // The yellow circle comes from beside the camera, crosses slowly while she is heard, and rests almost on top.
-  const x = lerp(480, px + 36, soft(seg(t, 0.35, 2.8))) * (1 - sweep), high = 1900 * sweep, under = x + high * 4, talk = stage.level("lens", t + 6.75);
+  const x = lerp(480, px + 8, soft(seg(t, 0.35, 2.8))) * (1 - sweep), high = 1900 * sweep, under = x + high * 4, talk = stage.level("lens", t + 6.75);
   stage.cam({
     ...aim(fly([-10, 4, 0, lerp(2330, 2140, turn)], [-455, y, z, 90], dive)),
     yaw: lerp(-20, 13, turn), pitch: lerp(9, -2, turn), roll: lerp(2, 0, turn), aperture: 7,
@@ -90,7 +90,7 @@ function lens(stage, t) {
   dadi(stage, world, at(px, y, 40), r, { letter: null, size: 0.0001, squash: 0.02 * (1 - talk) });
   const words = at(px, y, 44), shift = (list) => list.map(([cx, cy, cr, keep]) => [cx - px, cy, cr, keep]);
   stage.text(words, HINDI, { size: 87, lh: 1.42, clip: shift(outside) });
-  stage.text(words, TAMIL, { size: 70, lh: 1.55, clip: shift(over), a: 1 - dive * 1.2 });
+  stage.text(words, TAMIL, { size: 67, lh: 1.6, clip: shift(over), a: 1 - dive * 1.2 });
   person(stage, world, at(x, lerp(y, 0, sweep), 46 + high), r * (1 + talk * 0.012), YOURS, null, { shadow: 0.3 });
   iris(stage, YOURS, t, 0.3, -300, 0);
 }
