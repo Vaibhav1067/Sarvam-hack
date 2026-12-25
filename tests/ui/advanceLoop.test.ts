@@ -16,7 +16,7 @@ function server(total: number) {
   let done = 0;
   let inFlight = 0;
   let most = 0;
-  const advance = vi.fn(async (_retryFailed: boolean) => {
+  const advance = vi.fn<(retryFailed: boolean) => Promise<EpisodeProgress>>(async () => {
     most = Math.max(most, ++inFlight);
     await new Promise((resolve) => setTimeout(resolve, 1));
     inFlight -= 1;
@@ -54,7 +54,10 @@ describe("making an episode", () => {
   it("asks to retry failed parts only on the first request", async () => {
     const { advance } = server(4);
     await runAdvance({ advance, onProgress: () => {}, wait: noWait, retryFailed: true });
-    expect(advance.mock.calls.map(([retry]) => retry)).toEqual([true, false, false, false, false, false].slice(0, advance.mock.calls.length));
+    const [first, ...rest] = advance.mock.calls.map(([retry]) => retry);
+    expect(first).toBe(true);
+    expect(rest.length).toBeGreaterThan(0);
+    expect(rest).not.toContain(true);
   });
 
   it("stops asking when the page goes away", async () => {
