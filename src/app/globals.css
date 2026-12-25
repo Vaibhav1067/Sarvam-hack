@@ -18,9 +18,11 @@
 
   --font-display: var(--font-anek-latin), var(--font-anek-devanagari), var(--font-anek-tamil),
     var(--font-anek-telugu), var(--font-anek-kannada), var(--font-anek-bangla), var(--font-anek-gujarati),
-    var(--font-anek-gurmukhi), system-ui, sans-serif;
+    var(--font-anek-gurmukhi), var(--font-anek-malayalam),
+    var(--font-anek-odia), system-ui, sans-serif;
   --font-body: var(--font-mukta), var(--font-mukta-malar), var(--font-anek-telugu), var(--font-anek-kannada),
-    var(--font-anek-bangla), var(--font-anek-gujarati), var(--font-anek-gurmukhi), system-ui, sans-serif;
+    var(--font-anek-bangla), var(--font-anek-gujarati), var(--font-anek-gurmukhi), var(--font-anek-malayalam),
+    var(--font-anek-odia), system-ui, sans-serif;
 }
 
 @layer base {
@@ -71,7 +73,9 @@
   :lang(kn),
   :lang(bn),
   :lang(gu),
-  :lang(pa) {
+  :lang(pa),
+  :lang(ml),
+  :lang(od) {
     line-height: 1.7;
   }
 
