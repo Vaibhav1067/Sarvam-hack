@@ -3,7 +3,7 @@ import {
   LANGUAGES, MIN_EPISODE_NOTES, type AdvanceEpisodeRequest, type EpisodeProgress,
 } from "../contract";
 import {
-  claimScript, claimSegment, episodeNotes, findEpisode, listSegments, replaceSegments, updateEpisode,
+  claimScript, claimSegment, episodeNotes, failAbandonedSegments, findEpisode, listSegments, replaceSegments, updateEpisode,
   type EpisodeRow, type SegmentRow,
 } from "../db/episodes";
 import { listMembers, type MemberRow } from "../db/families";
@@ -113,6 +113,7 @@ const FINISHED = {
 
 /** Closes the episode once nothing is left to do, and says where it stands. */
 async function settle(episode: EpisodeRow, done: string): Promise<EpisodeProgress> {
+  await failAbandonedSegments(episode.id, MAX_ATTEMPTS, STALE_SECONDS);
   const segments = await listSegments(episode.id);
   if (!segments.some(isWaiting)) {
     // Only from "voicing", so that a finished episode is never overwritten.

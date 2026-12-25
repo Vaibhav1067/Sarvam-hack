@@ -108,3 +108,13 @@ export async function claimSegment(
 export async function updateSegment(id: string, change: Partial<SegmentRow>): Promise<void> {
   unwrap(await db().from("episode_segments").update(change).eq("id", id));
 }
+
+/** Pieces whose worker vanished on their last try. Nobody will take them again. */
+export async function failAbandonedSegments(
+  episodeId: string, maxAttempts: number, staleSeconds: number,
+): Promise<void> {
+  unwrap(await db().from("episode_segments")
+    .update({ status: "failed", claimed_at: null, error: "This part could not be made." })
+    .eq("episode_id", episodeId).eq("status", "working").gte("attempts", maxAttempts)
+    .lt("claimed_at", new Date(Date.now() - staleSeconds * 1_000).toISOString()));
+}

@@ -91,3 +91,27 @@ describe("when Ghar FM must stop for now", () => {
   });
 });
 
+describe("a worker that vanished", () => {
+  const vanish = (attempts: number, secondsAgo: number) => world.db.query(
+    `update episode_segments set status = 'working', attempts = $1, claimed_at = now() - make_interval(secs => $2)
+     where language = 'ta-IN' and position = 0`, [attempts, secondsAgo]);
+
+  it("has its piece done again by someone else", async () => {
+    const { dadi, id } = await scripted();
+    await vanish(1, 100);
+    expect(await finish(dadi, id)).toMatchObject({ status: "ready", done: 14 });
+  });
+
+  it("is not given up on while it may still be working", async () => {
+    const { dadi, id } = await scripted();
+    await vanish(2, 60);
+    for (let i = 0; i < 12; i++) await progressOf(await advance(dadi, id));
+    expect(await progressOf(await advance(dadi, id))).toMatchObject({ status: "voicing", done: 13 });
+  });
+
+  it("does not keep the episode open for ever", async () => {
+    const { dadi, id } = await scripted();
+    await vanish(2, 100);
+    expect(await finish(dadi, id)).toMatchObject({ status: "ready", done: 13, failed: 1 });
+  });
+});
