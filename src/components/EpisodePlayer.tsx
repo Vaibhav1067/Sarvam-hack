@@ -69,9 +69,9 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
   const real = segment?.kind === "original_voice";
 
   return (
-    <div className="space-y-4">
+    <div className="-mt-3 space-y-3">
       {isDemo ? <p className="text-center text-fg-soft">This family is invented, so you can try the show.</p> : null}
-      <h1 className="text-center text-[1.75rem]">{episode.title}</h1>
+      <h1 className="text-center text-2xl">{episode.title}</h1>
 
       <RadioDial
         label="Choose the language you listen in"
@@ -82,8 +82,8 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
       />
 
       {segment ? (
-        <div className="flex min-h-16 items-center justify-between gap-3">
-          <p className="font-display text-3xl font-bold">{segment.speakerName}</p>
+        <div className="flex min-h-10 items-center justify-between gap-3">
+          <p className="font-display text-2xl font-bold">{segment.speakerName}</p>
           <p
             className={`flex shrink-0 items-center gap-2 rounded-full px-3 py-1 font-semibold ${
               real ? "border-2 border-eye text-eye" : "text-fg-soft"
@@ -114,7 +114,7 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
         }}
       />
 
-      <div className="on-teak sticky bottom-0 -mx-4 border-t-2 border-line px-4 pt-3 pb-2">
+      <div className="on-teak sticky bottom-0 -mx-4 border-t-2 border-line px-4 pt-2 pb-3">
         <Controls player={player} onPlay={play} />
       </div>
 

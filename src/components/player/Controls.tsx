@@ -15,7 +15,7 @@ export function Controls({ player, onPlay }: { player: Player; onPlay: () => voi
       <div aria-hidden className="h-2 overflow-hidden rounded-full bg-teak-raised">
         <div className="h-full origin-left bg-glass" style={{ transform: `scaleX(${share})` }} />
       </div>
-      <p className="mt-1 flex justify-between text-base text-fg-soft tabular-nums">
+      <p className="flex justify-between text-base text-fg-soft tabular-nums">
         <span>
           <span className="sr-only">Played </span>
           {clock(player.positionMs)}
@@ -25,7 +25,7 @@ export function Controls({ player, onPlay }: { player: Player; onPlay: () => voi
           {clock(player.durationMs)}
         </span>
       </p>
-      <div className="mt-1 flex items-center justify-center gap-5">
+      <div className="flex items-center justify-center gap-5">
         <button type="button" className={side} onClick={player.previous}>
           <BackPartIcon />
           Back
@@ -33,7 +33,7 @@ export function Controls({ player, onPlay }: { player: Player; onPlay: () => voi
         <button
           type="button"
           onClick={playing ? player.pause : onPlay}
-          className="flex size-24 cursor-pointer flex-col items-center justify-center rounded-full border-4 border-glass bg-brass font-display text-lg font-bold text-ink shadow-[0_6px_0_#1a0e06] active:translate-y-1 active:shadow-[0_2px_0_#1a0e06]"
+          className="flex size-22 cursor-pointer flex-col items-center justify-center rounded-full border-4 border-glass bg-brass font-display text-lg font-bold text-ink shadow-[0_6px_0_#1a0e06] active:translate-y-1 active:shadow-[0_2px_0_#1a0e06]"
         >
           {playing ? <PauseIcon className="size-10" /> : <PlayIcon className="size-10" />}
           {playing ? "Pause" : "Play"}

@@ -27,7 +27,7 @@ export function Transcript({ segments, index, onPick }: {
     <ol
       ref={box}
       aria-label="What is being said"
-      className="on-cloth relative max-h-[38dvh] min-h-40 space-y-1 overflow-y-auto rounded-xl border-4 border-brass p-2"
+      className="on-cloth relative h-[max(9rem,calc(100dvh-34rem))] lg:h-80 space-y-1 overflow-y-auto rounded-xl border-4 border-brass p-2"
     >
       {segments.map((segment, i) => (
         <li key={segment.id}>
