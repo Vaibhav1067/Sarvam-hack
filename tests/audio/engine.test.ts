@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JINGLE_SECONDS } from "@/lib/player/jingle";
 import type { FakeGain, FakeSource } from "./fakes/audioContext";
 import { rig } from "./fakes/rig";
+import { makeEpisode, url } from "./fakes/show";
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
@@ -408,5 +409,90 @@ describe("EpisodeEngine parts without sound", () => {
   it("says a part is text only before it is reached", async () => {
     const show = rig([{ name: "note", audio: false }]);
     expect(show.engine.getSnapshot().isTextOnly).toBe(true);
+  });
+});
+
+describe("EpisodeEngine with links that have expired", () => {
+  const expire = (show: ReturnType<typeof rig>, version: number) =>
+    three.forEach((part) => show.server.expired.add(url(part.name, version)));
+
+  it("fetches the episode again once, and carries on with the new link", async () => {
+    const show = rig(three);
+    expire(show, 1);
+    await show.begin();
+    expect(show.context.playing()).toEqual(["welcome"]);
+    await show.until(() => show.state() === "ended");
+    expect(show.refresh).toHaveBeenCalledOnce();
+    expect(show.context.sources.map((source) => source.buffer!.name)).toEqual(["welcome", "asha", "goodbye"]);
+    expect(show.engine.getSnapshot().segment?.audioUrl).toBe(url("goodbye", 2));
+  });
+
+  it("shares one refresh between downloads that fail together", async () => {
+    const show = rig(three);
+    expire(show, 1);
+    let answer = () => {};
+    show.refresh.mockImplementation(async () => {
+      await new Promise<void>((resolve) => (answer = resolve));
+      return makeEpisode(three, {}, 2);
+    });
+    await show.engine.play();
+    await show.run(0.2);
+    expect(show.server.asked()).toEqual(["welcome", "asha"]);
+    expect(show.refresh).toHaveBeenCalledOnce();
+    answer();
+    await show.run(0.2);
+    expect(show.server.asked()).toEqual(["welcome", "asha", "welcome", "asha"]);
+    expect(show.state()).toBe("playing");
+  });
+
+  it("refreshes again if the new links expire later", async () => {
+    const show = rig(three);
+    expire(show, 1);
+    await show.begin();
+    show.server.expired.add(url("goodbye", 2));
+    show.refresh.mockResolvedValue(makeEpisode(three, {}, 3));
+    await show.until(() => show.state() === "ended");
+    expect(show.refresh).toHaveBeenCalledTimes(2);
+    expect(show.context.sources.map((source) => source.buffer!.name)).toContain("goodbye");
+  });
+
+  it.each([
+    ["the new link fails too", async () => makeEpisode(three, {}, 1)],
+    ["the refresh itself fails", async () => Promise.reject(new Error("offline"))],
+  ])("shows the words when %s", async (_, refresh) => {
+    const show = rig(three);
+    show.server.expired.add(url("welcome", 1));
+    show.refresh.mockImplementation(refresh);
+    await show.engine.play();
+    await show.run(0.2);
+    expect(show.engine.getSnapshot()).toMatchObject({ index: 0, isTextOnly: true, state: "playing" });
+    expect(show.refresh).toHaveBeenCalledOnce();
+    await show.until(() => show.context.playing().length > 0);
+    expect(show.context.playing()).toEqual(["asha"]);
+  });
+
+  it("tries a failed download again on the next visit", async () => {
+    const show = rig(three);
+    show.server.fetch.mockRejectedValueOnce(new TypeError("network"));
+    show.server.fetch.mockRejectedValueOnce(new TypeError("network"));
+    show.server.fetch.mockRejectedValueOnce(new TypeError("network"));
+    show.refresh.mockRejectedValue(new Error("offline"));
+    await show.engine.play();
+    await show.run(0.2);
+    expect(show.engine.getSnapshot().isTextOnly).toBe(true);
+    show.engine.jumpTo(0);
+    await show.run(0.2);
+    expect(show.engine.getSnapshot().isTextOnly).toBe(false);
+    expect(show.context.playing()).toEqual(["welcome"]);
+  });
+
+  it("ignores a refreshed episode in another language", async () => {
+    const show = rig(three);
+    show.server.expired.add(url("welcome", 1));
+    show.refresh.mockResolvedValue(makeEpisode(three, { language: "ta-IN" }, 2));
+    await show.engine.play();
+    await show.run(0.2);
+    expect(show.engine.getSnapshot()).toMatchObject({ index: 0, isTextOnly: true });
+    expect(show.engine.getSnapshot().segment?.audioUrl).toBe(url("welcome", 1));
   });
 });

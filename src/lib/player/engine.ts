@@ -45,6 +45,8 @@ export class EpisodeEngine {
 
   private readonly clips = new Map<number, Promise<Clip>>();
   private readonly measured = new Map<number, Omit<TimedPart, "segment">>();
+  /** The refresh in progress, shared by every download that fails while it runs. */
+  private refreshing: Promise<boolean> | null = null;
 
   private index = 0;
   private current: Scheduled | null = null;
@@ -167,7 +169,7 @@ export class EpisodeEngine {
     let clip = this.clips.get(index);
     if (!clip) {
       const segment = this.episode.segments[index]!;
-      clip = this.fetchClip(segment).then((buffer) => {
+      clip = this.fetchClip(index, segment).then((buffer) => {
         this.measured.set(index, measure(segment, buffer));
         return buffer;
       });
@@ -176,14 +178,60 @@ export class EpisodeEngine {
     return clip;
   }
 
-  private async fetchClip(segment: Segment): Promise<Clip> {
+  private async fetchClip(index: number, segment: Segment): Promise<Clip> {
     if (segment.audioUrl === null) return null;
-    const response = await this.options.fetch(segment.audioUrl);
+    let bytes = await this.download(segment.audioUrl);
+    if (!bytes) {
+      const link = await this.freshLink(segment.id, segment.audioUrl);
+      if (link) bytes = await this.download(link);
+    }
+    if (!bytes) {
+      this.clips.delete(index); // The network may be back by the next visit.
+      return null;
+    }
     try {
-      return await this.context!.decodeAudioData(await response.arrayBuffer());
+      return await this.context!.decodeAudioData(bytes);
     } catch {
       return null; // A format this phone cannot read. The words are still on screen.
     }
+  }
+
+  private async download(url: string): Promise<ArrayBuffer | null> {
+    try {
+      const response = await this.options.fetch(url);
+      return response.ok ? await response.arrayBuffer() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** The link to try after "failed" did not work, asking for new links if needed. */
+  private async freshLink(segmentId: string, failed: string): Promise<string | null> {
+    const link = () => this.episode.segments.find((segment) => segment.id === segmentId)?.audioUrl ?? null;
+    // Another download may already have brought new links while this one was failing.
+    if (link() === failed) {
+      this.refreshing ??= this.options
+        .refresh()
+        .then(
+          (episode) => {
+            this.adopt(episode);
+            return true;
+          },
+          () => false,
+        )
+        .finally(() => {
+          this.refreshing = null;
+        });
+      if (!(await this.refreshing)) return null;
+    }
+    return link();
+  }
+
+  /** Takes the new links from a fresh copy of the episode that is loaded. */
+  private adopt(episode: Episode): void {
+    if (episode.id !== this.episode.id || episode.language !== this.episode.language) return;
+    this.episode = episode;
+    this.emit();
   }
 
   // -------------------------------------------------------------------------
@@ -196,7 +244,10 @@ export class EpisodeEngine {
     this.index = index;
     this.current = null;
     this.emit();
-    const clip = await this.load(index);
+    const wanted = this.load(index);
+    // Fetch the following part alongside this one, so there is no gap between them.
+    if (index + 1 < this.episode.segments.length) void this.load(index + 1);
+    const clip = await wanted;
     if (generation !== this.generation) return;
     this.current = this.schedule(index, clip, at);
     this.emit();
