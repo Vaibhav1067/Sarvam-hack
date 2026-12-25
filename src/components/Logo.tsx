@@ -1,11 +1,10 @@
-/** Two voices that overlap, then the name. */
+import { Sparrow } from "./Sparrow";
+
+/** The house sparrow, then the name. */
 export function Logo() {
   return (
-    <span className="flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-tight">
-      <span aria-hidden className="isolate flex">
-        <span className="size-6 rounded-full bg-pink mix-blend-multiply" />
-        <span className="-ml-2.5 size-6 rounded-full bg-yours mix-blend-multiply" />
-      </span>
+    <span className="flex shrink-0 items-center gap-2 whitespace-nowrap font-display text-2xl font-extrabold tracking-tight">
+      <Sparrow className="h-8 w-10 shrink-0" />
       Ghar FM
     </span>
   );
