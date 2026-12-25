@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // CLAUDE.md holds the rules for this repo. Next.js should not add its own file.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {
