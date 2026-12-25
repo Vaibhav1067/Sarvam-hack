@@ -70,3 +70,21 @@ export async function newEpisode(world: World) {
   const id = (await progressOf(await call(createRoute, { cookie: dadi.cookie, method: "POST" }))).id;
   return { dadi, appa, notes, id };
 }
+
+/** Advances until there is nothing left to do, as the app does. */
+export async function finish(who: Person, episodeId: string, language: Language = who.language) {
+  for (let i = 0; i < 100; i++) {
+    const progress = await progressOf(await advance(who, episodeId, { language }));
+    if (progress.status === "ready" || progress.status === "failed") return progress;
+  }
+  throw new Error("The episode never finished.");
+}
+
+export type StoredSegment = {
+  language: string; position: number; kind: string; note_id: string | null; text: string; audio_path: string | null;
+  status: string; attempts: number; error: string | null; source_text: string | null;
+};
+export const segmentsOf = (world: World, episodeId: string) => rows<StoredSegment>(
+  world, "select * from episode_segments where episode_id = $1 order by language, position", [episodeId]);
+
+export const callsTo = (world: World, path: string) => world.sarvam.calls.filter((c) => c.path === path);

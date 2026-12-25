@@ -1,6 +1,11 @@
 import "server-only";
-import { LANGUAGES, type EpisodeProgress } from "../contract";
+import { LANGUAGES, type EpisodeProgress, type Language } from "../contract";
 import { listSegments, type EpisodeRow, type SegmentRow } from "../db/episodes";
+
+export const LANGUAGE_NAMES: Record<Language, string> = {
+  "hi-IN": "Hindi", "en-IN": "English", "ta-IN": "Tamil", "te-IN": "Telugu", "kn-IN": "Kannada",
+  "mr-IN": "Marathi", "bn-IN": "Bengali", "gu-IN": "Gujarati", "pa-IN": "Punjabi",
+};
 
 /** A segment gets this many tries before it is left as text. */
 export const MAX_ATTEMPTS = 2;

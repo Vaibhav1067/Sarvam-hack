@@ -3,14 +3,16 @@ import {
   LANGUAGES, MIN_EPISODE_NOTES, type AdvanceEpisodeRequest, type EpisodeProgress,
 } from "../contract";
 import {
-  claimScript, episodeNotes, findEpisode, replaceSegments, updateEpisode, type EpisodeRow,
+  claimScript, claimSegment, episodeNotes, findEpisode, listSegments, replaceSegments, updateEpisode,
+  type EpisodeRow, type SegmentRow,
 } from "../db/episodes";
 import { listMembers, type MemberRow } from "../db/families";
 import type { NoteRow } from "../db/notes";
 import { notFound } from "../server/http";
-import { progressOf } from "./progress";
+import { MAX_ATTEMPTS, progressOf } from "./progress";
 import { writeScript } from "./script";
 import { planSegments, type PlanNote } from "./segments";
+import { voiceSegment } from "./voice";
 
 /** Longer than a request can live (maxDuration is 60), so its worker is surely gone. */
 const STALE_SECONDS = 90;
@@ -93,6 +95,39 @@ async function scriptStep(episode: EpisodeRow): Promise<EpisodeProgress> {
   }
 }
 
+const isWaiting = (segment: SegmentRow) =>
+  segment.status === "pending" || segment.status === "working" ||
+  (segment.status === "failed" && segment.attempts < MAX_ATTEMPTS);
+
+/** Enough of the show can be heard when every language has at least half of its pieces. */
+const isGoodEnough = (segments: SegmentRow[]) =>
+  [...new Set(segments.map((s) => s.language))].every((language) => {
+    const own = segments.filter((s) => s.language === language);
+    return own.filter((s) => s.status === "ready").length * 2 >= own.length;
+  });
+
+const FINISHED = {
+  ready: "Your episode is ready",
+  failed: "This episode could not be finished. You can try again.",
+} as const;
+
+/** Closes the episode once nothing is left to do, and says where it stands. */
+async function settle(episode: EpisodeRow, done: string): Promise<EpisodeProgress> {
+  const segments = await listSegments(episode.id);
+  if (!segments.some(isWaiting)) {
+    // Only from "voicing", so that a finished episode is never overwritten.
+    await updateEpisode(episode.id, "voicing", { status: isGoodEnough(segments) ? "ready" : "failed" });
+  }
+  const current = (await findEpisode(episode.id, episode.family_id)) ?? episode;
+  return progressOf(current, current.status === "ready" || current.status === "failed" ? FINISHED[current.status] : done);
+}
+
+async function voiceStep(episode: EpisodeRow, language: string): Promise<EpisodeProgress> {
+  const segment = await claimSegment(episode.id, language, STALE_SECONDS, MAX_ATTEMPTS);
+  if (!segment) return settle(episode, "Still making the last pieces");
+  return settle(episode, await voiceSegment(episode, segment));
+}
+
 /** Does one piece of work on an episode. Safe to call twice, and from several devices. */
 export async function advanceEpisode(
   me: MemberRow, episodeId: string, input: AdvanceEpisodeRequest,
@@ -100,5 +135,6 @@ export async function advanceEpisode(
   const episode = await findEpisode(episodeId, me.family_id);
   if (!episode) throw notFound("episode");
   if (episode.status === "scripting") return scriptStep(episode);
-  return progressOf(episode, `Listening in ${input.language}`);
+  if (episode.status === "voicing") return voiceStep(episode, input.language);
+  return progressOf(episode, FINISHED[episode.status]);
 }

@@ -91,3 +91,20 @@ export async function replaceSegments(
   unwrap(await db().from("episode_segments").delete().eq("episode_id", episodeId));
   unwrap(await db().from("episode_segments").insert(segments.map((s) => ({ ...s, episode_id: episodeId }))));
 }
+
+/**
+ * Takes the next piece of audio work, the listener's language first. Two callers never get
+ * the same piece. Null when there is nothing to take.
+ */
+export async function claimSegment(
+  episodeId: string, language: string, staleSeconds: number, maxAttempts: number,
+): Promise<SegmentRow | null> {
+  const claimed = unwrap(await db().rpc("claim_segment", {
+    p_episode: episodeId, p_language: language, p_stale_seconds: staleSeconds, p_max_attempts: maxAttempts,
+  }));
+  return (claimed as SegmentRow[])[0] ?? null;
+}
+
+export async function updateSegment(id: string, change: Partial<SegmentRow>): Promise<void> {
+  unwrap(await db().from("episode_segments").update(change).eq("id", id));
+}
