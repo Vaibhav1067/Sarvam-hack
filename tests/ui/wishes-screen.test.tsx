@@ -54,7 +54,7 @@ const press = async (name: RegExp) => fireEvent.click(await button(name));
 
 async function record() {
   render(<MakeWish colour="bg-pink" isDubbed onSent={() => {}} />);
-  await press(/make a video wish/i);
+  await press(/make a wish/i);
   await press(/start/i);
   now = 6_000;
   await press(/stop/i);
@@ -78,7 +78,7 @@ it("records, turns the camera off, says where the video goes and sends it", asyn
 
 it("turns the camera off when the person leaves the page", async () => {
   const page = render(<MakeWish colour="bg-pink" isDubbed onSent={() => {}} />);
-  await press(/make a video wish/i);
+  await press(/make a wish/i);
   await button(/start/i);
   page.unmount();
   expect(stopTrack).toHaveBeenCalled();
@@ -87,14 +87,14 @@ it("turns the camera off when the person leaves the page", async () => {
 it("explains a refused camera", async () => {
   camera(async () => { throw new DOMException("no", "NotAllowedError"); });
   render(<MakeWish colour="bg-pink" isDubbed onSent={() => {}} />);
-  await press(/make a video wish/i);
+  await press(/make a wish/i);
   expect((await screen.findByRole("alert")).textContent).toMatch(/allow/i);
 });
 
 it("explains a browser that cannot record", async () => {
   vi.stubGlobal("MediaRecorder", undefined);
   render(<MakeWish colour="bg-pink" isDubbed onSent={() => {}} />);
-  await press(/make a video wish/i);
+  await press(/make a wish/i);
   expect((await screen.findByRole("alert")).textContent).toMatch(/cannot record video/i);
 });
 

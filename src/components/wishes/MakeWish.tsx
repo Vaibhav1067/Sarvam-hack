@@ -8,9 +8,10 @@ import type { VoiceColour } from "@/lib/ui/circles";
 import { keyButton, quietButton, textLink } from "@/lib/ui/styles";
 import { useOnline } from "@/lib/ui/useOnline";
 import { asApiError } from "@/lib/ui/useResource";
-import { StopIcon } from "../icons";
+import { StopIcon, VideoIcon } from "../icons";
 import { Loading } from "../Loading";
 import { Notice } from "../Notice";
+import { bigCircle } from "../record/Stage";
 import { MAX_BYTES } from "./camera";
 import { RING } from "./colours";
 import { RoundVideo } from "./RoundVideo";
@@ -61,8 +62,9 @@ export function MakeWish({ colour, isDubbed, onSent }: Props) {
       {state === "off" ? (
         <>
           {sent ? <Notice>Sent to the family.</Notice> : null}
-          <button type="button" className={`${keyButton} min-h-20! w-full text-2xl!`} onClick={start}>
-            Make a video wish
+          <button type="button" className={`${bigCircle} mx-auto [--d:14rem] ${colour}`} onClick={start}>
+            <VideoIcon className="size-16" />
+            Make a wish
           </button>
         </>
       ) : null}

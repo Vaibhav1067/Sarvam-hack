@@ -6,7 +6,7 @@ import { useCallback, useRef } from "react";
 import { checkWish, deleteWish, getFamily, listWishes } from "@/lib/api";
 import type { Wish } from "@/lib/contract";
 import { memberColours } from "@/lib/ui/circles";
-import { keyButton, textLink } from "@/lib/ui/styles";
+import { keyButton } from "@/lib/ui/styles";
 import { usePoll } from "@/lib/ui/usePoll";
 import { useResource } from "@/lib/ui/useResource";
 import { FamilyProblem } from "../FamilyProblem";
@@ -70,9 +70,9 @@ export function WishesScreen() {
 
   return (
     <div className="space-y-8">
-      <div>
+      <div className="text-center">
         <h1>Video wishes</h1>
-        <p className="mt-2 text-ink-soft">
+        <p className="mt-2 text-balance text-ink-soft">
           Send a short video, such as a New Year wish. Your family can watch it in their own language.
         </p>
       </div>
@@ -110,7 +110,7 @@ export function WishesScreen() {
         </Notice>
       ) : null}
       {wishes.loading && !wishes.data ? <Loading>Looking for wishes</Loading> : null}
-      {wishes.data?.enabled && list.length === 0 ? <p>No wishes yet. Yours can be the first.</p> : null}
+      {wishes.data?.enabled && list.length === 0 ? <p className="text-center">No wishes yet. Yours can be the first.</p> : null}
 
       <ul className="space-y-12">
         {list.map((wish) => {
@@ -130,10 +130,6 @@ export function WishesScreen() {
           );
         })}
       </ul>
-
-      <Link href="/room" className={textLink}>
-        Back to the family
-      </Link>
     </div>
   );
 }
