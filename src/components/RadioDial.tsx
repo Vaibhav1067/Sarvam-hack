@@ -26,11 +26,12 @@ type Props = {
   label: string;
 };
 
-const ROW_HEIGHT = 48;
 
 export function RadioDial({ stations, selected = null, needle, onSelect, travel = null, label }: Props) {
   const reduced = useReducedMotion();
   const { rows, stations: placed } = layoutStations(stations);
+  // Tappable stations get the full button height that older thumbs need.
+  const rowHeight = onSelect ? 56 : 48;
   const rest = placed.find((station) => station.language === (needle ?? selected))?.x ?? 0.5;
 
   const hand = useRef<HTMLDivElement>(null);
@@ -77,7 +78,7 @@ export function RadioDial({ stations, selected = null, needle, onSelect, travel 
         <div className="absolute inset-y-0 -left-[2px] w-1 bg-needle shadow-[3px_0_4px_rgba(60,20,0,0.35)]" />
       </div>
 
-      <div className="relative mt-3" style={{ height: rows * ROW_HEIGHT }}>
+      <div className="relative mt-3" style={{ height: rows * rowHeight }}>
         {placed.map(({ language, x, row }) => {
           const { own, english } = LANGUAGE_INFO[language];
           const tuned = language === selected;
@@ -91,8 +92,8 @@ export function RadioDial({ stations, selected = null, needle, onSelect, travel 
               {language === "en-IN" ? null : <span className="sr-only">, {english}</span>}
             </span>
           );
-          const style = { left: `${x * 100}%`, top: row * ROW_HEIGHT };
-          const place = "absolute flex h-12 min-w-12 -translate-x-1/2 items-center justify-center";
+          const style = { left: `${x * 100}%`, top: row * rowHeight, height: rowHeight };
+          const place = "absolute flex min-w-14 -translate-x-1/2 items-center justify-center";
           return onSelect ? (
             <button
               key={language}
