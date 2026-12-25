@@ -83,3 +83,41 @@ describe("claim_call", () => {
     await db.exec("reset role");
   });
 });
+
+describe("claim_call_result", () => {
+  const claim = (callId: string) => db.query("select * from claim_call_result($1, 120)", [callId]);
+  async function seedCall() {
+    const a = await seed("AAAA");
+    const { rows } = await db.query<{ id: string }>(
+      "insert into calls (family_id, member_id, status) values ($1, $2, 'ringing') returning id", [a.familyId, a.asha],
+    );
+    return rows[0]!.id;
+  }
+
+  it("lets one delivery work on a call at a time", async () => {
+    const id = await seedCall();
+    expect((await claim(id)).rows).toHaveLength(1);
+    expect((await claim(id)).rows).toEqual([]);
+  });
+
+  it("hands the call out again after a release, or when a delivery died", async () => {
+    const id = await seedCall();
+    await claim(id);
+    await db.query("update calls set result_claimed_at = null");
+    expect((await claim(id)).rows).toHaveLength(1);
+    await db.query("update calls set result_claimed_at = now() - interval '5 minutes'");
+    expect((await claim(id)).rows).toHaveLength(1);
+  });
+
+  it("never hands out a call whose result is saved", async () => {
+    const id = await seedCall();
+    await db.query("update calls set result_saved_at = now()");
+    expect((await claim(id)).rows).toEqual([]);
+  });
+
+  it("is only for the server", async () => {
+    await db.exec("set role anon");
+    await expect(claim("6f9619ff-8b86-4d01-b42d-00c04fc964ff")).rejects.toThrow(/permission denied/);
+    await db.exec("reset role");
+  });
+});

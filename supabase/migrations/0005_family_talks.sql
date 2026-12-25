@@ -40,3 +40,25 @@ $$;
 
 revoke execute on function claim_call(uuid, uuid, uuid, integer) from public, anon, authenticated;
 grant execute on function claim_call(uuid, uuid, uuid, integer) to service_role;
+
+-- Sarvam may deliver one call result more than once, even twice at the same moment.
+alter table calls
+  -- Set while one delivery is working on the result, and cleared if it fails.
+  add column result_claimed_at timestamptz,
+  -- Set once. Every later delivery is ignored.
+  add column result_saved_at timestamptz;
+
+-- A claim left by a function that died is handed out again after p_stale_seconds.
+create function claim_call_result(p_call uuid, p_stale_seconds integer)
+returns setof calls
+language sql set search_path = public as $$
+  update calls
+  set result_claimed_at = now()
+  where id = p_call
+    and result_saved_at is null
+    and (result_claimed_at is null or result_claimed_at < now() - make_interval(secs => p_stale_seconds))
+  returning *;
+$$;
+
+revoke execute on function claim_call_result(uuid, integer) from public, anon, authenticated;
+grant execute on function claim_call_result(uuid, integer) to service_role;
