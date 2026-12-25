@@ -3,20 +3,19 @@ import {
   LANGUAGES, MIN_EPISODE_NOTES, type AdvanceEpisodeRequest, type EpisodeProgress,
 } from "../contract";
 import {
-  claimScript, claimSegment, episodeNotes, failAbandonedSegments, findEpisode, listSegments, replaceSegments, updateEpisode,
+  claimScript, claimSegment, episodeNotes, failAbandonedSegments, findEpisode, listSegments, releaseScript,
+  replaceSegments, updateEpisode,
   type EpisodeRow, type SegmentRow,
 } from "../db/episodes";
 import { listMembers, type MemberRow } from "../db/families";
 import type { NoteRow } from "../db/notes";
 import { notFound } from "../server/http";
-import { MAX_ATTEMPTS, progressOf } from "./progress";
+import { MAX_ATTEMPTS, progressOf, STALE_SECONDS } from "./progress";
 import { retryFailed } from "./retry";
 import { writeScript } from "./script";
 import { planSegments, type PlanNote } from "./segments";
 import { voiceSegment } from "./voice";
 
-/** Longer than a request can live (maxDuration is 60), so its worker is surely gone. */
-const STALE_SECONDS = 90;
 /** How long a new episode may be without notes before it is taken to be broken. */
 const BROKEN_AFTER_MS = 60_000;
 
@@ -70,7 +69,6 @@ async function writeShow(episode: EpisodeRow, notes: NoteRow[]): Promise<void> {
     script,
     call_member_id: script.callMemberId,
     call_reason: script.callReason,
-    claimed_at: null,
   });
 }
 
@@ -84,14 +82,16 @@ async function scriptStep(episode: EpisodeRow): Promise<EpisodeProgress> {
     if (notes.length < MIN_EPISODE_NOTES) {
       // The request that made it died before adding the notes, or is still adding them.
       const isBroken = Date.now() - Date.parse(episode.created_at) > BROKEN_AFTER_MS;
-      await updateEpisode(episode.id, "scripting", isBroken ? { status: "failed" } : { claimed_at: null });
+      if (isBroken) await updateEpisode(episode.id, "scripting", { status: "failed" });
+      await releaseScript(episode.id);
       return current(isBroken ? "This episode could not be made. Please start a new one." : "Getting your episode ready");
     }
     await writeShow(episode, notes);
+    await releaseScript(episode.id);
     return current("Wrote the script");
   } catch (error) {
     // Free the script, so that the next try does not have to wait.
-    await updateEpisode(episode.id, "scripting", { claimed_at: null });
+    await releaseScript(episode.id);
     throw error;
   }
 }

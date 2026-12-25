@@ -1,6 +1,7 @@
 import { POST as advanceRoute } from "@/app/api/episodes/[id]/advance/route";
 import { GET as readRoute } from "@/app/api/episodes/[id]/route";
 import { POST as createRoute } from "@/app/api/episodes/route";
+import { DELETE as removeRoute } from "@/app/api/notes/[id]/route";
 import { EpisodeProgressResponse, EpisodeResponse, type Language, type NewMember } from "@/lib/contract";
 import { toneWav } from "../../scripts/offline/tone";
 import { call, createFamily, joinFamily, person } from "../helpers/api";
@@ -97,3 +98,6 @@ export const episodeOf = async (response: Response) => {
   if (!response.ok) throw new Error(`${response.status}: ${await response.text()}`);
   return EpisodeResponse.parse(await response.json()).episode;
 };
+
+export const remove = (who: { cookie: string }, noteId: string) =>
+  call(removeRoute, { cookie: who.cookie, method: "DELETE" }, { id: noteId });

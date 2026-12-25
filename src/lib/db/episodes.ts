@@ -131,3 +131,50 @@ export async function listEpisodes(familyId: string, max = 50): Promise<EpisodeR
   return unwrap(await db().from("episodes").select().eq("family_id", familyId)
     .order("created_at", { ascending: false }).limit(max).returns<EpisodeRow[]>());
 }
+
+/** Lets go of the script, whatever happened to the episode meanwhile. */
+export async function releaseScript(episodeId: string): Promise<void> {
+  unwrap(await db().from("episodes").update({ claimed_at: null }).eq("id", episodeId));
+}
+
+export async function episodeIdsUsingNote(noteId: string): Promise<string[]> {
+  const links = unwrap(await db().from("episode_notes").select("episode_id").eq("note_id", noteId)
+    .returns<{ episode_id: string }[]>());
+  return links.map((link) => link.episode_id);
+}
+
+/**
+ * Stops any new work on these episodes: the script cannot be claimed any more, and every
+ * piece not yet being made is left with no tries.
+ */
+export async function stopEpisodes(ids: string[], maxAttempts: number): Promise<void> {
+  if (ids.length === 0) return;
+  unwrap(await db().from("episodes").update({ status: "failed" }).in("id", ids).in("status", UNFINISHED));
+  unwrap(await db().from("episode_segments").update({ status: "failed", attempts: maxAttempts, claimed_at: null })
+    .in("episode_id", ids).in("status", ["pending", "failed"]));
+}
+
+/** Whether a request that started lately may still be writing or voicing one of these. */
+export async function hasWorkInFlight(ids: string[], staleSeconds: number): Promise<boolean> {
+  if (ids.length === 0) return false;
+  const since = new Date(Date.now() - staleSeconds * 1_000).toISOString();
+  const scripts = unwrap(await db().from("episodes").select("id").in("id", ids).gt("claimed_at", since)
+    .returns<{ id: string }[]>());
+  const pieces = unwrap(await db().from("episode_segments").select("id").in("episode_id", ids)
+    .eq("status", "working").gt("claimed_at", since).returns<{ id: string }[]>());
+  return scripts.length + pieces.length > 0;
+}
+
+/** Stored audio made from a note, or made for any of these episodes. */
+export async function madeAudioPaths(noteId: string, episodeIds: string[]): Promise<string[]> {
+  const ofNote = unwrap(await db().from("ai_cache").select("audio_path").eq("note_id", noteId)
+    .returns<{ audio_path: string | null }[]>());
+  const ofEpisodes = episodeIds.length === 0 ? [] : unwrap(await db().from("ai_cache").select("audio_path")
+    .in("episode_id", episodeIds).returns<{ audio_path: string | null }[]>());
+  return [...ofNote, ...ofEpisodes].flatMap((row) => row.audio_path ?? []);
+}
+
+/** Its cached results go with it. */
+export async function deleteNoteRow(noteId: string, familyId: string): Promise<void> {
+  unwrap(await db().from("notes").delete().eq("id", noteId).eq("family_id", familyId));
+}

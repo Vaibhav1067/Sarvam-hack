@@ -7,6 +7,9 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
   "mr-IN": "Marathi", "bn-IN": "Bengali", "gu-IN": "Gujarati", "pa-IN": "Punjabi",
 };
 
+/** Longer than a request can live (maxDuration is 60), so its worker is surely gone. */
+export const STALE_SECONDS = 90;
+
 /** A segment gets this many tries before it is left as text. */
 export const MAX_ATTEMPTS = 2;
 
