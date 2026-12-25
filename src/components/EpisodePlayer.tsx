@@ -70,7 +70,11 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
 
   return (
     <div className="-mt-3 space-y-3">
-      {isDemo ? <p className="text-center text-fg-soft">This family is invented, so you can try the show.</p> : null}
+      {isDemo ? (
+        <p className="text-center text-base text-balance text-fg-soft">
+          An invented family, with voices made by AI. In your family, &ldquo;Real voice&rdquo; is the real recording.
+        </p>
+      ) : null}
       <h1 className="text-center text-2xl">{episode.title}</h1>
 
       <RadioDial
