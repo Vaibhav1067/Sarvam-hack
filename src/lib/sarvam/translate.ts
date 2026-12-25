@@ -31,7 +31,7 @@ export async function translate({ text, from, to, gender, scope }: Input): Promi
   const key = cacheKey({
     product: "translate", scope: scopeKey(scope), model, settings: { from, to, mode, gender: gender ?? "" }, input: text,
   });
-  const cached = await readCache(key);
+  const cached = scope.isTemporary ? null : await readCache(key);
   if (cached) return (cached.result as { text: string }).text;
 
   const parts: string[] = [];
@@ -49,6 +49,8 @@ export async function translate({ text, from, to, gender, scope }: Input): Promi
   }
 
   const translated = parts.join(" ");
-  await writeCache({ key, kind: "translate", result: { text: translated }, ...scopeColumns(scope) });
+  if (!scope.isTemporary) {
+    await writeCache({ key, kind: "translate", result: { text: translated }, ...scopeColumns(scope) });
+  }
   return translated;
 }
