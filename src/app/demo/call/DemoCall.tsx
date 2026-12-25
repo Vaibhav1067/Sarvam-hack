@@ -6,17 +6,14 @@ import {
   addLine, callStatus, closeLateMicrophone, DEMO_LANGUAGES, demoVariables, microphoneProblem, startProblem,
   type DemoLanguage, type Line,
 } from "@/lib/phone/demo";
+import { callButton, field, keyButton, quietButton } from "@/lib/ui/styles";
+import { Notice } from "@/components/Notice";
 
 type Props = { orgId: string; workspaceId: string; appId: string };
 
 /** How long to wait for the agent before giving up. */
 const CONNECT_MS = 20_000;
 const LOST = "The call did not connect, or the connection was lost. Please check your internet and try again.";
-
-const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-ink,#2b1a12)]";
-const BUTTON = `min-h-12 rounded-full px-6 py-3 font-semibold ${FOCUS}`;
-const PRIMARY = `${BUTTON} bg-[var(--color-accent,#8a3b12)] text-[var(--color-paper,#fff8ee)]`;
-const SECONDARY = `${BUTTON} border-2 border-[var(--color-ink,#2b1a12)] disabled:opacity-40`;
 
 export function DemoCall({ orgId, workspaceId, appId }: Props) {
   const [language, setLanguage] = useState<DemoLanguage>("Hindi");
@@ -129,13 +126,13 @@ export function DemoCall({ orgId, workspaceId, appId }: Props) {
 
   return (
     <section aria-label="Demo call" className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1 font-medium">
+      <label className="flex flex-col gap-1 font-semibold">
         Language Asha speaks
         <select
           value={language}
           disabled={isCalling}
           onChange={(event) => setLanguage(event.target.value as DemoLanguage)}
-          className={`min-h-12 rounded-lg border-2 border-[var(--color-ink,#2b1a12)] bg-[var(--color-paper,#fff8ee)] px-3 ${FOCUS}`}
+          className={field}
         >
           {DEMO_LANGUAGES.map((option) => <option key={option.name} value={option.name}>{option.label}</option>)}
         </select>
@@ -144,18 +141,18 @@ export function DemoCall({ orgId, workspaceId, appId }: Props) {
       <div className="flex flex-wrap gap-3">
         {isCalling ? (
           <>
-            <button type="button" className={SECONDARY} disabled={!isLive} aria-pressed={isMuted} onClick={toggleMute}>
+            <button type="button" className={quietButton} disabled={!isLive} aria-pressed={isMuted} onClick={toggleMute}>
               {isMuted ? "Unmute" : "Mute"}
             </button>
-            <button type="button" className={PRIMARY} onClick={() => finish(null)}>End the call</button>
+            <button type="button" className={keyButton} onClick={() => finish(null)}>End the call</button>
           </>
         ) : (
-          <button type="button" className={PRIMARY} onClick={start}>Start the demo call</button>
+          <button type="button" className={`${callButton} w-full`} onClick={start}>Start the demo call</button>
         )}
       </div>
 
       <p role="status" className="font-semibold">{isCalling ? callStatus(agentState, isMuted) : note?.isProblem === false && note.text}</p>
-      {note?.isProblem && <p role="alert" className="border-l-4 border-[var(--color-accent,#8a3b12)] pl-3">{note.text}</p>}
+      {note?.isProblem ? <Notice tone="problem">{note.text}</Notice> : null}
 
       {lines.length > 0 && (
         <ol aria-label="What has been said" aria-live="polite" className="flex flex-col gap-2">
@@ -165,7 +162,7 @@ export function DemoCall({ orgId, workspaceId, appId }: Props) {
         </ol>
       )}
 
-      <p className="text-sm text-[var(--color-muted,#6b5a4e)]">
+      <p className="border-t-2 border-line pt-3 text-base text-fg-soft">
         This is not a real phone call and no number is dialled. Your voice goes to Sarvam to run the conversation. Ghar FM
         adds nothing from this demo to any family or episode.
       </p>
