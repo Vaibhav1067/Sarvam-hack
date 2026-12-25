@@ -1,0 +1,223 @@
+/**
+ * Plays an episode part by part through Web Audio. Every clip is decoded and scheduled on
+ * the audio clock, because iPhones ignore volume changes on audio elements and fades need
+ * gain nodes. Framework free; usePlayer connects it to React.
+ */
+import type { Episode, Segment } from "../contract";
+import { buildTimeline, clipWindow, gapSeconds, readingSeconds, type TimedPart } from "./timeline";
+import type { Player, PlayerState } from "./types";
+
+export type EngineOptions = {
+  episode: Episode;
+  /** Fetches the episode again when an audio link has expired. */
+  refresh: () => Promise<Episode>;
+  createContext: () => AudioContext;
+  fetch: (url: string) => Promise<Pick<Response, "ok" | "arrayBuffer">>;
+};
+
+export type PlayerSnapshot = Pick<
+  Player,
+  "state" | "index" | "segment" | "isTextOnly" | "positionMs" | "durationMs"
+>;
+
+/** A decoded clip, or null for a part that is shown as text. */
+type Clip = AudioBuffer | null;
+
+/** A part with its place on the audio clock. */
+type Scheduled = TimedPart & { index: number; startAt: number };
+
+const TICK_MS = 100;
+/** The position is reported in steps of at least this, so screens redraw gently. */
+const POSITION_STEP_MS = 200;
+
+export class EpisodeEngine {
+  private readonly options: EngineOptions;
+  private episode: Episode;
+  private context: AudioContext | null = null;
+  private readonly listeners = new Set<() => void>();
+
+  private readonly clips = new Map<number, Promise<Clip>>();
+  private readonly measured = new Map<number, Omit<TimedPart, "segment">>();
+
+  private index = 0;
+  private current: Scheduled | null = null;
+  private queued: Scheduled | null = null;
+  private started = false;
+  private ended = false;
+  private ticker: ReturnType<typeof setInterval> | undefined;
+  private snapshot: PlayerSnapshot;
+
+  constructor(options: EngineOptions) {
+    this.options = options;
+    this.episode = options.episode;
+    this.snapshot = this.read();
+  }
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => void this.listeners.delete(listener);
+  };
+
+  getSnapshot = (): PlayerSnapshot => this.snapshot;
+
+  /** Call from a tap: the first one creates the audio context, which browsers require. */
+  play = async (): Promise<void> => {
+    const context = (this.context ??= this.options.createContext());
+    const resumed = context.resume();
+    if (!this.started) {
+      this.started = true;
+      void this.startFrom(this.index, context.currentTime);
+    }
+    this.ticker ??= setInterval(this.tick, TICK_MS);
+    this.emit();
+    await resumed;
+  };
+
+  // -------------------------------------------------------------------------
+  // Loading
+  // -------------------------------------------------------------------------
+
+  private load(index: number): Promise<Clip> {
+    let clip = this.clips.get(index);
+    if (!clip) {
+      const segment = this.episode.segments[index]!;
+      clip = this.fetchClip(segment).then((buffer) => {
+        this.measured.set(index, measure(segment, buffer));
+        return buffer;
+      });
+      this.clips.set(index, clip);
+    }
+    return clip;
+  }
+
+  private async fetchClip(segment: Segment): Promise<Clip> {
+    const response = await this.options.fetch(segment.audioUrl!);
+    return this.context!.decodeAudioData(await response.arrayBuffer());
+  }
+
+  // -------------------------------------------------------------------------
+  // Scheduling
+  // -------------------------------------------------------------------------
+
+  /** Makes "index" the current part, starting at "at" or as soon as it has loaded. */
+  private async startFrom(index: number, at: number): Promise<void> {
+    this.index = index;
+    this.current = null;
+    this.emit();
+    const clip = await this.load(index);
+    this.current = this.schedule(index, clip, at);
+    this.emit();
+    void this.queueNext(this.current);
+  }
+
+  private schedule(index: number, clip: Clip, at: number): Scheduled {
+    const context = this.context!;
+    const segment = this.episode.segments[index]!;
+    const startAt = Math.max(at, context.currentTime);
+    const part = { index, startAt, segment, ...measure(segment, clip) };
+    if (clip && part.hasAudio) {
+      const { offset, length } = clipWindow(segment, clip.duration);
+      const source = context.createBufferSource();
+      source.buffer = clip;
+      source.connect(context.destination);
+      source.start(startAt, offset, length);
+    }
+    return part;
+  }
+
+  /** Loads the following part while this one plays, and lines it up on the audio clock. */
+  private async queueNext(current: Scheduled): Promise<void> {
+    const index = current.index + 1;
+    const segment = this.episode.segments[index];
+    if (!segment) return;
+    const clip = await this.load(index);
+    const gap = gapSeconds(current, { segment, ...measure(segment, clip) });
+    this.queued = this.schedule(index, clip, current.startAt + current.seconds + gap);
+    this.tick();
+  }
+
+  /** Moves on when the audio clock says so. */
+  private tick = (): void => {
+    const context = this.context;
+    if (!context || this.ended) return;
+    const now = context.currentTime;
+    if (this.queued && now >= this.queued.startAt) {
+      this.current = this.queued;
+      this.queued = null;
+      this.index = this.current.index;
+      void this.queueNext(this.current);
+    } else if (this.current && this.isLast(this.current) && now >= this.current.startAt + this.current.seconds) {
+      this.ended = true;
+      clearInterval(this.ticker);
+      this.ticker = undefined;
+      context.suspend().catch(() => {});
+    }
+    this.emit();
+  };
+
+  private isLast(part: Scheduled): boolean {
+    return part.index === this.episode.segments.length - 1;
+  }
+
+  // -------------------------------------------------------------------------
+  // State
+  // -------------------------------------------------------------------------
+
+  private state(): PlayerState {
+    if (!this.started) return "idle";
+    if (this.ended) return "ended";
+    return this.isWaiting() ? "loading" : "playing";
+  }
+
+  /** True while the next thing to be heard has not arrived yet. */
+  private isWaiting(): boolean {
+    const part = this.current;
+    if (!part) return true;
+    if (this.queued || this.isLast(part)) return false;
+    return this.context!.currentTime >= part.startAt + part.seconds;
+  }
+
+  private read(): PlayerSnapshot {
+    const { segments } = this.episode;
+    const segment = segments[this.index] ?? null;
+    const { starts, total } = buildTimeline(segments, this.measured);
+    const elapsed =
+      this.current && this.context
+        ? Math.min(this.current.seconds, Math.max(0, this.context.currentTime - this.current.startAt))
+        : 0;
+    const position = this.ended ? total : (starts[this.index] ?? 0) + elapsed;
+    const hasAudio = this.measured.get(this.index)?.hasAudio ?? segment?.audioUrl != null;
+    return {
+      state: this.state(),
+      index: this.index,
+      segment,
+      isTextOnly: segment !== null && !hasAudio,
+      positionMs: Math.round(position * 1000),
+      durationMs: Math.round(total * 1000),
+    };
+  }
+
+  /** Publishes a new snapshot, but only when something a screen shows has changed. */
+  private emit(): void {
+    const next = this.read();
+    const last = this.snapshot;
+    const changed =
+      next.state !== last.state ||
+      next.index !== last.index ||
+      next.segment !== last.segment ||
+      next.isTextOnly !== last.isTextOnly ||
+      next.durationMs !== last.durationMs ||
+      Math.abs(next.positionMs - last.positionMs) >= POSITION_STEP_MS;
+    if (!changed) return;
+    this.snapshot = next;
+    this.listeners.forEach((listener) => listener());
+  }
+}
+
+/** How long a part really lasts, once its audio has arrived or is known to be missing. */
+function measure(segment: Segment, clip: Clip): { seconds: number; hasAudio: boolean } {
+  const length = clip ? clipWindow(segment, clip.duration).length : 0;
+  return length > 0
+    ? { seconds: length, hasAudio: true }
+    : { seconds: readingSeconds(segment.text), hasAudio: false };
+}
