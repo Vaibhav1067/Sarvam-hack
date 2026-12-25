@@ -584,3 +584,20 @@ describe("EpisodeEngine when the phone takes the speaker", () => {
     expect(show.state()).toBe("playing");
   });
 });
+
+describe("EpisodeEngine and the iPhone silent switch", () => {
+  it("asks for a playback session, so a silenced phone still plays", async () => {
+    const audioSession = { type: "auto" };
+    vi.stubGlobal("navigator", { audioSession });
+    const show = rig(three);
+    expect(audioSession.type).toBe("auto");
+    await show.begin();
+    expect(audioSession.type).toBe("playback");
+
+    // Recording a note hands the session back; playing again must claim it.
+    show.engine.pause();
+    audioSession.type = "auto";
+    await show.engine.play();
+    expect(audioSession.type).toBe("playback");
+  });
+});

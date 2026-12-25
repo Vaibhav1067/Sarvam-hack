@@ -129,6 +129,7 @@ export class EpisodeEngine {
 
   /** Not awaited by callers: during a phone call iPhones may not answer for minutes. */
   private resume(context: AudioContext): void {
+    claimSpeaker();
     if (context.state === "running") this.interrupted = false;
     this.resuming++;
     context
@@ -423,6 +424,13 @@ export class EpisodeEngine {
     this.snapshot = next;
     this.listeners.forEach((listener) => listener());
   }
+}
+
+/** Without this an iPhone with its silent switch on plays Web Audio without any sound. */
+function claimSpeaker(): void {
+  if (typeof navigator === "undefined") return;
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession;
+  if (session) session.type = "playback";
 }
 
 /** How long a part really lasts, once its audio has arrived or is known to be missing. */
