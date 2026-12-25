@@ -8,6 +8,7 @@ import { day, whatsAppLink } from "@/lib/ui/format";
 import { memberColours } from "@/lib/ui/circles";
 import { field, keyButton } from "@/lib/ui/styles";
 import { asApiError, useResource } from "@/lib/ui/useResource";
+import { DictateButton } from "./DictateButton";
 import { FamilyProblem } from "./FamilyProblem";
 import { MessageIcon } from "./icons";
 import { Loading } from "./Loading";
@@ -95,6 +96,15 @@ export function StoriesScreen() {
             {problem}
           </p>
         ) : null}
+        <div className="mt-3">
+          <DictateButton
+            label="Speak your question"
+            onText={(text) => {
+              setProblem("");
+              setQuestion(text);
+            }}
+          />
+        </div>
         <button type="submit" disabled={asking} className={`${keyButton} mt-3 w-full`}>
           {asking ? "Looking" : "Ask"}
         </button>
