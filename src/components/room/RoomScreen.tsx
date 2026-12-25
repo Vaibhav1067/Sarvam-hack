@@ -57,7 +57,7 @@ export function RoomScreen() {
 
       <div className="mt-8 grid items-start gap-10 lg:grid-cols-2">
         <div className="min-w-0 space-y-10">
-          <Link href="/record" className={`${keyButton} min-h-20 w-full text-2xl`}>
+          <Link href="/record" className={`${keyButton} min-h-20! w-full text-2xl!`}>
             <MicIcon className="size-8" />
             Record your voice note
           </Link>

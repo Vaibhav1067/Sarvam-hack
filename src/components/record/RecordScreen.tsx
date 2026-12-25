@@ -150,7 +150,7 @@ export function RecordScreen() {
               ) : null}
             </Notice>
           ) : null}
-          <button type="button" disabled={sending} className={`${keyButton} min-h-20 text-2xl`} onClick={send}>
+          <button type="button" disabled={sending} className={`${keyButton} min-h-20! text-2xl!`} onClick={send}>
             {sending ? "Sending" : failure ? "Try sending again" : "Send to the family"}
           </button>
           <button type="button" disabled={sending} className={quietButton} onClick={again}>

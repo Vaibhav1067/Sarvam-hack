@@ -42,7 +42,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel
         <button type="button" autoFocus className={keyButton} onClick={onCancel}>
           {cancelLabel}
         </button>
-        <button type="button" disabled={busy} className={`${quietButton} text-needle`} onClick={onConfirm}>
+        <button type="button" disabled={busy} className={`${quietButton} text-needle!`} onClick={onConfirm}>
           {confirmLabel}
         </button>
       </div>
