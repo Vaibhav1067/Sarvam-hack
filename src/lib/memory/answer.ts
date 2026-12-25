@@ -7,7 +7,7 @@ import { signAudio } from "../db/storage";
 import { chatJson } from "../sarvam/chat";
 import type { Scope } from "../sarvam/scope";
 import { translate } from "../sarvam/translate";
-import { writtenLanguage } from "./script";
+import { languageOfText } from "../typedLanguage";
 
 /** Matches come first, then the newest notes, because a question can use other words. */
 const MAX_MATCHES = 8;
@@ -63,7 +63,7 @@ export async function answerStory(me: MemberRow, question: string): Promise<Stor
   if (!(await listNotes(me.family_id, 1)).length) return nothing;
 
   const english = await translate({
-    text: question, from: writtenLanguage(question, me.language), to: "en-IN", scope,
+    text: question, from: languageOfText(question, me.language), to: "en-IN", scope,
   });
   const notes = await notesFor(me.family_id, english);
   if (!notes.length) return nothing;
