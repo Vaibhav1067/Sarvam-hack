@@ -22,6 +22,19 @@ const json = (body: unknown, status = 200, headers: Record<string, string> = {})
     status, headers: { "content-type": "application/json", ...headers },
   });
 
+/** Sends a whole file, or the bytes that a media player asked for. */
+function sendFile({ bytes, contentType }: StoredFile, range: string | null): Response {
+  const headers = { "content-type": contentType, "accept-ranges": "bytes", "access-control-allow-origin": "*" };
+  const match = range?.match(/^bytes=(\d+)-(\d*)$/);
+  if (!match) return new Response(bytes, { headers });
+  const start = Number(match[1]);
+  const end = Math.min(match[2] ? Number(match[2]) : Infinity, bytes.length - 1);
+  if (start > end) return new Response(null, { status: 416, headers: { ...headers, "content-range": `bytes */${bytes.length}` } });
+  return new Response(bytes.slice(start, end + 1), {
+    status: 206, headers: { ...headers, "content-range": `bytes ${start}-${end}/${bytes.length}` },
+  });
+}
+
 const OPERATORS: Record<string, string> = { eq: "=", neq: "<>", gt: ">", gte: ">=", lt: "<", lte: "<=" };
 const RESERVED = new Set(["select", "order", "limit", "offset", "on_conflict", "columns"]);
 
@@ -201,9 +214,7 @@ export function createFakeSupabase(db: PGlite): FakeSupabase {
       }
       const file = files.get(`${bucket}/${path.join("/")}`);
       if (!file || Number(url.searchParams.get("token")) < Date.now()) return json({ message: "Expired" }, 400);
-      return new Response(file.bytes, {
-        headers: { "content-type": file.contentType, "access-control-allow-origin": "*" },
-      });
+      return sendFile(file, request.headers.get("range"));
     }
 
     const key = rest.map(decodeURIComponent).join("/");
