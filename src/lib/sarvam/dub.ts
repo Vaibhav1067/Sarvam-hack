@@ -9,21 +9,14 @@ import { SarvamError } from "./errors";
 import { cost } from "./prices";
 
 /**
- * TO BE FILLED IN: the preset dubbing voices (`voice_id`) from Sarvam's Content Studio.
- * The SDK and its reference do not list them, and they must not be guessed. While one is
- * empty here and in the environment, video wishes report themselves as unavailable.
- * We only ever use a preset voice. A family member's own voice is never cloned.
+ * Two of the preset voices that dubbing accepts, the warm and the casual one. A family
+ * member's own voice is never cloned.
  */
-const PRESET_VOICES: Record<VoiceGender, string> = { female: "", male: "" };
-
-const presetVoice = (gender: VoiceGender): string =>
-  process.env[`DUB_VOICE_${gender.toUpperCase()}`]?.trim() || PRESET_VOICES[gender];
+const PRESET_VOICES: Record<VoiceGender, string> = { female: "shreya", male: "dev" };
 
 /** The one place that reads the switch. Dubbing costs far more than anything else here. */
-export function videoWishes(): "off" | "ready" | "incomplete" {
-  if (process.env.VIDEO_WISHES_ENABLED?.trim() !== "true") return "off";
-  return presetVoice("female") && presetVoice("male") ? "ready" : "incomplete";
-}
+export const videoWishes = (): "off" | "ready" =>
+  process.env.VIDEO_WISHES_ENABLED?.trim() === "true" ? "ready" : "off";
 
 /** The dubbing service calls Odia "or-IN". Everywhere else it is "od-IN". */
 const toDubbing = (language: Language) => (language === "od-IN" ? "or-IN" : language) as SarvamAI.DubbingLanguage;
@@ -87,7 +80,7 @@ export async function startDub(input: Start): Promise<void> {
     target_langs: languages.map(toDubbing),
     export_options: ["video"],
     voice_cloning: false,
-    voice_id: presetVoice(gender),
+    voice_id: PRESET_VOICES[gender],
     num_speakers: 1,
     register: "modern-colloquial",
     editor_flow: false,

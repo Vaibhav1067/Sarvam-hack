@@ -39,11 +39,7 @@ describe("GET /api/health", () => {
   it("says whether video wishes could really be dubbed", async () => {
     const videoWishes = async () => (await (await GET()).json()).videoWishes;
     vi.stubEnv("VIDEO_WISHES_ENABLED", "true");
-    vi.stubEnv("DUB_VOICE_FEMALE", "test-female");
-    vi.stubEnv("DUB_VOICE_MALE", "test-male");
     expect(await videoWishes()).toBe("ready");
-    vi.stubEnv("DUB_VOICE_MALE", "");
-    expect(await videoWishes()).toBe("incomplete");
   });
 
   it("notices when the database cannot be reached", async () => {

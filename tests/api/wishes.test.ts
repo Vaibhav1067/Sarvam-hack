@@ -13,8 +13,6 @@ beforeAll(async () => { world = await createWorld(); }, 60_000);
 beforeEach(async () => {
   await world.reset();
   vi.stubEnv("VIDEO_WISHES_ENABLED", "true");
-  vi.stubEnv("DUB_VOICE_FEMALE", "test-female");
-  vi.stubEnv("DUB_VOICE_MALE", "test-male");
 });
 
 function form(video: BlobPart = webm(), durationMs: number | string = 10_000) {
@@ -74,7 +72,7 @@ describe("sending a video wish", () => {
 
     expect(creations()).toEqual([{
       src_lang: "auto", target_langs: ["ta-IN"], export_options: ["video"], voice_cloning: false,
-      voice_id: "test-female", num_speakers: 1, register: "modern-colloquial", editor_flow: false,
+      voice_id: "shreya", num_speakers: 1, register: "modern-colloquial", editor_flow: false,
       job_name: `wish-${wish.id}`,
     }]);
     expect(callsTo(/\/start$/)).toHaveLength(1);
@@ -104,7 +102,7 @@ describe("sending a video wish", () => {
     await sendWish(asha.cookie);
     await sendWish(others[0]!.cookie, form(mp4(), 5_000));
     expect(creations().map((b) => b.voice_cloning)).toEqual([false, false]);
-    expect(creations().map((b) => b.voice_id)).toEqual(["test-female", "test-male"]);
+    expect(creations().map((b) => b.voice_id)).toEqual(["shreya", "dev"]);
   });
 
   it("calls Odia what the dubbing service calls it", async () => {
@@ -156,12 +154,9 @@ describe("sending a video wish", () => {
     expect(world.supabase.files.size).toBe(0);
   });
 
-  it.each([
-    ["switched off", "VIDEO_WISHES_ENABLED"],
-    ["missing a preset voice", "DUB_VOICE_FEMALE"],
-  ])("is unavailable when it is %s", async (_, setting) => {
+  it("is unavailable when it is switched off", async () => {
     const { asha } = await family("ta-IN");
-    vi.stubEnv(setting, "");
+    vi.stubEnv("VIDEO_WISHES_ENABLED", "");
     const response = await sendWish(asha.cookie);
     expect(response.status).toBe(503);
     expect((await response.json()).error).toMatchObject({ code: "unavailable", message: expect.stringMatching(/video wishes/i) });
