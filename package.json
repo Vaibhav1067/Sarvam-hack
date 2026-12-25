@@ -12,7 +12,9 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "hello-sarvam": "node --env-file=.env scripts/hello-sarvam.mjs"
+    "hello-sarvam": "node --env-file=.env scripts/hello-sarvam.mjs",
+    "try-voice": "tsx --conditions=react-server --env-file-if-exists=.env scripts/try-voice.ts",
+    "try-episode": "tsx --conditions=react-server --env-file-if-exists=.env scripts/try-episode.ts"
   },
   "engines": {
     "node": ">=22"
@@ -29,11 +31,14 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.3",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^29.1.1",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
     "typescript": "~6.0",
