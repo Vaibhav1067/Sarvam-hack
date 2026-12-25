@@ -15,7 +15,8 @@ import { MAX_ATTEMPTS, STALE_SECONDS } from "./progress";
 export async function deleteNote(me: MemberRow, noteId: string): Promise<void> {
   const note = await findNote(noteId, me.family_id);
   if (!note) throw notFound("note");
-  if (note.member_id !== me.id) {
+  // Someone who told a story by phone has no app, so anyone in the family can remove it for them.
+  if (note.source === "recording" && note.member_id !== me.id) {
     throw new ApiProblem("conflict", "Only the person who recorded this note can delete it.");
   }
 
