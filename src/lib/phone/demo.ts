@@ -56,3 +56,27 @@ export function startProblem(error: unknown): string {
     return COULD_NOT_START;
   }
 }
+
+type Audio = { start: (...input: never[]) => Promise<void>; stop: () => Promise<void> };
+
+/**
+ * The SDK can finish opening the microphone after the call was ended, which would leave it
+ * listening. This switches it off again when that happens.
+ */
+export function closeLateMicrophone<T extends Audio>(audio: T): T {
+  const start = audio.start.bind(audio);
+  const stop = audio.stop.bind(audio);
+  let isEnded = false;
+  audio.stop = async () => {
+    isEnded = true;
+    await stop();
+  };
+  audio.start = async (...input) => {
+    try {
+      await start(...input);
+    } finally {
+      if (isEnded) await stop();
+    }
+  };
+  return audio;
+}

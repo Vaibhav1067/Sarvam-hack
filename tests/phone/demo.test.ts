@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { addLine, callStatus, DEMO_LANGUAGES, demoVariables, microphoneProblem, startProblem } from "@/lib/phone/demo";
+import {
+  addLine, callStatus, closeLateMicrophone, DEMO_LANGUAGES, demoVariables, microphoneProblem, startProblem,
+} from "@/lib/phone/demo";
 
 describe("the browser demo's words", () => {
   it("sends only invented names to the agent", () => {
@@ -44,5 +46,45 @@ describe("the browser demo's words", () => {
     expect(startProblem(new TypeError("Failed to fetch"))).toMatch(/could not start/);
     expect(startProblem("boom")).toMatch(/could not start/);
     expect(startProblem(new Error('{"message": oops'))).toMatch(/could not start/);
+  });
+});
+
+describe("ending a call while the microphone is still opening", () => {
+  /** Like the SDK's audio: stop only frees what start has opened by then. */
+  function fakeAudio(fails = false) {
+    let finishOpening = () => {};
+    const audio = {
+      isOn: false,
+      async start() {
+        await new Promise<void>((done) => { finishOpening = done; });
+        audio.isOn = true;
+        if (fails) throw new TypeError("the audio context is gone");
+      },
+      async stop() { audio.isOn = false; },
+    };
+    return { audio, finish: () => finishOpening() };
+  }
+
+  it.each([false, true])("switches it off again (the SDK then fails: %s)", async (fails) => {
+    const { audio, finish } = fakeAudio(fails);
+    const safe = closeLateMicrophone(audio);
+    const starting = safe.start().catch(() => {});
+    await safe.stop();
+    finish();
+    await starting;
+    expect(audio.isOn).toBe(false);
+  });
+
+  it("leaves it on during a call, and passes a failure on", async () => {
+    const working = fakeAudio();
+    const starting = closeLateMicrophone(working.audio).start();
+    working.finish();
+    await starting;
+    expect(working.audio.isOn).toBe(true);
+
+    const broken = fakeAudio(true);
+    const failing = closeLateMicrophone(broken.audio).start();
+    broken.finish();
+    await expect(failing).rejects.toThrow(/audio context/);
   });
 });

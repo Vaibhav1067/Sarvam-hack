@@ -3,7 +3,7 @@
 import type { ConversationAgent, InteractionConfig } from "@sarvam/voice-agents-sdk/browser";
 import { useEffect, useRef, useState } from "react";
 import {
-  addLine, callStatus, DEMO_LANGUAGES, demoVariables, microphoneProblem, startProblem,
+  addLine, callStatus, closeLateMicrophone, DEMO_LANGUAGES, demoVariables, microphoneProblem, startProblem,
   type DemoLanguage, type Line,
 } from "@/lib/phone/demo";
 
@@ -92,7 +92,7 @@ export function DemoCall({ orgId, workspaceId, appId }: Props) {
           // The SDK types this as an enum it does not export. The names are the same.
           initial_language_name: language as InteractionConfig["initial_language_name"],
         },
-        audioInterface: new BrowserAudioInterface(),
+        audioInterface: closeLateMicrophone(new BrowserAudioInterface()),
         transcriptCallback: async (message) => {
           if (!isOver()) setLines((all) => addLine(all, message));
         },
