@@ -4,7 +4,8 @@ import { createWorld, type World } from "../helpers/world";
 import { PHONE_ENV, stubPhoneEnv } from "./env";
 import { ASHA_PHONE } from "./family";
 import { GET as listNotes } from "@/app/api/notes/route";
-import { NotesResponse } from "@/lib/contract";
+import { GET as listCalls } from "@/app/api/calls/route";
+import { CallsResponse, NotesResponse } from "@/lib/contract";
 import { sarvamError } from "../../scripts/offline/fake-sarvam";
 import { call } from "../helpers/api";
 import transcript from "./fixtures/transcript.json";
@@ -177,5 +178,24 @@ describe("a story they agreed to share", () => {
     expect((await deliver(result(metadata, { interaction_transcript: null }))).status).toBe(200);
     expect(await rows("calls")).toMatchObject([{ status: "completed", transcript: null }]);
     expect(await rows("notes")).toEqual([]);
+  });
+});
+
+describe("when someone sounds unwell or upset", () => {
+  it.each([true, "true", "Yes"])("never makes a note, even with consent (%j)", async (needs_family_call) => {
+    const { cookie, asha, metadata } = await placedCall(voice);
+    voice.messages = heard();
+    expect((await deliver(result(metadata, variables({ needs_family_call })))).status).toBe(200);
+    expect(await rows("calls")).toMatchObject([{ status: "completed", needs_family_call: true, transcript: null }]);
+    expect(await rows("notes")).toEqual([]);
+    expect(voice.transcripts()).toEqual([]);
+    const { alerts } = CallsResponse.parse(await (await call(listCalls, { cookie })).json());
+    expect(alerts).toMatchObject([{ memberId: asha.id, name: "Asha", phone: ASHA_PHONE }]);
+  });
+
+  it("raises the alert even without consent", async () => {
+    const { metadata } = await placedCall(voice);
+    await deliver(result(metadata, variables({ share_consent: "false", needs_family_call: "true" })));
+    expect(await rows("calls")).toMatchObject([{ status: "declined", needs_family_call: true }]);
   });
 });

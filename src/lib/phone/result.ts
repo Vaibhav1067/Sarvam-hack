@@ -11,12 +11,15 @@ export async function saveResult(call: CallRow, result: WebhookResult): Promise<
   if (result.status !== "connected") return saveCallResult(call.id, { ...attempt, status: result.status });
 
   const said = result.final_agent_variables;
-  // Without a clear yes, no word of theirs is fetched or kept.
-  if (!saidYes(said?.share_consent)) {
-    return saveCallResult(call.id, { ...attempt, status: "declined", needs_family_call: saidYes(said?.needs_family_call) });
-  }
+  const needsFamilyCall = saidYes(said?.needs_family_call);
+  const agreed = saidYes(said?.share_consent);
+  const save = (transcript: string[] | null) => saveCallResult(call.id, {
+    ...attempt, status: agreed ? "completed" : "declined", needs_family_call: needsFamilyCall, transcript,
+  });
+  // Without a clear yes, no word of theirs is fetched or kept. Words said by someone who
+  // needs their family are not stored either, so they can never end up in an episode.
+  if (!agreed || needsFamilyCall) return save(null);
 
   const member = await findMember(call.member_id, call.family_id);
-  const words = member && (await makePhoneNote(call, member, result));
-  await saveCallResult(call.id, { ...attempt, status: "completed", transcript: words });
+  await save(member && (await makePhoneNote(call, member, result)));
 }
