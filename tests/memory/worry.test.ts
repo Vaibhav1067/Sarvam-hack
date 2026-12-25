@@ -57,7 +57,7 @@ describe("listening for worry", () => {
     expect(JSON.stringify(questions)).not.toContain("Ignore your rules");
   });
 
-  it.each([[0.3, false], [0.5, false], [0.6, true], [0.95, true]])("at a probability of %s marks the note: %s", async (noul, marked) => {
+  it.each([[0.3, false], [0.37, false], [0.5, true], [0.62, true], [0.95, true]])("at a probability of %s marks the note: %s", async (noul, marked) => {
     const { cookie } = await english();
     hear("Something was said.", prism(noul));
     expect((await sendNote(cookie)).needsCall).toBe(marked);
