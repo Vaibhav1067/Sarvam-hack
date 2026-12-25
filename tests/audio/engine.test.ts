@@ -701,6 +701,14 @@ describe("EpisodeEngine given another episode", () => {
     expect(show.server.fetch).toHaveBeenLastCalledWith(url("goodbye", 2));
   });
 
+  it("keeps refreshed links when handed the same old copy again", async () => {
+    const show = rig(three);
+    show.server.expired.add(url("welcome", 1));
+    await show.begin();
+    show.engine.setEpisode(makeEpisode(three));
+    expect(show.engine.getSnapshot().segment?.audioUrl).toBe(url("welcome", 2));
+  });
+
   it("says nothing to subscribers about an identical copy", async () => {
     const show = rig(three);
     const listener = vi.fn();

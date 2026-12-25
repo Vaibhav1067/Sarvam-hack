@@ -41,6 +41,8 @@ const FADE_IN_S = 0.25;
 export class EpisodeEngine {
   private readonly options: EngineOptions;
   private episode: Episode;
+  /** The last copy handed in from outside. A refresh may have given us newer links since. */
+  private given: Episode;
   private context: AudioContext | null = null;
   /** Everything audible passes through here on its way to the speaker. */
   private output: AnalyserNode | null = null;
@@ -77,6 +79,7 @@ export class EpisodeEngine {
   constructor(options: EngineOptions) {
     this.options = options;
     this.episode = options.episode;
+    this.given = options.episode;
     this.snapshot = this.read();
   }
 
@@ -145,7 +148,12 @@ export class EpisodeEngine {
    * language, stops the sound and waits at its first part for a tap.
    */
   setEpisode = (episode: Episode): void => {
-    if (this.isLoaded(episode)) return this.adopt(episode);
+    const news = !sameParts(episode, this.given);
+    this.given = episode;
+    if (this.isLoaded(episode)) {
+      if (news) this.adopt(episode);
+      return;
+    }
     if (episode.id !== this.episode.id) this.introPlayed = false;
     this.silence();
     this.clips = new Map();
@@ -326,7 +334,7 @@ export class EpisodeEngine {
     if (!this.isLoaded(episode)) return;
     // An equal copy changes nothing. Screens that build a new object on every render
     // would otherwise be told to render again, for ever.
-    if (JSON.stringify(episode.segments) === JSON.stringify(this.episode.segments)) return;
+    if (sameParts(episode, this.episode)) return;
     episode.segments.forEach((segment, index) => {
       // A part that had no audio before is worth loading now.
       if (segment.audioUrl !== null && this.episode.segments[index]?.audioUrl === null) {
@@ -490,6 +498,8 @@ export class EpisodeEngine {
     this.listeners.forEach((listener) => listener());
   }
 }
+
+const sameParts = (a: Episode, b: Episode) => JSON.stringify(a.segments) === JSON.stringify(b.segments);
 
 /** Without this an iPhone with its silent switch on plays Web Audio without any sound. */
 function claimSpeaker(): void {
