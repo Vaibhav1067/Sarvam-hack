@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { chatJson } from "../sarvam/chat";
+import { SarvamError } from "../sarvam/errors";
 import type { Scope } from "../sarvam/scope";
 import { buildScriptRequest, SCRIPT_SCHEMA, SYSTEM_PROMPT, type ScriptNote, type ScriptRequest } from "./prompt";
 
@@ -74,18 +75,50 @@ function toScript(reply: unknown, request: ScriptRequest): Script {
   };
 }
 
-/** Asks Sarvam for the show. A reply that cannot be used is asked for once more. */
-export async function writeScript(notes: ScriptNote[], scope: Scope): Promise<Script> {
+/** A short, warm show that needs no model. It repeats nothing from the notes. */
+function templateScript(notes: ScriptNote[]): Script {
+  const longestFirst = [...notes].sort((a, b) => b.english.length - a.english.length);
+  const callee = longestFirst.find((note) => note.hasPhone) ?? longestFirst[0]!;
+  const opening = (index: number) =>
+    index === 0 ? "First, a voice note from" : index === notes.length - 1 ? "And last, a voice note from" : "Next, a voice note from";
+  return {
+    title: "News from home",
+    intro: "Welcome to Ghar FM. Here is what the family has been saying.",
+    items: notes.map((note, index) => ({ noteId: note.id, hostLines: [`${opening(index)} ${note.name}.`] })),
+    outro: "That is all from home today. Thank you for listening.",
+    callMemberId: callee.memberId,
+    callReason: `Give ${callee.name} a call and ask to hear more about that voice note.`,
+  };
+}
+
+/** One answer from Sarvam, asked for once more if it cannot be used. Null if neither can. */
+async function askSarvam(notes: ScriptNote[], scope: Scope): Promise<Script | null> {
   const request = buildScriptRequest(notes);
   let user = request.user;
-  for (let attempt = 0; ; attempt++) {
+  for (let attempt = 0; attempt < 2; attempt++) {
     const reply = await chatJson({ system: SYSTEM_PROMPT, user, schema: SCRIPT_SCHEMA, scope });
     try {
       return toScript(reply, request);
     } catch (error) {
-      if (!(error instanceof Unusable) || attempt > 0) throw error;
+      if (!(error instanceof Unusable)) throw error;
+      console.warn(`Script reply not used: ${error.message}`);
       // The data stays first, unchanged. Problems never quote the reply.
       user = `${request.user}\n\nYour last reply could not be used: ${error.message}. Please answer again.`;
     }
+  }
+  return null;
+}
+
+/**
+ * The script of an episode. The family always gets one: if the model cannot write it, we
+ * do. Problems that pass with time, such as today's limit, are thrown so that it can be
+ * written later.
+ */
+export async function writeScript(notes: ScriptNote[], scope: Scope): Promise<Script> {
+  try {
+    return (await askSarvam(notes, scope)) ?? templateScript(notes);
+  } catch (error) {
+    if (error instanceof SarvamError && error.kind === "bad_request") return templateScript(notes);
+    throw error;
   }
 }
