@@ -53,3 +53,33 @@ describe("family_talks", () => {
     expect((await db.query("select episode_id from family_talks")).rows).toEqual([{ episode_id: null }]);
   });
 });
+
+describe("claim_call", () => {
+  const claim = (familyId: string, member: string, by: string) =>
+    db.query<{ id: string; status: string }>("select * from claim_call($1, $2, $3, 72000)", [familyId, member, by]);
+
+  it("writes down one call, and no second one within 20 hours", async () => {
+    const a = await seed("AAAA");
+    expect((await claim(a.familyId, a.asha, a.kavin)).rows).toMatchObject([{ status: "placing" }]);
+    expect((await claim(a.familyId, a.asha, a.kavin)).rows).toEqual([]);
+    expect((await claim(a.familyId, a.kavin, a.asha)).rows).toHaveLength(1);
+    await db.query("update calls set created_at = now() - interval '21 hours'");
+    expect((await claim(a.familyId, a.asha, a.kavin)).rows).toHaveLength(1);
+  });
+
+  it("does not count a call that failed before Sarvam accepted it", async () => {
+    const a = await seed("AAAA");
+    await claim(a.familyId, a.asha, a.kavin);
+    await db.query("update calls set status = 'failed'");
+    expect((await claim(a.familyId, a.asha, a.kavin)).rows).toHaveLength(1);
+    await db.query("update calls set status = 'failed', attempt_id = id::text");
+    expect((await claim(a.familyId, a.asha, a.kavin)).rows).toEqual([]);
+  });
+
+  it("is only for the server", async () => {
+    await db.exec("set role anon");
+    await expect(db.query("select * from claim_call($1, $1, $1, 1)", ["6f9619ff-8b86-4d01-b42d-00c04fc964ff"]))
+      .rejects.toThrow(/permission denied/);
+    await db.exec("reset role");
+  });
+});
