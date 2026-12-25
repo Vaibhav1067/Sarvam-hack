@@ -43,7 +43,12 @@ export function EpisodeScreen({ id, initialLanguage }: { id: string; initialLang
         if (!current) return;
         setLoadError(null);
         const playable = episode.status === "ready" || ready || finished > 0;
-        if (playable && episode.segments.length > 0) setShown(episode);
+        if (playable && episode.segments.length > 0) {
+          // Leave a complete show alone, so that playback is not disturbed.
+          setShown((now) =>
+            now?.language === episode.language && now.segments.every((part) => part.audioUrl !== null) ? now : episode,
+          );
+        }
         if (episode.status !== "ready" || episode.segments.some((part) => part.audioUrl === null)) startOnce();
       },
       (failure: unknown) => {
