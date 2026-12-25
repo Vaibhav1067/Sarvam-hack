@@ -1,1 +1,153 @@
 @import "tailwindcss";
+
+/*
+ * The colours of an old valve radio: teak cabinet, cream speaker cloth, brass trim,
+ * a lit amber tuning glass, a red needle and the green "magic eye".
+ */
+@theme {
+  --color-teak: #2b180d;
+  --color-teak-raised: #44291a;
+  --color-cloth: #ede0c2;
+  --color-paper: #fbf5e6;
+  --color-ink: #24150b;
+  --color-ink-soft: #55402d;
+  --color-cream: #f5ead0;
+  --color-cream-soft: #d9c5a3;
+  --color-brass: #cda652;
+  --color-brass-deep: #6f500d;
+  --color-glass: #f4c766;
+  --color-needle: #a9281a;
+  --color-eye: #a8e27c;
+  --color-call: #1b6a3b;
+  --color-call-edge: #0f4224;
+  --color-warning: #f7d9ac;
+
+  --font-display: var(--font-anek-latin), var(--font-anek-devanagari), var(--font-anek-tamil),
+    var(--font-anek-telugu), var(--font-anek-kannada), var(--font-anek-bangla), var(--font-anek-gujarati),
+    var(--font-anek-gurmukhi), system-ui, sans-serif;
+  --font-body: var(--font-mukta), var(--font-mukta-malar), var(--font-anek-telugu), var(--font-anek-kannada),
+    var(--font-anek-bangla), var(--font-anek-gujarati), var(--font-anek-gurmukhi), system-ui, sans-serif;
+}
+
+/* Colours that follow the surface a part sits on. */
+@theme inline {
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-accent: var(--accent);
+  --color-line: var(--line);
+}
+
+/* The cabinet: screens about listening and speaking. */
+.on-teak {
+  --fg: var(--color-cream);
+  --fg-soft: var(--color-cream-soft);
+  --accent: var(--color-brass);
+  --line: #6b4a30;
+  --key: var(--color-brass);
+  --key-fg: var(--color-ink);
+  --key-edge: #7d6128;
+  color: var(--fg);
+  background-color: var(--color-teak);
+}
+
+/* The speaker cloth: screens where the family gets things done. */
+.on-cloth {
+  --fg: var(--color-ink);
+  --fg-soft: var(--color-ink-soft);
+  --accent: var(--color-brass-deep);
+  --line: #bfa876;
+  --key: var(--color-teak);
+  --key-fg: var(--color-cream);
+  --key-edge: #0f0703;
+  color: var(--fg);
+  background-color: var(--color-cloth);
+  /* The weave of the speaker cloth. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Cpath d='M0 0h3v1H0zM3 3h3v1H3z' fill='%23d8c79f' fill-opacity='.55'/%3E%3C/svg%3E");
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    background-color: var(--color-teak);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-stretch: 108%;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  /* Indian scripts have marks above and below the letters, so they need more air. */
+  :lang(hi),
+  :lang(mr),
+  :lang(ta),
+  :lang(te),
+  :lang(kn),
+  :lang(bn),
+  :lang(gu),
+  :lang(pa) {
+    line-height: 1.7;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent, var(--color-brass));
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+/* The call button rings, the way a telephone does. */
+.ringing {
+  pointer-events: none;
+  animation: ring 2.4s ease-out infinite;
+}
+
+@keyframes ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  60%,
+  100% {
+    opacity: 0;
+    transform: scale(1.06, 1.22);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringing {
+    display: none;
+  }
+}
