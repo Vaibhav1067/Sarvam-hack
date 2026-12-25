@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST as place } from "@/app/api/calls/route";
-import { CallResponse } from "@/lib/contract";
+import { GET as list, POST as place } from "@/app/api/calls/route";
+import { CallResponse, CallsResponse } from "@/lib/contract";
 import { isWebhookToken } from "@/lib/phone/token";
 import { sarvamError } from "../../scripts/offline/fake-sarvam";
 import { call } from "../helpers/api";
@@ -174,5 +174,78 @@ describe("never ringing twice", () => {
     expect((await ask(cookie, asha.id)).status).toBe(503);
     expect(voice.calls()).toHaveLength(0);
     expect(await rows()).toMatchObject([{ status: "failed", attempt_id: null }]);
+  });
+});
+
+const listCalls = async (cookie: string) => CallsResponse.parse(await (await call(list, { cookie })).json());
+
+/** A finished call that left a worry behind, as the webhook would write it. */
+async function worry(familyId: string, memberId: string, hoursAgo = 1) {
+  const at = new Date(Date.now() - hoursAgo * 3_600_000).toISOString();
+  const { rows: added } = await world.db.query<{ id: string }>(
+    `insert into calls (family_id, member_id, status, needs_family_call, created_at, result_saved_at)
+     values ($1, $2, 'completed', true, $3, $3) returning id`, [familyId, memberId, at],
+  );
+  return added[0]!.id;
+}
+
+describe("the family's calls", () => {
+  it("lists them newest first, for this family only", async () => {
+    const sharma = await phoneFamily("Sharma");
+    const rao = await phoneFamily("Rao");
+    await ask(sharma.cookie, sharma.asha.id);
+    vi.setSystemTime(new Date("2026-12-26T10:00:00+05:30"));
+    await ask(sharma.cookie, sharma.asha.id);
+    const { calls, alerts, enabled } = await listCalls(sharma.cookie);
+    expect(calls.map((c) => c.createdAt)).toEqual(["2026-12-26T04:30:00.000Z", "2026-12-25T05:30:00.000Z"]);
+    expect(enabled).toBe(true);
+    expect(alerts).toEqual([]);
+    expect((await listCalls(rao.cookie)).calls).toEqual([]);
+  });
+
+  it.each(["PHONE_AGENT_ENABLED", "SARVAM_CONNECTION_ID", "APP_URL"])("is not enabled without %s", async (name) => {
+    const { cookie } = await phoneFamily();
+    vi.stubEnv(name, "");
+    expect((await listCalls(cookie)).enabled).toBe(false);
+  });
+
+  it("needs a family cookie", async () => {
+    expect((await call(list, {})).status).toBe(401);
+  });
+});
+
+describe("alerts", () => {
+  it("names who to ring, with their number", async () => {
+    const { cookie, familyId, asha } = await phoneFamily();
+    const callId = await worry(familyId, asha.id);
+    expect((await listCalls(cookie)).alerts).toEqual([{ callId, memberId: asha.id, name: "Asha", phone: ASHA_PHONE }]);
+  });
+
+  it("is not shown to another family", async () => {
+    const sharma = await phoneFamily("Sharma");
+    const rao = await phoneFamily("Rao");
+    await worry(sharma.familyId, sharma.asha.id);
+    expect((await listCalls(rao.cookie)).alerts).toEqual([]);
+  });
+
+  it("is dropped after three days", async () => {
+    const { cookie, familyId, asha } = await phoneFamily();
+    await worry(familyId, asha.id, 71);
+    expect((await listCalls(cookie)).alerts).toHaveLength(1);
+    vi.setSystemTime(new Date("2026-12-25T13:00:00+05:30"));
+    expect((await listCalls(cookie)).alerts).toEqual([]);
+  });
+
+  it("goes once someone has talked to them since", async () => {
+    const { cookie, familyId, kavin, asha } = await phoneFamily();
+    const talk = (hoursAgo: number) => world.db.query(
+      "insert into family_talks (family_id, member_id, called_member_id, created_at) values ($1, $2, $3, $4)",
+      [familyId, kavin.id, asha.id, new Date(Date.now() - hoursAgo * 3_600_000).toISOString()],
+    );
+    await worry(familyId, asha.id, 2);
+    await talk(3);
+    expect((await listCalls(cookie)).alerts).toHaveLength(1);
+    await talk(1);
+    expect((await listCalls(cookie)).alerts).toEqual([]);
   });
 });

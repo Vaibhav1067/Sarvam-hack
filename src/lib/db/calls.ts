@@ -17,6 +17,17 @@ export async function callsToMember(memberId: string, max = 10): Promise<CallRow
     .order("created_at", { ascending: false }).limit(max).returns<CallRow[]>());
 }
 
+export async function listCalls(familyId: string, max = 50): Promise<CallRow[]> {
+  return unwrap(await db().from("calls").select().eq("family_id", familyId)
+    .order("created_at", { ascending: false }).limit(max).returns<CallRow[]>());
+}
+
+/** Calls since "since" in which someone sounded unwell or upset, newest first. */
+export async function worryingCalls(familyId: string, since: Date): Promise<CallRow[]> {
+  return unwrap(await db().from("calls").select().eq("family_id", familyId).eq("needs_family_call", true)
+    .gte("created_at", since.toISOString()).order("created_at", { ascending: false }).returns<CallRow[]>());
+}
+
 /**
  * Writes a call down as "placing" before anyone is rung. Null when this member was called
  * in the last gapSeconds, which covers two requests arriving together.
