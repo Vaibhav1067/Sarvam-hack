@@ -1,5 +1,5 @@
 /**
- * A stand-in for the Sarvam speech, translation and chat APIs. It follows the documented
+ * A stand-in for the Sarvam speech, translation, chat, Document AI and Dictate APIs. It follows the documented
  * request limits and response shapes, so that a wrong request fails here as well.
  * Used by the tests and by "npm run dev:offline". Never used in production.
  */
@@ -28,8 +28,9 @@ export const sarvamError = (status: number, code: string, headers?: Record<strin
 
 export function createFakeSarvam(): FakeSarvam {
   let heard = 0;
+  const reading = fakeReadingAndDictation();
 
-  function answer({ path, body }: SarvamCall): Reply {
+  function answer({ path, body }: SarvamCall): Reply | Promise<Reply> {
     switch (path) {
       case "/speech-to-text":
         return { body: { request_id: "test", ...SAMPLES[heard++ % SAMPLES.length] } };
@@ -57,7 +58,7 @@ export function createFakeSarvam(): FakeSarvam {
       case "/v2/embeddings":
         return fakeEmbeddings(body);
       default:
-        return sarvamError(404, "not_found_error");
+        return reading({ path, body }) ?? sarvamError(404, "not_found_error");
     }
   }
 
@@ -70,16 +71,102 @@ export function createFakeSarvam(): FakeSarvam {
         return Response.json(body, { status });
       }
       const isForm = request.headers.get("content-type")?.startsWith("multipart/form-data");
-      const body = isForm
-        ? Object.fromEntries(await request.formData())
+      const body = request.method === "GET" ? {}
+        : isForm ? Object.fromEntries(await request.formData())
         : ((await request.json()) as Record<string, unknown>);
       const call = { path: new URL(request.url).pathname, body };
       fake.calls.push(call);
-      const reply = (await fake.override?.(call)) ?? answer(call);
+      const reply = (await fake.override?.(call)) ?? (await answer(call));
       return Response.json(reply.body, { status: reply.status ?? 200, headers: reply.headers });
     },
   };
   return fake;
+}
+
+// ---------------------------------------------------------------------------
+// Document AI Parse and Dictate
+// ---------------------------------------------------------------------------
+
+const LETTER = [
+  // Out of order on purpose: "reading_order" decides, not the place in the list.
+  { layout_tag: "paragraph", reading_order: 2, text: "दो कच्चे आम, एक चम्मच नमक और थोड़ा तेल। तीन दिन धूप में रखो।" },
+  { layout_tag: "section-title", reading_order: 1, text: "आम का अचार" },
+];
+
+const DICTATE_LANGUAGES = [
+  "auto", "hi-IN", "bn-IN", "kn-IN", "ml-IN", "mr-IN", "or-IN", "pa-IN", "ta-IN", "te-IN", "en-IN", "gu-IN",
+  "as-IN", "ur-IN", "ne-IN", "kok-IN", "ks-IN", "sd-IN", "sa-IN", "sat-IN", "mni-IN", "brx-IN", "mai-IN", "doi-IN",
+];
+
+const docError = (status: number, code: string): Reply => ({
+  status, body: { code, message: code, status, request_id: "test", retryable: false },
+});
+
+/** A photo or a PDF, told by its first bytes. */
+async function isDocument(file: unknown): Promise<boolean> {
+  if (!(file instanceof Blob)) return false;
+  const start = Buffer.from(await file.slice(0, 12).arrayBuffer()).toString("latin1");
+  return /^(\xff\xd8\xff|\x89PNG|%PDF|II\*\0|MM\0\*|RIFF....WEBP)/.test(start);
+}
+
+/** A job is still running at the first look and finished at the next, as a real one takes a while. */
+function fakeReadingAndDictation() {
+  const jobs = new Map<string, number>();
+  const usage = (done: number) => ({ pages_total: 1, pages_processed: done, pages_succeeded: done, pages_failed: 0 });
+
+  async function parse(body: Record<string, unknown>): Promise<Reply> {
+    if (!(await isDocument(body.file))) return docError(400, "INVALID_REQUEST");
+    if (body.output_format && !["html", "md", "json"].includes(String(body.output_format))) return docError(400, "INVALID_REQUEST");
+    if (body.content_type && !["printed", "handwritten", "mixed"].includes(String(body.content_type))) return docError(400, "INVALID_REQUEST");
+    if (body.model && body.model !== "sarvam-vision-v1") return docError(400, "MODEL_INVALID");
+    const jobId = `job-${jobs.size + 1}`;
+    jobs.set(jobId, 0);
+    return { body: { job_id: jobId, status: "pending", run_id: "run-1" } };
+  }
+
+  function job(jobId: string, what: string): Reply {
+    const looks = jobs.get(jobId);
+    if (looks === undefined) return docError(404, "NOT_FOUND");
+    if (what === "status") {
+      jobs.set(jobId, looks + 1);
+      const status = looks === 0 ? "running" : "completed";
+      const at = new Date().toISOString();
+      return { body: { job_id: jobId, status, pipeline: "digitise", usage: usage(looks === 0 ? 0 : 1), created_at: at, updated_at: at } };
+    }
+    if (looks < 2) return docError(409, "RESULTS_NOT_READY");
+    return {
+      body: {
+        job_id: jobId, type: "digitise", status: "completed", usage: usage(1),
+        documents: [{ filename: "letter.jpg", page_count: 1, pages: [{ page_num: 1, blocks: LETTER }] }],
+      },
+    };
+  }
+
+  async function dictate(body: Record<string, unknown>): Promise<Reply> {
+    const { file, language_code: asked = "auto", mode = "transcribe" } = body;
+    if (!(file instanceof Blob) || file.size === 0 || file.size > 10_000_000) return sarvamError(400, "invalid_request_error");
+    if (!DICTATE_LANGUAGES.includes(String(asked))) return sarvamError(400, "invalid_request_error");
+    if (!["transcribe", "verbatim", "translit", "codemix"].includes(String(mode))) return sarvamError(400, "invalid_request_error");
+    const bytes = Buffer.from(await file.arrayBuffer());
+    const isWav = bytes.toString("latin1", 0, 4) === "RIFF";
+    const seconds = isWav ? (bytes.length - 44) / bytes.readUInt32LE(28) : 3;
+    if (seconds > 30) return sarvamError(400, "invalid_request_error");
+    const text = "How does Dadi make her mango pickle?";
+    return {
+      body: {
+        request_id: "test", model: "dictate-v1-2026-11-04", transcript: text, text,
+        language_code: asked === "auto" ? "en-IN" : asked, corrections: [],
+        usage: { audio_duration_s: Number(seconds.toFixed(3)), words: 7 },
+      },
+    };
+  }
+
+  return ({ path, body }: SarvamCall): Reply | Promise<Reply> | undefined => {
+    if (path === "/doc-ai/v1/job/parse") return parse(body);
+    if (path === "/v2/dictate") return dictate(body);
+    const [, jobId, what] = path.match(/^\/doc-ai\/v1\/job\/([^/]+)\/(status|results)$/) ?? [];
+    return jobId && what ? job(jobId, what) : undefined;
+  };
 }
 
 /** Wraps text in the chat completion shape. */

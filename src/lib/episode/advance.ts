@@ -47,6 +47,7 @@ async function writeShow(episode: EpisodeRow, notes: NoteRow[]): Promise<void> {
     english: note.transcript_en ?? wordsOf(note),
     mood: moods[index],
     hasPhone: speakerOf(note).phone !== null,
+    fromLetter: note.source === "letter",
   })), { familyId: episode.family_id, episodeId: episode.id });
 
   const languages = LANGUAGES.filter((language) => members.some((member) => member.language === language));
