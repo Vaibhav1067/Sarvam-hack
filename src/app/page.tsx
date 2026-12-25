@@ -4,8 +4,8 @@ import { Logo } from "@/components/Logo";
 
 export default function Home() {
   return (
-    <main className="mx-auto grid min-h-dvh w-full max-w-6xl content-start overflow-x-clip px-5 pb-8 md:grid-cols-[1fr_1.15fr] md:content-center md:items-center md:gap-x-16 md:px-10">
-      <p className="flex min-h-16 items-center md:col-span-2 md:absolute md:top-6">
+    <main className="mx-auto grid min-h-dvh w-full max-w-6xl content-start overflow-x-clip px-5 pb-8 md:grid-cols-[1fr_1.15fr] md:grid-rows-[auto_1fr] md:content-stretch md:items-center md:gap-x-16 md:px-10">
+      <p className="flex min-h-16 items-center md:col-span-2 md:pt-4">
         <Logo />
       </p>
       {/* On a phone the circles run off both edges of the screen. */}
