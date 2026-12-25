@@ -8,6 +8,7 @@ const facts = (change: Partial<CallFacts> = {}): CallFacts => ({
   enabled: true,
   familyId: "rao",
   member: asha,
+  allowlist: "+919876543210",
   ...change,
 });
 
@@ -24,6 +25,18 @@ describe("who may be called", () => {
     ["they never agreed to be called", facts({ member: { ...asha, consentAt: null } }), "no_consent"],
   ])("refuses when %s", (_, input, expected) => {
     expect(refusalFor(input)).toBe(expected);
+  });
+
+  it.each([
+    ["no list at all", undefined],
+    ["an empty list", ""],
+    ["a list of other numbers", "+919812345678, +919898989898"],
+  ])("refuses every number with %s", (_, allowlist) => {
+    expect(refusalFor(facts({ allowlist }))).toBe("not_allowed");
+  });
+
+  it("finds the number in a list written with spaces", () => {
+    expect(refusalFor(facts({ allowlist: "+919812345678, +91 98765 43210" }))).toBeNull();
   });
 
   it("gives every refusal its own sentence that says what to do", () => {

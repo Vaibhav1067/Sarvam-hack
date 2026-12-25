@@ -4,7 +4,7 @@
  */
 import type { ErrorCode } from "../contract";
 
-export type CallRefusal = "switched_off" | "not_in_family" | "no_phone" | "no_consent";
+export type CallRefusal = "switched_off" | "not_in_family" | "no_phone" | "no_consent" | "not_allowed";
 
 /** What the person sees. Each sentence says what to do next. */
 export const REFUSALS: Record<CallRefusal, { code: ErrorCode; message: string }> = {
@@ -24,6 +24,10 @@ export const REFUSALS: Record<CallRefusal, { code: ErrorCode; message: string }>
     code: "conflict",
     message: "They have not agreed to be called. Please ask them first, then add them again and say they agreed.",
   },
+  not_allowed: {
+    code: "conflict",
+    message: "Ghar FM may not call this number yet. Please ask the person who runs it to add the number to the list.",
+  },
 };
 
 export type CallFacts = {
@@ -32,13 +36,20 @@ export type CallFacts = {
   /** The family of the person asking for the call. */
   familyId: string;
   member: { familyId: string; phone: string | null; consentAt: string | null } | null;
+  /** CALL_ALLOWLIST as written: numbers in +91 format, with commas between. */
+  allowlist: string | undefined;
 };
 
+/** An empty list allows nobody. */
+const allowedNumbers = (list: string | undefined) =>
+  new Set((list ?? "").split(",").map((number) => number.replace(/[\s()-]/g, "")).filter(Boolean));
+
 /** The first rule that stops this call, or null when it may be placed. */
-export function refusalFor({ enabled, familyId, member }: CallFacts): CallRefusal | null {
+export function refusalFor({ enabled, familyId, member, allowlist }: CallFacts): CallRefusal | null {
   if (!enabled) return "switched_off";
   if (!member || member.familyId !== familyId) return "not_in_family";
   if (!member.phone) return "no_phone";
   if (!member.consentAt) return "no_consent";
+  if (!allowedNumbers(allowlist).has(member.phone)) return "not_allowed";
   return null;
 }
