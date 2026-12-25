@@ -2,10 +2,11 @@
 import { opening } from "./scenes/opening.js";
 import { site } from "./scenes/site.js";
 import { more } from "./scenes/more.js";
+import { all } from "./scenes/crowd.js";
 import { ending } from "./scenes/ending.js";
 import { INK, WHITE, at } from "./stage.js";
 
-export const SCENES = [...opening, ...site, ...more, ...ending];
+export const SCENES = [...opening, ...site, ...more, ...all, ...ending];
 export const SECONDS = SCENES.at(-1).start + SCENES.at(-1).length;
 
 export function drawFilm(stage, frameTime, options) {
