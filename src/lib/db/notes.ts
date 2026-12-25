@@ -28,6 +28,12 @@ export async function listNotes(familyId: string, max = 100): Promise<NoteRow[]>
     .order("created_at", { ascending: false }).limit(max).returns<NoteRow[]>());
 }
 
+/** Ready notes of this family that share a word with an English question, best first. */
+export async function searchNotes(familyId: string, question: string, max: number): Promise<NoteRow[]> {
+  const rows = unwrap(await db().rpc("search_notes", { p_family: familyId, p_query: question, p_limit: max }));
+  return rows as NoteRow[];
+}
+
 /** Which of these notes are already in an episode. */
 export async function usedNoteIds(noteIds: string[]): Promise<Set<string>> {
   if (noteIds.length === 0) return new Set();
