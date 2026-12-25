@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_NOTE_MS, MIN_NOTE_MS } from "@/lib/contract";
-import { initialMachine, recorderReducer, remainingMs, type MachineEvent } from "@/lib/recorder/machine";
+import { initialMachine, recorderReducer, remainingMs, toRecorderError, type MachineEvent } from "@/lib/recorder/machine";
 import type { Recording } from "@/lib/recorder/types";
 
 const recording = (durationMs: number): Recording => ({
@@ -62,5 +62,26 @@ describe("recorder state machine", () => {
   it("shows a restored recording for review", () => {
     const restored = run({ type: "restored", recording: recording(5_000) });
     expect(restored).toMatchObject({ state: "review", elapsedMs: 5_000, error: null });
+  });
+});
+
+describe("toRecorderError", () => {
+  const named = (name: string) => Object.assign(new Error("boom"), { name });
+
+  it.each([
+    ["NotAllowedError", "denied"],
+    ["SecurityError", "denied"],
+    ["NotFoundError", "no_microphone"],
+    ["OverconstrainedError", "no_microphone"],
+    ["NotSupportedError", "unsupported"],
+    ["NotReadableError", "failed"],
+    ["AbortError", "failed"],
+  ])("reads %s as %s", (name, expected) => {
+    expect(toRecorderError(named(name))).toBe(expected);
+  });
+
+  it("copes with things that are not errors", () => {
+    expect(toRecorderError(undefined)).toBe("failed");
+    expect(toRecorderError("nope")).toBe("failed");
   });
 });

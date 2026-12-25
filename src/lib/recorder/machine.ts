@@ -56,3 +56,20 @@ export function recorderReducer(machine: Machine, event: MachineEvent): Machine 
       return initialMachine;
   }
 }
+
+/** Turns whatever getUserMedia or MediaRecorder threw into something the screen can explain. */
+export function toRecorderError(cause: unknown): RecorderError {
+  const name = typeof cause === "object" && cause !== null && "name" in cause ? cause.name : undefined;
+  switch (name) {
+    case "NotAllowedError":
+    case "SecurityError":
+      return "denied";
+    case "NotFoundError":
+    case "OverconstrainedError":
+      return "no_microphone";
+    case "NotSupportedError":
+      return "unsupported";
+    default:
+      return "failed";
+  }
+}
