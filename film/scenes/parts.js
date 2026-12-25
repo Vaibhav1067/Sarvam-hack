@@ -1,4 +1,5 @@
 /** The actors and the props: Dadi, Kavin, the phone, a tag. */
+import { head } from "../sparrow.js";
 import { INK, LINE, PINK, WHITE, YOURS, Place, at, clamp, lerp, out, back } from "../stage.js";
 
 export const LANGUAGES = [
@@ -23,6 +24,9 @@ export function dadi(stage, base, place, r, { bun = 1, late = 0, squash = 0, ...
   person(stage, base, place, r, PINK, "अ", { squash, ...o });
 }
 
+/** The page of the video wish is scrolled down, so its head is not in the picture. */
+const HEADLESS = ["wish"];
+
 export const SCREEN = { w: 390, h: 844 };
 /**
  * A phone as a solid thing. Returns the place of its screen, measured like the site, from the top left corner.
@@ -39,7 +43,9 @@ export function phone(stage, place, k, name, { next, turn = 0, ground = 0.42, ti
   stage.box(body.t(0, 0, 0.4), w - 12, h - 12, 57, "#1c0423");
   stage.image(body.t(0, 0, 0.8), SCREEN.w, SCREEN.h, name, { r: 46 });
   if (next && turn > 0) stage.image(body.t(0, 0, 0.9), SCREEN.w, SCREEN.h, next, { r: 46, a: clamp(turn) });
-  return body.t(-SCREEN.w / 2, -SCREEN.h / 2, 1.2);
+  const screen = body.t(-SCREEN.w / 2, -SCREEN.h / 2, 1.2);
+  if (!HEADLESS.includes(name)) head(stage, screen);
+  return screen;
 }
 
 /** Aims the camera at a point of a place, from far to near by one even zoom. */

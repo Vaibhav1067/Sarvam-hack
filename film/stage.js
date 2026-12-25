@@ -82,6 +82,25 @@ in vec3 v,n; uniform mat4 m, model; out vec3 nn; void main(){ nn=mat3(model)*n; 
 const WALL_F = `#version 300 es
 precision highp float; in vec3 nn; out vec4 o; uniform vec4 color;
 void main(){ vec3 n=normalize(nn); float l=.62+.5*max(0.,dot(n,normalize(vec3(-.5,-.75,.45))))+.55*pow(max(0.,dot(n,normalize(vec3(.8,-.2,.55)))),5.); o=vec4(color.rgb*l,1.); }`;
+/** Hundreds of printed circles in one call. place: x, y, z, radius. turn: tilt, spin, which letter, how much of it. */
+const CROWD_V = `#version 300 es
+in vec2 q; in vec4 place, turn, tint; uniform mat4 eye; uniform float under; out vec2 p; flat out vec4 c; flat out float letter, much, soft;
+void main(){
+  float r=place.w; c=tint; letter=turn.z; much=turn.w; soft=0.;
+  vec3 v;
+  if(under>0.){ soft=min(.9,(5.+place.z*.3)/max(r,1.)); p=q*(1.+soft); v=vec3(place.xy+place.z*vec2(.3,.45)+p*r,.2); c.a*=.34/(1.+place.z/500.)*step(1.,place.z); }
+  else { p=q*1.08; float a=turn.x, b=turn.y; vec2 k=mat2(cos(b),sin(b),-sin(b),cos(b))*p*r; v=vec3(k.x,k.y*cos(a),k.y*sin(a))+place.xyz; }
+  gl_Position=eye*vec4(v,1.);
+}`;
+const CROWD_F = `#version 300 es
+precision highp float; in vec2 p; flat in vec4 c; flat in float letter, much, soft; out vec4 o; uniform sampler2D tex; uniform vec3 ink;
+void main(){
+  float d=length(p)-1., a=max(fwidth(d)*.7,soft), k=(1.-smoothstep(-a,a,d))*c.a;
+  vec3 rgb=mix(vec3(1.),c.rgb,k);
+  float t=texture(tex,(vec2(mod(letter,4.),floor(letter/4.))+clamp(p,-1.,1.)*.5+.5)/vec2(4.,3.)).a*much*c.a;
+  if(soft==0.) rgb*=mix(vec3(1.),ink,t);
+  o=vec4(rgb,1.);
+}`;
 const FULL_V = `#version 300 es
 in vec2 q; out vec2 uv; void main(){ uv=q*.5+.5; gl_Position=vec4(q,0.,1.); }`;
 const COPY_F = `#version 300 es
@@ -107,6 +126,7 @@ export class Stage {
     this.sharp = gl.getExtension("EXT_texture_filter_anisotropic");
     this.flat_ = this.program(FLAT_V, FLAT_F);
     this.wall = this.program(WALL_V, WALL_F);
+    this.many = this.program(CROWD_V, CROWD_F);
     this.copy = this.program(FULL_V, COPY_F);
     this.last = this.program(FULL_V, LAST_F);
     this.quad = gl.createVertexArray();
@@ -298,6 +318,56 @@ export class Stage {
     let y = -(top + (lines.length * lh * raster) / 2), x = align === "left" ? -pad : align === "right" ? pad - canvas.width : -canvas.width / 2;
     if (ink) { const s = sizes[0]; y = -(top + raster * (lh / 2 + 0.33) + (s.actualBoundingBoxDescent - s.actualBoundingBoxAscent) / 2); x = -((canvas.width - s.width) / 2 + (s.actualBoundingBoxRight - s.actualBoundingBoxLeft) / 2); }
     return { tex: this.texture(canvas), w: canvas.width, h: canvas.height, x, y, wide };
+  }
+
+  /** One closed shape from an SVG path, in the units of its own drawing. round is the width of a line around it. */
+  path(place, key, d, [x, y, w, h], round, color, o = {}) {
+    let tex = this.texts.get(`path ${key}`);
+    if (!tex) {
+      const canvas = document.createElement("canvas"), c = canvas.getContext("2d"), k = 4;
+      canvas.width = w * k; canvas.height = h * k;
+      c.scale(k, k); c.translate(-x, -y); c.fillStyle = c.strokeStyle = "#fff"; c.lineWidth = round; c.lineJoin = c.lineCap = "round";
+      c.fill(new Path2D(d)); if (round) c.stroke(new Path2D(d));
+      this.texts.set(`path ${key}`, (tex = this.texture(canvas)));
+    }
+    this.shape(place, { w, h, mx: x + w / 2, my: y + h / 2, kind: 2, tex, uvr: [x, y, w, h], color, print: false, ...o });
+  }
+  /** Draws many circles at once from a list of twelve numbers each: place, turn and tint. */
+  crowd(numbers, letters) {
+    const gl = this.gl, { p, u } = this.many;
+    if (!this.crowded) {
+      const canvas = document.createElement("canvas"); canvas.width = 1024; canvas.height = 768;
+      const c = canvas.getContext("2d"); c.font = `700 125px ${DISPLAY}`; c.fillStyle = "#fff";
+      letters.forEach((one, i) => { const s = c.measureText(one); c.fillText(one, (i % 4) * 256 + 128 - (s.actualBoundingBoxRight - s.actualBoundingBoxLeft) / 2, Math.floor(i / 4) * 256 + 128 + (s.actualBoundingBoxAscent - s.actualBoundingBoxDescent) / 2); });
+      const vao = gl.createVertexArray(), buffer = gl.createBuffer();
+      gl.bindVertexArray(vao);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      ["place", "turn", "tint"].forEach((name, i) => { const spot = gl.getAttribLocation(p, name); gl.enableVertexAttribArray(spot); gl.vertexAttribPointer(spot, 4, gl.FLOAT, false, 48, i * 16); gl.vertexAttribDivisor(spot, 1); });
+      this.crowded = { vao, buffer, tex: this.texture(canvas) };
+    }
+    gl.useProgram(p); gl.bindVertexArray(this.crowded.vao); gl.bindTexture(gl.TEXTURE_2D, this.crowded.tex);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.crowded.buffer); gl.bufferData(gl.ARRAY_BUFFER, numbers, gl.DYNAMIC_DRAW);
+    gl.uniformMatrix4fv(u.eye, false, this.eye); gl.uniform3fv(u.ink, this.rgb(INK));
+    gl.blendFunc(gl.DST_COLOR, gl.ZERO);
+    for (const under of [1, 0]) { gl.uniform1f(u.under, under); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, numbers.length / 12); }
+  }
+  /** Points inside the drawn letters, in rows like a honeycomb. A point counts when most of its circle is on the letter. */
+  points(words, size, step, r) {
+    const canvas = document.createElement("canvas"), c = canvas.getContext("2d", { willReadFrequently: true });
+    c.font = `800 ${size}px ${DISPLAY}`;
+    const s = c.measureText(words), w = Math.ceil(s.actualBoundingBoxLeft + s.actualBoundingBoxRight), h = Math.ceil(s.actualBoundingBoxAscent + s.actualBoundingBoxDescent), list = [];
+    canvas.width = w; canvas.height = h;
+    c.font = `800 ${size}px ${DISPLAY}`; c.fillText(words, s.actualBoundingBoxLeft, s.actualBoundingBoxAscent);
+    const { data } = c.getImageData(0, 0, w, h), on = (x, y) => x >= 0 && y >= 0 && x < w && y < h && data[(Math.round(y) * w + Math.round(x)) * 4 + 3] > 127;
+    for (let row = 0; row * step * 0.866 < h; row++) for (let x = r * 0.7 + (row % 2) * step * 0.5; x < w; x += step) {
+      const y = r * 0.7 + row * step * 0.866;
+      let inside = 0;
+      for (let i = 0; i < 8; i++) inside += on(x + Math.cos(i * 0.785) * r * 0.62, y + Math.sin(i * 0.785) * r * 0.62);
+      if (on(x, y) && inside >= 7) list.push([x - w / 2, y - h / 2]);
+    }
+    return list;
   }
 
   /** How wide these words will be. */
