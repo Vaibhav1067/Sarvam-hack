@@ -74,3 +74,30 @@ describe("a good reply", () => {
     expect(world.sarvam.calls).toHaveLength(1);
   });
 });
+
+const items = (...ids: string[]) => ids.map((note_id) => ({ note_id, host_lines: ["Listen."] }));
+
+describe("a reply that cannot be used", () => {
+  it.each([
+    ["cut off JSON", "{\"title\": \"Pick", /not complete JSON/],
+    ["a missing field", reply({ outro: undefined }), /fields/],
+    ["a note left out", reply({ items: items("n1") }), /exactly once/],
+    ["a note used twice", reply({ items: items("n1", "n1") }), /exactly once/],
+    ["a note that does not exist", reply({ items: items("n1", "n9") }), /exactly once/],
+    ["an extra item", reply({ items: items("n1", "n2", "n2") }), /exactly once/],
+    ["an unknown person to call", reply({ call_member_id: "m7" }), /call_member_id/],
+    ["an unknown id spoken aloud", reply({ intro: "Hello m7." }), /intro speaks an id/],
+    ["a note id spoken aloud", reply({ intro: "Here is n1." }), /intro speaks an id/],
+    ["a very long line", reply({ items: [{ note_id: "n1", host_lines: [Array(33).fill("so").join(" ")] }, ...items("n2")] }), /too long/],
+    ["three host lines", reply({ items: [{ note_id: "n1", host_lines: ["a", "b", "c"] }, ...items("n2")] }), /fields/],
+    ["an empty title", reply({ title: "  " }), /title must not be empty/],
+    ["a rambling call reason", reply({ call_reason: Array(40).fill("so").join(" ") }), /call_reason is too long/],
+  ])("is asked for once more after %s", async (_, bad, problem) => {
+    answers(bad, reply());
+    expect((await writeScript(NOTES, scope)).title).toBe("Pickle and trains");
+    const [first, second] = sent();
+    expect(sent()).toHaveLength(2);
+    expect(second!.startsWith(first!)).toBe(true);
+    expect(second!.slice(first!.length)).toMatch(problem);
+  });
+});

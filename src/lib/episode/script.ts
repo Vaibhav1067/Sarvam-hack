@@ -74,9 +74,18 @@ function toScript(reply: unknown, request: ScriptRequest): Script {
   };
 }
 
-/** Asks Sarvam for the show and checks the answer. */
+/** Asks Sarvam for the show. A reply that cannot be used is asked for once more. */
 export async function writeScript(notes: ScriptNote[], scope: Scope): Promise<Script> {
   const request = buildScriptRequest(notes);
-  const reply = await chatJson({ system: SYSTEM_PROMPT, user: request.user, schema: SCRIPT_SCHEMA, scope });
-  return toScript(reply, request);
+  let user = request.user;
+  for (let attempt = 0; ; attempt++) {
+    const reply = await chatJson({ system: SYSTEM_PROMPT, user, schema: SCRIPT_SCHEMA, scope });
+    try {
+      return toScript(reply, request);
+    } catch (error) {
+      if (!(error instanceof Unusable) || attempt > 0) throw error;
+      // The data stays first, unchanged. Problems never quote the reply.
+      user = `${request.user}\n\nYour last reply could not be used: ${error.message}. Please answer again.`;
+    }
+  }
 }
