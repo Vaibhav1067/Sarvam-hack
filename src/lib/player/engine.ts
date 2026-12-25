@@ -71,6 +71,7 @@ export class EpisodeEngine {
   private resuming = 0;
   private introPlayed = false;
   private ticker: ReturnType<typeof setInterval> | undefined;
+  private disposed = false;
   private snapshot: PlayerSnapshot;
 
   constructor(options: EngineOptions) {
@@ -90,7 +91,7 @@ export class EpisodeEngine {
 
   /** Call from a tap: the first one creates the audio context, which browsers require. */
   play = async (): Promise<void> => {
-    if (this.episode.segments.length === 0) return;
+    if (this.disposed || this.episode.segments.length === 0) return;
     const context = this.open();
     this.paused = false;
     this.resume(context);
@@ -106,7 +107,7 @@ export class EpisodeEngine {
 
   /** Suspending the context stops the audio clock, so everything holds its place. */
   pause = (): void => {
-    if (!this.started || this.ended || this.paused) return;
+    if (this.disposed || !this.started || this.ended || this.paused) return;
     this.paused = true;
     this.interrupted = false;
     this.context!.suspend().catch(() => {});
@@ -121,6 +122,19 @@ export class EpisodeEngine {
     this.intro = playJingle(context, this.output!, at);
     return at + JINGLE_SECONDS;
   }
+
+  /** For good: a late download or a stray tap makes no sound after this. */
+  dispose = (): void => {
+    this.disposed = true;
+    this.silence();
+    clearInterval(this.ticker);
+    this.listeners.clear();
+    if (this.context) {
+      this.context.onstatechange = null;
+      this.context.close().catch(() => {});
+      this.context = null;
+    }
+  };
 
   // -------------------------------------------------------------------------
   // The episode
@@ -197,7 +211,7 @@ export class EpisodeEngine {
 
   jumpTo = (target: number): void => {
     const last = this.episode.segments.length - 1;
-    if (last < 0) return;
+    if (this.disposed || last < 0) return;
     this.silence();
     this.index = Math.min(last, Math.max(0, Math.trunc(target)));
     if (this.ended) {
@@ -289,7 +303,7 @@ export class EpisodeEngine {
   private async freshLink(segmentId: string, failed: string): Promise<string | null> {
     const link = () => this.episode.segments.find((segment) => segment.id === segmentId)?.audioUrl ?? null;
     // Another download may already have brought new links while this one was failing.
-    if (link() === failed) {
+    if (link() === failed && !this.disposed) {
       this.refreshing ??= this.options
         .refresh()
         .then(

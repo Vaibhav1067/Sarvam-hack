@@ -725,3 +725,52 @@ describe("EpisodeEngine given another episode", () => {
     expect(show.engine.getSnapshot()).toMatchObject({ state: "idle", segment: null, durationMs: 0 });
   });
 });
+
+describe("EpisodeEngine dispose", () => {
+  it("silences everything and lets go of the audio context and timer", async () => {
+    const show = rig(three);
+    await show.begin();
+    show.engine.dispose();
+    await show.run(1);
+    expect(show.context.state).toBe("closed");
+    expect(show.context.sources.every((source) => source.cut)).toBe(true);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("starts nothing that was still downloading", async () => {
+    const show = rig(three);
+    const release = show.server.hold(show.episode.segments[0]!.audioUrl!);
+    await show.engine.play();
+    show.engine.dispose();
+    release();
+    await show.run(4);
+    expect(show.context.sources).toEqual([]);
+  });
+
+  it("ignores skips after it, and asks for no new links", async () => {
+    const show = rig(three);
+    await show.begin();
+    show.server.expired.add(url("goodbye", 1));
+    const release = show.server.hold(url("goodbye", 1));
+    show.engine.jumpTo(1);
+    show.engine.dispose();
+    release();
+    show.engine.next();
+    show.engine.previous();
+    show.engine.pause();
+    await show.run(4);
+    expect(show.refresh).not.toHaveBeenCalled();
+    expect(show.context.playing()).toEqual([]);
+  });
+
+  it("ignores taps that arrive afterwards", async () => {
+    const show = rig(three);
+    show.engine.dispose();
+    await show.engine.play();
+    show.engine.next();
+    show.engine.setEpisode(makeEpisode(three, { language: "ta-IN" }));
+    await show.run(1);
+    expect(show.createContext).not.toHaveBeenCalled();
+    expect(show.server.fetch).not.toHaveBeenCalled();
+  });
+});
