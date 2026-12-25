@@ -5,6 +5,9 @@ export function clock(ms: number): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+/** A length in words. "0:08" beside a date would read as a time of day. */
+export const seconds = (ms: number): string => `${Math.max(1, Math.round(ms / 1000))} sec`;
+
 export function day(timestamp: string): string {
   const date = new Date(timestamp);
   if (Number.isNaN(date.getTime())) return "";
