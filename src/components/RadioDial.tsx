@@ -71,7 +71,7 @@ export function RadioDial({ stations, selected = null, needle, onSelect, travel 
     <div
       role="group"
       aria-label={label}
-      className="relative overflow-hidden rounded-2xl border-[5px] border-brass bg-glass text-ink shadow-[inset_0_0_28px_8px_rgba(214,128,20,0.45),0_0_0_2px_#1a0e06]"
+      className="relative overflow-hidden rounded-2xl border-[5px] border-brass bg-glass text-ink shadow-[0_0_0_2px_#1a0e06,0_0_28px_2px_rgba(244,199,102,0.38)]"
     >
       <div ref={hand} aria-hidden className="pointer-events-none absolute inset-0 translate-x-[4%]">
         <div className="absolute inset-y-0 -left-[2px] w-1 bg-needle shadow-[3px_0_4px_rgba(60,20,0,0.35)]" />
