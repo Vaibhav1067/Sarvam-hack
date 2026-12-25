@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Episode, Language, Segment } from "@/lib/contract";
 import { usePlayer } from "@/lib/player/usePlayer";
+import { voiceColours, type VoiceColour } from "@/lib/ui/circles";
 import { matchPosition } from "@/lib/ui/matchPosition";
 import { englishName } from "@/lib/ui/languages";
 import { textLink } from "@/lib/ui/styles";
@@ -20,6 +21,8 @@ type Props = {
   onLanguage: (language: Language) => void;
   refresh: () => Promise<Episode>;
   isDemo?: boolean;
+  /** The family's colours. A show without a family, as in the demo, colours by who is heard. */
+  colours?: Map<string, VoiceColour>;
 };
 
 /** What is heard now, in words. */
@@ -29,7 +32,8 @@ function voiceLine(segment: Segment): string {
   return segment.kind === "translated_voice" ? `Now in ${language}` : "Your host";
 }
 
-export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo = false }: Props) {
+export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo = false, colours }: Props) {
+  const voices = colours ?? voiceColours(episode.segments);
   const player = usePlayer({ episode, refresh });
   const { segment, state, index } = player;
   const [skipped, setSkipped] = useState(false);
@@ -54,6 +58,7 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
     return (
       <FinalCall
         call={episode.call}
+        colours={voices}
         episodeId={episode.id}
         isDemo={isDemo}
         onReplay={() => {
@@ -74,7 +79,7 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
         selected={episode.language}
         onSelect={onLanguage}
       />
-      <VoiceStage segments={episode.segments} index={index} listener={episode.language} />
+      <VoiceStage segments={episode.segments} colours={voices} index={index} listener={episode.language} />
       {segment ? (
         <p className="text-center">
           <span className="block font-display text-3xl leading-tight font-extrabold">{segment.speakerName}</span>
@@ -94,6 +99,7 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
 
       <Transcript
         segments={episode.segments}
+        colours={voices}
         index={index}
         onPick={(picked) => {
           player.jumpTo(picked);
@@ -102,7 +108,7 @@ export function EpisodePlayer({ episode, languages, onLanguage, refresh, isDemo 
       />
 
       <div className="sticky bottom-0 -mx-5 bg-white px-5 pt-1 pb-3">
-        <Controls player={player} segments={episode.segments} onPlay={play} />
+        <Controls player={player} segments={episode.segments} colours={voices} onPlay={play} />
       </div>
 
       <p className="text-center">

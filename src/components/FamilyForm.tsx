@@ -51,7 +51,7 @@ export function FamilyForm(props: Props) {
   }
 
   return (
-    <form ref={form} noValidate onSubmit={submit} className="space-y-7">
+    <form ref={form} noValidate onSubmit={submit} className="space-y-8">
       {joining ? (
         <TextField
           label="Invite code"
@@ -78,7 +78,7 @@ export function FamilyForm(props: Props) {
       {Object.keys(errors).length > 0 ? (
         <Notice tone="problem">Please check the answers marked in red above.</Notice>
       ) : null}
-      <button type="submit" disabled={sending} className={`${keyButton} w-full`}>
+      <button type="submit" disabled={sending} className={`${keyButton} min-h-18! w-full`}>
         {sending ? (joining ? "Joining" : "Starting") : joining ? "Join the family" : "Start the family"}
       </button>
     </form>

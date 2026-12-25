@@ -6,6 +6,11 @@ export type NoteRow = {
   id: string; family_id: string; member_id: string; source: NoteSource; audio_path: string | null;
   duration_ms: number; transcript: string | null; transcript_en: string | null; language_code: string | null;
   status: NoteStatus; error: string | null; created_at: string;
+  /** Letters only: the photo, and the Document AI job that is reading it. */
+  photo_path: string | null; job_id: string | null;
+  needs_call: boolean;
+  /** What the note is about, as numbers, for finding it again by meaning. */
+  embedding: number[] | null;
 };
 
 export async function insertNote(
@@ -23,9 +28,32 @@ export async function findNote(id: string, familyId: string): Promise<NoteRow | 
   return unwrap(await db().from("notes").select().eq("id", id).eq("family_id", familyId).maybeSingle<NoteRow>());
 }
 
-export async function listNotes(familyId: string, max = 100): Promise<NoteRow[]> {
-  return unwrap(await db().from("notes").select().eq("family_id", familyId)
-    .order("created_at", { ascending: false }).limit(max).returns<NoteRow[]>());
+/** A note without its vector, which is large and only needed for finding by meaning. */
+export type ListedNote = Omit<NoteRow, "embedding">;
+
+const LISTED = "id, family_id, member_id, source, audio_path, duration_ms, transcript, transcript_en, " +
+  "language_code, status, error, created_at, photo_path, job_id, needs_call";
+
+export async function listNotes(familyId: string, max = 100): Promise<ListedNote[]> {
+  return unwrap(await db().from("notes").select(LISTED).eq("family_id", familyId)
+    .order("created_at", { ascending: false }).limit(max).returns<ListedNote[]>());
+}
+
+/** The vectors of the notes that listNotes returns, by note id. Server only. */
+export async function noteEmbeddings(familyId: string, max = 100): Promise<Map<string, number[]>> {
+  const rows = unwrap(await db().from("notes").select("id, embedding").eq("family_id", familyId)
+    .order("created_at", { ascending: false }).limit(max).returns<Pick<NoteRow, "id" | "embedding">[]>());
+  return new Map(rows.flatMap(({ id, embedding }) => (embedding ? [[id, embedding] as const] : [])));
+}
+
+export async function saveEmbedding(id: string, embedding: number[]): Promise<void> {
+  unwrap(await db().from("notes").update({ embedding }).eq("id", id));
+}
+
+/** Someone talked to this person, so their notes no longer ask for a call. */
+export async function clearWorries(familyId: string, memberId: string): Promise<void> {
+  unwrap(await db().from("notes").update({ needs_call: false })
+    .eq("family_id", familyId).eq("member_id", memberId).eq("needs_call", true));
 }
 
 /** Ready notes of this family that share a word with an English question, best first. */
@@ -42,7 +70,7 @@ export async function usedNoteIds(noteIds: string[]): Promise<Set<string>> {
   return new Set(rows.map((r) => r.note_id));
 }
 
-export const toNote = (row: NoteRow, used: Set<string>): Note => ({
+export const toNote = (row: ListedNote, used: Set<string>): Note => ({
   id: row.id,
   memberId: row.member_id,
   source: row.source,
@@ -53,6 +81,7 @@ export const toNote = (row: NoteRow, used: Set<string>): Note => ({
   transcriptEn: row.transcript_en,
   languageCode: row.language_code,
   isNew: !used.has(row.id),
+  needsCall: row.needs_call,
   createdAt: new Date(row.created_at).toISOString(),
 });
 

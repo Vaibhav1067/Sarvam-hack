@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getEpisode, getFamily, type ApiError } from "@/lib/api";
 import { LANGUAGES, type Episode, type Language } from "@/lib/contract";
-import { stationsFor } from "@/lib/ui/dial";
+import { memberColours } from "@/lib/ui/circles";
 import { LANGUAGE_INFO } from "@/lib/ui/languages";
 import { keyButton } from "@/lib/ui/styles";
 import { useAdvance } from "@/lib/ui/useAdvance";
@@ -14,10 +14,7 @@ import { EpisodePlayer } from "../EpisodePlayer";
 import { FamilyProblem } from "../FamilyProblem";
 import { Loading } from "../Loading";
 import { Notice } from "../Notice";
-import { RadioDial } from "../RadioDial";
 import { Making } from "./Making";
-
-const quietHum = () => 0.15;
 
 export function EpisodeScreen({ id, initialLanguage }: { id: string; initialLanguage: Language | null }) {
   const family = useResource(getFamily);
@@ -76,7 +73,7 @@ export function EpisodeScreen({ id, initialLanguage }: { id: string; initialLang
   if (family.error && (!listener || family.error.code === "not_signed_in")) {
     return <FamilyProblem error={family.error} retry={family.reload} />;
   }
-  if (!listener) return <Loading>Tuning in</Loading>;
+  if (!listener) return <Loading>Opening the show</Loading>;
 
   const carryOn = (
     <button
@@ -134,23 +131,14 @@ export function EpisodeScreen({ id, initialLanguage }: { id: string; initialLang
     </>
   );
 
-  if (!shown) {
+  const members = family.data?.family.members;
+
+  // The family is waited for too, so that nobody changes colour after the show appears.
+  if (!shown || family.loading) {
     return (
       <div className="space-y-6">
         <h1 className="text-center">Making your show</h1>
-        {family.data ? (
-          <RadioDial
-            label="Your family's languages"
-            stations={stationsFor(family.data.family.members)}
-            selected={listener}
-            travel={
-              running && progress && progress.total > 0
-                ? { progress: progress.done / progress.total, getLevel: quietHum }
-                : null
-            }
-          />
-        ) : null}
-        {running || !error ? <Making progress={progress} /> : null}
+        {running || !error ? <Making progress={progress} members={members} listener={listener} /> : null}
         {problems}
         <p className="text-center text-balance text-ink-soft">If you leave, open this page again and it carries on.</p>
       </div>
@@ -166,7 +154,13 @@ export function EpisodeScreen({ id, initialLanguage }: { id: string; initialLang
           Getting it ready in {LANGUAGE_INFO[listener].english}. You can keep listening while you wait.
         </Notice>
       ) : null}
-      <EpisodePlayer episode={shown} languages={languages} onLanguage={listenIn} refresh={refresh} />
+      <EpisodePlayer
+        episode={shown}
+        colours={members && memberColours(members)}
+        languages={languages}
+        onLanguage={listenIn}
+        refresh={refresh}
+      />
       {problems}
       {running && progress ? <Making progress={progress} quiet /> : null}
     </div>

@@ -5,9 +5,9 @@ import {
 import { mockEpisode, mockFamily, mockNotes } from "@/lib/mocks";
 
 describe("contract", () => {
-  it("supports the nine listener languages", () => {
+  it("supports the eleven listener languages", () => {
     expect(LANGUAGES).toEqual([
-      "hi-IN", "en-IN", "ta-IN", "te-IN", "kn-IN", "mr-IN", "bn-IN", "gu-IN", "pa-IN",
+      "hi-IN", "en-IN", "ta-IN", "te-IN", "kn-IN", "mr-IN", "bn-IN", "gu-IN", "pa-IN", "ml-IN", "od-IN",
     ]);
   });
 

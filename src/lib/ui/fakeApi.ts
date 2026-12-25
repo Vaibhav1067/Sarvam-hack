@@ -15,6 +15,7 @@ import {
   type Language,
   type Member,
   type Note,
+  type Wish,
   type PlaceCallRequest,
   type QuestionRequest,
   type StoryRequest,
@@ -97,10 +98,68 @@ export async function sendNote({ durationMs }: NoteUpload) {
   const note: Note = {
     id: newId(), memberId: family.me.id, source: "recording", durationMs: Math.round(durationMs),
     status: "uploaded", error: null, transcript: null, transcriptEn: null, languageCode: null,
-    isNew: true, createdAt: new Date().toISOString(),
+    isNew: true, needsCall: false, createdAt: new Date().toISOString(),
   };
   notes = [note, ...notes];
   return { note };
+}
+
+export async function dictate() {
+  await pause(900);
+  return { text: "How does Dadi make her pickle?", languageCode: "en-IN" };
+}
+
+export async function sendLetter() {
+  await pause(900);
+  const note: Note = {
+    id: newId(), memberId: family.me.id, source: "letter", durationMs: 0,
+    status: "transcribing", error: null, transcript: null, transcriptEn: null, languageCode: null,
+    isNew: true, needsCall: false, createdAt: new Date().toISOString(),
+  };
+  notes = [note, ...notes];
+  return { note };
+}
+
+export async function checkLetter(noteId: string) {
+  await pause();
+  const found = notes.find((note) => note.id === noteId);
+  if (!found) throw new ApiError("not_found", "That letter is gone. Refresh the page.");
+  const text = "Two mangoes, one spoon of salt, and wait for three days of sun.";
+  const note: Note = { ...found, status: "ready", transcript: text, transcriptEn: text, languageCode: "en-IN" };
+  notes = notes.map((other) => (other.id === noteId ? note : other));
+  return { note };
+}
+
+let wishes: Wish[] = [];
+
+export async function listWishes() {
+  await pause(150);
+  return { enabled: true, wishes: structuredClone(wishes) };
+}
+
+export async function sendWish() {
+  await pause(900);
+  const wish: Wish = {
+    id: newId(), memberId: family.me.id, status: "dubbing", error: null, originalUrl: null, dubbedUrl: null,
+    createdAt: new Date().toISOString(),
+  };
+  wishes = [wish, ...wishes];
+  return { wish };
+}
+
+export async function checkWish(wishId: string) {
+  await pause();
+  const found = wishes.find((wish) => wish.id === wishId);
+  if (!found) throw new ApiError("not_found", "That wish is gone. Refresh the page.");
+  const wish: Wish = { ...found, status: "ready" };
+  wishes = wishes.map((other) => (other.id === wishId ? wish : other));
+  return { wish };
+}
+
+export async function deleteWish(wishId: string) {
+  await pause();
+  wishes = wishes.filter((wish) => wish.id !== wishId);
+  return { enabled: true, wishes: structuredClone(wishes) };
 }
 
 export async function retryNote(noteId: string) {

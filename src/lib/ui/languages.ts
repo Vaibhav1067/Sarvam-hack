@@ -19,6 +19,8 @@ export const LANGUAGE_INFO: Record<Language, LanguageInfo> = {
   "bn-IN": { own: "বাংলা", english: "Bengali", greeting: "নমস্কার", letter: "অ" },
   "gu-IN": { own: "ગુજરાતી", english: "Gujarati", greeting: "નમસ્તે", letter: "અ" },
   "pa-IN": { own: "ਪੰਜਾਬੀ", english: "Punjabi", greeting: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", letter: "ਅ" },
+  "ml-IN": { own: "മലയാളം", english: "Malayalam", greeting: "നമസ്കാരം", letter: "അ" },
+  "od-IN": { own: "ଓଡ଼ିଆ", english: "Odia", greeting: "ନମସ୍କାର", letter: "ଅ" },
 };
 
 export function isLanguage(value: unknown): value is Language {

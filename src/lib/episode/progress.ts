@@ -5,6 +5,7 @@ import { listSegments, type EpisodeRow, type SegmentRow } from "../db/episodes";
 export const LANGUAGE_NAMES: Record<Language, string> = {
   "hi-IN": "Hindi", "en-IN": "English", "ta-IN": "Tamil", "te-IN": "Telugu", "kn-IN": "Kannada",
   "mr-IN": "Marathi", "bn-IN": "Bengali", "gu-IN": "Gujarati", "pa-IN": "Punjabi",
+  "ml-IN": "Malayalam", "od-IN": "Odia",
 };
 
 /** Longer than a request can live (maxDuration is 60), so its worker is surely gone. */

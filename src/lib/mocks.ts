@@ -62,6 +62,7 @@ export const mockNotes: NotesResponse = {
     transcriptEn: words[key]["en-IN"],
     languageCode: member.language,
     isNew: true,
+    needsCall: false,
     createdAt: `2026-12-2${2 + index}T10:00:00.000Z`,
   })),
 };

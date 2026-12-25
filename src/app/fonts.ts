@@ -1,5 +1,5 @@
 /**
- * Anek for headings and the dial, Mukta for reading. Only the Latin files are preloaded.
+ * Anek for headings, Mukta for reading. Only the Latin files are preloaded.
  * The browser fetches another script's file when a page first shows that script.
  */
 import {
@@ -9,6 +9,8 @@ import {
   Anek_Gurmukhi,
   Anek_Kannada,
   Anek_Latin,
+  Anek_Malayalam,
+  Anek_Odia,
   Anek_Tamil,
   Anek_Telugu,
   Mukta,
@@ -23,6 +25,8 @@ const anekKannada = Anek_Kannada({ preload: false, axes: ["wdth"], variable: "--
 const anekBangla = Anek_Bangla({ preload: false, axes: ["wdth"], variable: "--font-anek-bangla" });
 const anekGujarati = Anek_Gujarati({ preload: false, axes: ["wdth"], variable: "--font-anek-gujarati" });
 const anekGurmukhi = Anek_Gurmukhi({ preload: false, axes: ["wdth"], variable: "--font-anek-gurmukhi" });
+const anekMalayalam = Anek_Malayalam({ preload: false, axes: ["wdth"], variable: "--font-anek-malayalam" });
+const anekOdia = Anek_Odia({ preload: false, axes: ["wdth"], variable: "--font-anek-odia" });
 
 const mukta = Mukta({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--font-mukta" });
 const muktaMalar = Mukta_Malar({ preload: false, weight: ["400", "600", "700"], variable: "--font-mukta-malar" });
@@ -36,6 +40,8 @@ export const fontVariables = [
   anekBangla,
   anekGujarati,
   anekGurmukhi,
+  anekMalayalam,
+  anekOdia,
   mukta,
   muktaMalar,
 ]

@@ -7,6 +7,7 @@ import type { z } from "zod";
 import {
   CallResponse,
   CallsResponse,
+  DictateResponse,
   EpisodeProgressResponse,
   EpisodeResponse,
   EpisodesResponse,
@@ -18,6 +19,8 @@ import {
   QuestionResponse,
   StoryResponse,
   TalksResponse,
+  WishesResponse,
+  WishResponse,
   type AddMemberRequest,
   type AdvanceEpisodeRequest,
   type CreateEpisodeRequest,
@@ -78,6 +81,15 @@ async function request<S extends z.ZodType>(
   return parsed.data;
 }
 
+/** A recording as the routes for notes and spoken questions take it. */
+function recordingForm({ blob, mimeType, durationMs }: NoteUpload): FormData {
+  const extension = mimeType.includes("mp4") ? "m4a" : mimeType.includes("ogg") ? "ogg" : "webm";
+  const form = new FormData();
+  form.set("audio", blob, `note.${extension}`);
+  form.set("durationMs", String(Math.min(Math.round(durationMs), MAX_NOTE_MS)));
+  return form;
+}
+
 const mocking = () => process.env.NEXT_PUBLIC_USE_MOCKS === "true";
 const fake = () => import("./ui/fakeApi");
 const at = (id: string) => encodeURIComponent(id);
@@ -107,13 +119,51 @@ export async function listNotes() {
   return request(NotesResponse, "/api/notes");
 }
 
-export async function sendNote({ blob, mimeType, durationMs }: NoteUpload) {
-  if (mocking()) return (await fake()).sendNote({ blob, mimeType, durationMs });
-  const extension = mimeType.includes("mp4") ? "m4a" : mimeType.includes("ogg") ? "ogg" : "webm";
+export async function sendNote(recording: NoteUpload) {
+  if (mocking()) return (await fake()).sendNote(recording);
+  return request(NoteResponse, "/api/notes", { method: "POST", form: recordingForm(recording) });
+}
+
+/** Turns a spoken question into tidy text. The recording is not kept. */
+export async function dictate(recording: NoteUpload) {
+  if (mocking()) return (await fake()).dictate();
+  return request(DictateResponse, "/api/dictate", { method: "POST", form: recordingForm(recording) });
+}
+
+/** A photo of a letter or a recipe. It becomes a note once it has been read. */
+export async function sendLetter(photo: Blob) {
+  if (mocking()) return (await fake()).sendLetter();
   const form = new FormData();
-  form.set("audio", blob, `note.${extension}`);
-  form.set("durationMs", String(Math.min(Math.round(durationMs), MAX_NOTE_MS)));
-  return request(NoteResponse, "/api/notes", { method: "POST", form });
+  form.set("photo", photo, "letter");
+  return request(NoteResponse, "/api/letters", { method: "POST", form });
+}
+
+export async function checkLetter(noteId: string) {
+  if (mocking()) return (await fake()).checkLetter(noteId);
+  return request(NoteResponse, `/api/letters/${at(noteId)}/advance`, { method: "POST" });
+}
+
+export async function listWishes() {
+  if (mocking()) return (await fake()).listWishes();
+  return request(WishesResponse, "/api/wishes");
+}
+
+export async function sendWish(video: Blob, durationMs: number) {
+  if (mocking()) return (await fake()).sendWish();
+  const form = new FormData();
+  form.set("video", video, "wish");
+  form.set("durationMs", String(Math.round(durationMs)));
+  return request(WishResponse, "/api/wishes", { method: "POST", form });
+}
+
+export async function checkWish(wishId: string) {
+  if (mocking()) return (await fake()).checkWish(wishId);
+  return request(WishResponse, `/api/wishes/${at(wishId)}/advance`, { method: "POST" });
+}
+
+export async function deleteWish(wishId: string) {
+  if (mocking()) return (await fake()).deleteWish(wishId);
+  return request(WishesResponse, `/api/wishes/${at(wishId)}`, { method: "DELETE" });
 }
 
 export async function retryNote(noteId: string) {

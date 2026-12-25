@@ -49,6 +49,7 @@ async function main() {
       APP_URL: `http://localhost:${port}`,
       DAILY_CREDIT_LIMIT: "1000",
       PHONE_AGENT_ENABLED: "false",
+      VIDEO_WISHES_ENABLED: "true",
       NEXT_PUBLIC_USE_MOCKS: "false",
     },
   });

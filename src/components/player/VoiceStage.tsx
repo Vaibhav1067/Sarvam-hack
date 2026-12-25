@@ -1,6 +1,6 @@
 /** Whose voice this is, and when it turns into the listener's language. */
 import type { Language, Segment } from "@/lib/contract";
-import { sceneOf, speakerAt, voiceColours, type Scene } from "@/lib/ui/circles";
+import { sceneOf, speakerAt, type Scene, type VoiceColour } from "@/lib/ui/circles";
 import { isLanguage, LANGUAGE_INFO } from "@/lib/ui/languages";
 
 type Place = { x: number; scale: number; letter: number };
@@ -13,12 +13,14 @@ const PLACES: Record<Scene, { speaker: Place; yours: Place }> = {
   same: { speaker: { x: 0, scale: 0.84, letter: 0 }, yours: { x: 0, scale: 1, letter: 0 } },
 };
 
-export function VoiceStage({ segments, index, listener }: { segments: Segment[]; index: number; listener: Language }) {
+type Props = { segments: Segment[]; colours: Map<string, VoiceColour>; index: number; listener: Language };
+
+export function VoiceStage({ segments, colours, index, listener }: Props) {
   const segment = segments[index];
   if (!segment) return null;
   const scene = sceneOf(segment, listener);
   const speaker = speakerAt(segments, index);
-  const colour = (speaker && voiceColours(segments).get(speaker.memberId)) ?? "bg-pink";
+  const colour = (speaker && colours.get(speaker.memberId)) ?? "bg-pink";
   // A phone call leaves no voice to name a language by, so their initial stands in.
   const letter = isLanguage(speaker?.language)
     ? LANGUAGE_INFO[speaker.language].letter

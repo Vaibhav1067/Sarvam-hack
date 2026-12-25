@@ -5,11 +5,14 @@ import { useState } from "react";
 import { askStory, getFamily } from "@/lib/api";
 import { StoryRequest, type StoryResponse } from "@/lib/contract";
 import { day, whatsAppLink } from "@/lib/ui/format";
-import { field, keyButton, textLink } from "@/lib/ui/styles";
+import { memberColours } from "@/lib/ui/circles";
+import { field, keyButton } from "@/lib/ui/styles";
 import { asApiError, useResource } from "@/lib/ui/useResource";
+import { DictateButton } from "./DictateButton";
 import { FamilyProblem } from "./FamilyProblem";
 import { MessageIcon } from "./icons";
 import { Loading } from "./Loading";
+import { MemberCircle } from "./MemberCircle";
 import { Notice } from "./Notice";
 import { SourceNote } from "./SourceNote";
 
@@ -47,13 +50,30 @@ export function StoriesScreen() {
     return <FamilyProblem error={family.error} retry={family.reload} />;
   }
 
-  const who = family.data?.family.members.find((member) => member.id === result?.askMemberId);
+  const members = family.data?.family.members ?? [];
+  const colours = memberColours(members);
+  const who = members.find((member) => member.id === result?.askMemberId);
+  const circleOf = (id: string) => {
+    const member = members.find((someone) => someone.id === id);
+    return member ? <MemberCircle member={member} colour={colours.get(id)!} className="size-14 text-2xl" /> : null;
+  };
 
   return (
-    <div className="space-y-6">
-      <div>
+    <div className="space-y-8">
+      <div className="text-center">
+        {/* The people who may have told it. */}
+        <div aria-hidden className="isolate mb-4 flex min-h-14 justify-center px-1.5">
+          {members.map((member) => (
+            <MemberCircle
+              key={member.id}
+              member={member}
+              colour={colours.get(member.id)!}
+              className="-mx-1.5 size-14 min-w-0 shrink text-2xl mix-blend-multiply"
+            />
+          ))}
+        </div>
         <h1>Old family stories</h1>
-        <p className="mt-2 text-ink-soft">
+        <p className="mt-2 text-balance text-ink-soft">
           Ask a question. The answer comes only from voice notes your family has recorded.
         </p>
       </div>
@@ -76,6 +96,15 @@ export function StoriesScreen() {
             {problem}
           </p>
         ) : null}
+        <div className="mt-3">
+          <DictateButton
+            label="Speak your question"
+            onText={(text) => {
+              setProblem("");
+              setQuestion(text);
+            }}
+          />
+        </div>
         <button type="submit" disabled={asking} className={`${keyButton} mt-3 w-full`}>
           {asking ? "Looking" : "Ask"}
         </button>
@@ -83,12 +112,19 @@ export function StoriesScreen() {
 
       {!result && !asking ? (
         <div>
-          <p className="text-ink-soft">You could ask</p>
-          {examples.map((example) => (
-            <button key={example} type="button" className={`${textLink} block text-left`} onClick={() => setQuestion(example)}>
-              {example}
-            </button>
-          ))}
+          <p className="mb-2 text-ink-soft">You could ask</p>
+          <div className="flex flex-col items-start gap-3">
+            {examples.map((example) => (
+              <button
+                key={example}
+                type="button"
+                className="min-h-14 cursor-pointer rounded-full bg-line/50 px-6 py-2 text-left font-semibold"
+                onClick={() => setQuestion(example)}
+              >
+                {example}
+              </button>
+            ))}
+          </div>
         </div>
       ) : null}
 
@@ -99,8 +135,8 @@ export function StoriesScreen() {
           <>
             <h2>Here is what was said</h2>
             <p className="font-display text-2xl leading-snug">{result.answer}</p>
-            <h3 className="pt-2">From these voice notes</h3>
-            <ul>
+            <h3 className="pt-4">From these voice notes</h3>
+            <ul className="space-y-6">
               {result.sources.map((source) => (
                 <SourceNote
                   key={source.noteId}
@@ -108,7 +144,8 @@ export function StoriesScreen() {
                   when={day(source.createdAt)}
                   text={source.text}
                   audioUrl={source.audioUrl}
-                  lang={family.data?.family.members.find((member) => member.id === source.memberId)?.language}
+                  lang={members.find((member) => member.id === source.memberId)?.language}
+                  circle={circleOf(source.memberId)}
                 />
               ))}
             </ul>

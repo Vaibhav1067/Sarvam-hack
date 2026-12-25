@@ -8,6 +8,8 @@ const SCRIPTS: [RegExp, Language][] = [
   [/\p{Script=Bengali}/u, "bn-IN"],
   [/\p{Script=Gujarati}/u, "gu-IN"],
   [/\p{Script=Gurmukhi}/u, "pa-IN"],
+  [/\p{Script=Malayalam}/u, "ml-IN"],
+  [/\p{Script=Oriya}/u, "od-IN"],
   [/[a-z]/i, "en-IN"],
 ];
 

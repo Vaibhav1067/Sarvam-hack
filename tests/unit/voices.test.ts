@@ -4,7 +4,11 @@ import { LANGUAGES } from "@/lib/contract";
 import { hostVoice, memberVoice, missingVoices } from "@/lib/sarvam/voices";
 
 // Listed on the Voices docs page, but newer than the ids in the installed SDK (Dec 2026).
-const DOCS_ONLY = ["meenakshi_ta_narration", "sravani_te_companion", "charan_te_companion", "prajwal_kn_narration"];
+const DOCS_ONLY = [
+  "meenakshi_ta_narration", "sravani_te_companion", "charan_te_companion", "prajwal_kn_narration",
+  "nimisha_ml_companion", "anagha_ml_companion", "midhun_ml_companion",
+  "barsha_or_stories", "ipsita_or_customer", "niranjan_or_companion",
+];
 const known = new Set<string>([...Object.values(SarvamAI.TextToSpeechSpeaker), ...DOCS_ONLY]);
 
 describe("voices", () => {
