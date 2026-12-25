@@ -18,8 +18,8 @@ export type CaptureEvents = {
 export type Capture = {
   /** Resolves once recording has begun, or it is clear that it will not. */
   ready: Promise<void>;
-  /** Finishes and keeps the recording. */
-  stop: () => void;
+  /** Finishes and keeps the recording. False if recording had not begun, so nothing is coming. */
+  stop: () => boolean;
   /** Throws the recording away without any further events. */
   cancel: () => void;
   getLevel: () => number;
@@ -89,7 +89,8 @@ export function startCapture(events: CaptureEvents): Capture {
 
   async function run() {
     if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      return events.onError("unsupported");
+      // Thrown rather than reported here, so no event fires before the caller has the handle.
+      throw new DOMException("This browser cannot record.", "NotSupportedError");
     }
     allowRecording();
     try {
@@ -137,9 +138,18 @@ export function startCapture(events: CaptureEvents): Capture {
     if (!cancelled) events.onError(toRecorderError(cause));
   });
 
+  function stop() {
+    if (!recorder) {
+      cancel();
+      return false;
+    }
+    halt();
+    return true;
+  }
+
   return {
     ready,
-    stop: () => (recorder ? halt() : cancel()),
+    stop,
     cancel,
     getLevel: () => (analyser ? readLevel(analyser) : 0),
   };
