@@ -50,6 +50,8 @@ export type ScriptNote = {
   /** In the speaker's own language. */
   transcript: string;
   english: string;
+  /** How the note sounded, when that is known. */
+  mood?: string;
   /** Not sent. The template uses it to choose someone who can be called. */
   hasPhone: boolean;
 };
@@ -77,7 +79,7 @@ export function buildScriptRequest(notes: ScriptNote[]): ScriptRequest {
     }
     const noteId = `n${index + 1}`;
     request.notes.set(noteId, note.id);
-    return { note_id: noteId, member_id: memberId, transcript: note.transcript, english: note.english };
+    return { note_id: noteId, member_id: memberId, transcript: note.transcript, english: note.english, mood: note.mood };
   });
 
   request.user = JSON.stringify({ people, notes: sent });
