@@ -2,7 +2,7 @@
 import {
   GREEN, INK, LINE, ORANGE, ORCHID, PINK, SOFT, WHITE, YOURS, Place, at, back, clamp, into, io, lerp, out, rand, seg, soft, wobble, world,
 } from "../stage.js";
-import { LANGUAGES, aim, dadi, fly, glow, person, phone, slam, stand, tag } from "./parts.js";
+import { LANGUAGES, aim, dadi, fly, glow, person, phone, slam, stand, iris, tag } from "./parts.js";
 
 const RED = "#ff4818"; // Pink printed over yellow.
 const cover = (stage, colour, a) => { if (a > 0) { stage.flatten(); stage.box(at(0), 2200, 1300, 0, colour, { a: clamp(a) }); } };
@@ -84,7 +84,7 @@ function room(stage, t) {
   for (const [x, words, from, colour, size] of [[195, "", 0.6, WHITE, 38], [78.4, "अचार", 0.44, PINK, 38], [311.7, "mango tree", 1.02, ORCHID, 27]]) {
     const up = back(seg(t, from, from + 0.28), 1.5);
     if (up <= 0) continue;
-    const card = p(x, 126, 3).rx(-lean * up).t(0, -26), wide = words ? Math.max(126, stage.wide(words, { size }) + 30) : 84;
+    const card = p(x, 126, 3).rx(-lean * up).t(0, -26), wide = words ? Math.max(134, stage.wide(words, { size }) + 30) : 106;
     stage.box(card.t(0, 0, -3), wide, 52, 26, INK); stage.box(card, wide, 52, 26, colour);
     // Three dots: he has not said anything yet.
     if (!words) for (let i = -1; i <= 1; i++) stage.disc(card.t(i * 18, -5 * Math.max(0, Math.sin(t * 11 - i)), 0.5), 5.5, ORANGE, { print: false });
@@ -99,7 +99,7 @@ const GRAINS = Array.from({ length: 420 }, (_, i) => ({ x: rand(i) * 2300 - 1150
 function record(stage, t) {
   stage.paper(ORANGE);
   const k = 1.0, e = out(seg(t, 0, 0.75)), leave = into(seg(t, 2.55, 3)), going = seg(t, 0.5, 0.62), level = stage.level("salt", t + 16);
-  const place = at(-590, 0, 300).ry(lerp(26, 15, soft(t / 3))).rx(lerp(10, 3, soft(t / 3))).rz(-4 - 6 * (wobble(t - 1.1, 24, 6) + wobble(t - 1.52, 24, 6) + 1.4 * wobble(t - 1.92, 24, 6))), screen = place.s(k).t(-195, -422, 1.2), mic = screen.at(195, 396);
+  const place = at(lerp(-40, -590, back(seg(t, 0.86, 1.2), 1.1)), 0, 300).ry(lerp(26, 15, soft(t / 3))).rx(lerp(10, 3, soft(t / 3))).rz(-4 - 6 * (wobble(t - 1.1, 24, 6) + wobble(t - 1.52, 24, 6) + 1.4 * wobble(t - 1.92, 24, 6))), screen = place.s(k).t(-195, -422, 1.2), mic = screen.at(195, 396);
   stage.cam({ ...aim(fly([...mic, 70], [0, 0, 0, 2230 - t * 50], e)), yaw: lerp(-15, 4, e) - t * 2, pitch: lerp(-3, 1, e), aperture: 10 * e });
   glow(stage, 700, -500, 1000, YOURS, 0.5); glow(stage, -900, 600, 900, PINK, 0.35);
   // The voice leaves the phone and runs across the paper.
@@ -166,6 +166,7 @@ function making(stage, t) {
     stage.text(new Place(screen.m).by(spot.t(0, 0, 1).m), letter, { size: r * 0.64 * 1.1, weight: 700, ink: true });
   });
   stage.text(p(195, 298.9, 6 + 760 * open * 0), "அ", { size: 45 * (1 + open * 0.4), weight: 700, ink: true });
+  iris(stage, ORANGE, t, 0.4);
   // Captions belong to the frame, so they stay readable while the camera flies.
   stage.flatten();
   stand(stage, at(-850, -205), "It becomes", seg(t, 0.2, 0.45), { size: 108, align: "left" });
@@ -218,9 +219,10 @@ function player(stage, t) {
     const k0 = seg(t, swap - 0.05, swap + 0.2) * gone;
     if (k0 > 0) stage.box(at(674, -342).s(out(k0), 1, 1), 480, 264, 60, YOURS);
     stand(stage, at(674, -398), "Then your", k0, { size: 96 }); stand(stage, at(674, -292), "language.", k0, { size: 96 });
-    stage.box(at(20, 474), 600, 76, 38, WHITE, { a: 0.95 * seg(t, 0.5, 0.7) * gone }); stage.text(at(20, 473), "Today I made mango pickle.", { size: 46, weight: 700, a: seg(t, 0.5, 0.7) * gone, print: false });
+    stand(stage, at(-886, -186), "Today I made", seg(t, 0.5, 0.75) * gone, { size: 50, weight: 600, align: "left", color: SOFT }); stand(stage, at(-886, -128), "mango pickle.", seg(t, 0.58, 0.83) * gone, { size: 50, weight: 600, align: "left", color: SOFT });
   }
   cover(stage, YOURS, seg(t, 3.92, 3.985));
+  iris(stage, YOURS, t, 0.3);
 }
 
 export const site = [

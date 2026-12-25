@@ -1,7 +1,7 @@
 /** When every voice is heard, in film seconds. Used by the pictures and by the sound. */
 export const VOICES = [
   { key: "flood", file: "asha-pickle-hi", at: 0.02, tempo: 1.12 },
-  { key: "lens", file: "asha-pickle-ta", at: 6.8, tempo: 1.06 },
+  { key: "lens", file: "asha-pickle-ta", at: 7.0, tempo: 1.06 },
   { key: "salt", file: "kavin-salt-ta", at: 17.0, tempo: 1 },
   { key: "hers", file: "asha-pickle-hi", at: 22.1, tempo: 1.1, from: 0, to: 2.14 },
   { key: "yours", file: "asha-pickle-ta", at: 24.05, tempo: 1.06, from: 0, to: 2.02 },

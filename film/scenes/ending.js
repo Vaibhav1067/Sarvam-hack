@@ -3,14 +3,14 @@ import { PICK_UP, RINGS } from "../timing.js";
 import {
   CALL, INK, PINK, SOFT, WHITE, YOURS, Place, at, back, clamp, into, io, lerp, out, seg, soft, wobble, world,
 } from "../stage.js";
-import { aim, dadi, fly, glow, person, phone, stand } from "./parts.js";
+import { aim, dadi, fly, glow, iris, person, phone, stand } from "./parts.js";
 
 /** 1 while the bell sounds. */
 const bell = (T) => Math.max(...RINGS.flatMap((begin) => [0, 0.6].map((d) => (T > begin + d && T < begin + d + 0.4 ? Math.sin(Math.PI * seg(T, begin + d, begin + d + 0.4)) ** 0.4 : 0))));
 
 function call(stage, t) {
-  const T = t + 33.5, k = 1.04, e = out(seg(t, 0, 0.8)), press = Math.sin(Math.PI * seg(t, 0.9, 1.2)), near = io(seg(t, 1.0, 2.1)), shake = T < PICK_UP ? bell(T) * Math.sin(t * 95) : 0;
-  const place = at(-430, 0, 300).ry(lerp(lerp(24, 13, soft(t / 1.5)), 0, near)).rx(lerp(4, 0, near)).rz(lerp(-5, 0, near) + shake * 0.7), screen = place.s(k).t(-195, -422, 1.2), button = screen.at(195, 431, 70);
+  const T = t + 33.5, k = 1.04, e = out(seg(t, 0, 0.6)), press = Math.sin(Math.PI * seg(t, 0.9, 1.2)), near = io(seg(t, 1.0, 2.1)), shake = T < PICK_UP ? bell(T) * Math.sin(t * 95) : 0;
+  const place = at(-430, 620 * (1 - e), 300).ry(lerp(lerp(24, 13, soft(t / 1.5)), 0, near)).rx(lerp(4, 0, near)).rz(lerp(-5, 0, near) + shake * 0.7), screen = place.s(k).t(-195, -422, 1.2), button = screen.at(195, 431, 70);
   stage.cam({ ...aim(fly([0, 0, 0, 2240 - t * 40], [button[0], button[1], button[2], 323], near)), yaw: lerp(-5, 0, near), aperture: 8 * (1 - near) });
   glow(stage, -900, 300, 900, PINK, 0.14); glow(stage, 500, -300, 1000, YOURS, 0.16);
   stand(stage, at(70, -75, 4), "Then, a reason", seg(t, 0.15, 0.4), { size: 118, align: "left" });
@@ -24,6 +24,7 @@ function call(stage, t) {
   stage.box(green, 240, 240, 120, CALL, { sheen: 0.05 });
   stage.icon(green.t(0, -28 * (1 - near), 1).rz(shake * 12).s(lerp(1, 1.5, near)), "phone", 56, WHITE, { print: false });
   stage.text(green.t(0, 26 + 20 * near, 1), "Call Asha now", { size: 28, color: WHITE, print: false, a: 1 - near });
+  iris(stage, WHITE, t, 0.2);
 }
 
 function khana(stage, t) {

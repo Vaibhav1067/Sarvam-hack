@@ -1,5 +1,8 @@
 # Demo video: 90 seconds
 
+> This is the plan for a filmed video with a real family. The launch film that needs no camera is in [film/STORYBOARD.md](../film/STORYBOARD.md).
+> Out of date here since the new design: there is no radio dial (circles show who speaks), the record button is the person's own circle, and letters, video wishes and questions are missing.
+
 For judges who watch many videos in a row. One feeling, told once: *hearing someone you love, and understanding every word.*
 
 **Before filming.** Everyone who appears or speaks agrees first, on the phone or on camera. Use first names only. Do not show a real phone number, the invite code of a real family, or a key. Record one real family first (see [Prepare](#prepare)), so the episode on screen is a true one.

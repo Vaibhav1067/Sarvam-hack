@@ -79,6 +79,12 @@ export function slam(stage, place, words, k, { size = 120, from = 900, spin = 0,
   if (shadow && e > 0.004) stage.text(place.t(dx * e + from * e * 0.32, dy * e + from * e * 0.5, 0.5), words, { size, ...o, deep: 0, color: "#b79bc2", blur: 26, a: 0.5 * k, print: true });
   stage.text(p, words, { size, ...o, a: clamp(k * 5) });
 }
+/** The colour that filled the frame opens like an eye, and the next place is behind it. */
+export function iris(stage, colour, t, seconds = 0.36, x = 0, y = 0) {
+  if (t >= seconds) return;
+  stage.flatten();
+  stage.box(at(0), 2200, 1300, 0, colour, { clip: [[x, y, 1450 * clamp(t / seconds) ** 1.6 + 0.01, -1]] });
+}
 /** Coloured light lying on the paper. */
 export const glow = (stage, x, y, r, color, a = 0.12) => stage.disc(at(x, y, 0), r, color, { blur: r * 0.85, a });
 export { INK, LINE, YOURS };

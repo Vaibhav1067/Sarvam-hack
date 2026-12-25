@@ -2,7 +2,7 @@
 import {
   GREEN, INK, LINE, ORANGE, ORCHID, PINK, SOFT, WHITE, YOURS, Place, at, back, clamp, into, io, lerp, out, rand, seg, soft, wobble, world,
 } from "../stage.js";
-import { LANGUAGES, aim, dadi, fly, glow, phone, slam, stand, tag } from "./parts.js";
+import { LANGUAGES, aim, dadi, fly, glow, phone, slam, stand, iris, tag } from "./parts.js";
 
 const COLOURS = [PINK, ORANGE, ORCHID, GREEN, PINK, ORANGE, ORCHID];
 
@@ -33,6 +33,7 @@ function languages(stage, t) {
   stage.disc(base.t(0, 0, -40), 236 * back(seg(t, 0.45, 1.1), 1.2) * (1 + leave * 9), YOURS);
   slam(stage, base.t(0, -44, 60), "11 languages", seg(t, 0.95, 1.3), { size: 116, deep: 20, side: "#a4521f", from: 700, shadow: 0 });
   slam(stage, base.t(0, 62, 60), "One family", seg(t, 1.25, 1.55), { size: 80, from: 600, shadow: 0 });
+  iris(stage, YOURS, t, 0.34);
 }
 
 // ---- 28.5, a letter from long ago ------------------------------------------------------------------------
@@ -59,12 +60,13 @@ function letter(stage, t) {
     if (seg(t, 0.55 + i * 0.12, 0.8 + i * 0.12) <= 0) return;
     const look = { align: "left", a: seg(t, 0.5 + i * 0.12, 0.7 + i * 0.12) };
     stage.text(words, hers, { size: 128, ...look, clip: [[...clip, -1]] });
-    if (over > 0) stage.text(words, yours, { size: [76, 100, 100][i], ...look, clip: [[...clip, 1]] });
+    if (over > 0) stage.text(words, yours, { size: [70, 98, 98][i], ...look, clip: [[...clip, 1]] });
   });
   if (over > 0) { const lid = sheet.t(cx, cy, rise + 3); stage.shade(at(0), lid, r * 2, r * 2, r, YOURS, { a: 0.3 }); stage.disc(lid, r, YOURS, { sheen: 0.06 }); }
   stand(stage, at(-92, -236, 4), "Old letters,", seg(t, 0.35, 0.6), { size: 92, align: "left" });
   stand(stage, at(-92, -130, 4), "read aloud.", seg(t, 0.5, 0.75), { size: 92, align: "left" });
   tag(stage, at(-130, 330, 60), "Document AI reads the page", PINK, seg(t, 1.25, 1.5), 34);
+  iris(stage, YOURS, t, 0.32);
   if (leave > 0) { stage.flatten(); stage.box(at(lerp(-400, 0, leave), 0), 2700 * leave, 2700 * leave, 1350, INK); }
 }
 

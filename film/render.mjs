@@ -3,7 +3,7 @@
  *
  *   node film/render.mjs out.mp4 [--from 0] [--to 44] [--scale 1] [--fps 30] [--samples 20] [--sound file.wav]
  *   node film/render.mjs --still 7.5 out.png
- *   node film/render.mjs --sheet out.jpg [--every 1] [--columns 6]
+ *   node film/render.mjs --sheet out.jpg [--every 1] [--columns 6] [--at 1.2,3.4]
  */
 import { spawn } from "node:child_process";
 import { createReadStream, existsSync } from "node:fs";
@@ -15,7 +15,7 @@ import { openChrome } from "./chrome.mjs";
 
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
-  options: Object.fromEntries(["from", "to", "scale", "fps", "samples", "sound", "still", "sheet", "every", "columns", "crf"].map((k) => [k, { type: "string" }])),
+  options: Object.fromEntries(["from", "to", "scale", "fps", "samples", "sound", "still", "sheet", "every", "columns", "crf", "at"].map((k) => [k, { type: "string" }])),
 });
 const root = fileURLToPath(new URL(".", import.meta.url));
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".woff2": "font/woff2" };
@@ -54,7 +54,7 @@ let times, target, output;
 if (o.still !== undefined) {
   times = [Number(o.still)]; target = positionals[0]; output = ["-frames:v", "1"];
 } else if (o.sheet !== undefined) {
-  times = Array.from({ length: Math.ceil((to - from) / every) }, (_, i) => from + (i + 0.5) * every);
+  times = o.at ? o.at.split(",").map(Number) : Array.from({ length: Math.ceil((to - from) / every) }, (_, i) => from + (i + 0.5) * every);
   const columns = Number(o.columns ?? 6);
   target = o.sheet; output = ["-vf", `vflip,tile=${columns}x${Math.ceil(times.length / columns)}:padding=6:color=gray`, "-frames:v", "1", "-q:v", "3"];
 } else {

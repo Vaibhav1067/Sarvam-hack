@@ -5,8 +5,8 @@
     "voice": "roopa_hi_companion",
     "text": "आज मैंने आम का अचार डाला है। बिल्कुल वैसा, जैसा तुम्हारे दादाजी को पसंद था।",
     "english": "Today I made mango pickle, just the way your grandfather liked it.",
-    "atSeconds": 0.3,
-    "maxSeconds": 5.4
+    "atSeconds": 0.02,
+    "seconds": 4.85
   },
   {
     "id": "asha-pickle-ta",
@@ -14,8 +14,8 @@
     "voice": "meenakshi_ta_narration",
     "text": "இன்று நான் மாங்காய் ஊறுகாய் போட்டேன். உங்கள் தாத்தாவுக்குப் பிடித்த மாதிரியே.",
     "english": "Today I made mango pickle, just the way your grandfather liked it.",
-    "atSeconds": 9.4,
-    "maxSeconds": 6.2
+    "atSeconds": 7.0,
+    "seconds": 4.36
   },
   {
     "id": "kavin-salt-ta",
@@ -23,8 +23,8 @@
     "voice": "vijay_ta_narration",
     "text": "கொஞ்சம் உப்பு அதிகம்!",
     "english": "A little too much salt!",
-    "atSeconds": 29.4,
-    "maxSeconds": 2.4
+    "atSeconds": 17.0,
+    "seconds": 1.44
   },
   {
     "id": "asha-khana-hi",
@@ -32,7 +32,7 @@
     "voice": "roopa_hi_companion",
     "text": "खाना खाया?",
     "english": "Have you eaten?",
-    "atSeconds": 39.2,
-    "maxSeconds": 1.8
+    "atSeconds": 37.75,
+    "seconds": 0.86
   }
 ]
