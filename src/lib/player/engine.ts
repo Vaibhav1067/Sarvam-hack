@@ -4,6 +4,7 @@
  * gain nodes. Framework free; usePlayer connects it to React.
  */
 import type { Episode, Segment } from "../contract";
+import { JINGLE_SECONDS, playJingle } from "./jingle";
 import { buildTimeline, clipWindow, gapSeconds, readingSeconds, type TimedPart } from "./timeline";
 import type { Player, PlayerState } from "./types";
 
@@ -27,6 +28,8 @@ type Clip = AudioBuffer | null;
 type Scheduled = TimedPart & { index: number; startAt: number };
 
 const TICK_MS = 100;
+/** A moment for the audio clock to start before the first sound is due. */
+const LEAD_S = 0.05;
 /** The position is reported in steps of at least this, so screens redraw gently. */
 const POSITION_STEP_MS = 200;
 
@@ -44,6 +47,7 @@ export class EpisodeEngine {
   private queued: Scheduled | null = null;
   private started = false;
   private ended = false;
+  private introPlayed = false;
   private ticker: ReturnType<typeof setInterval> | undefined;
   private snapshot: PlayerSnapshot;
 
@@ -66,12 +70,24 @@ export class EpisodeEngine {
     const resumed = context.resume();
     if (!this.started) {
       this.started = true;
-      void this.startFrom(this.index, context.currentTime);
+      void this.startFrom(this.index, this.playIntro(context));
+    } else if (this.ended) {
+      this.ended = false;
+      void this.startFrom(0, context.currentTime);
     }
     this.ticker ??= setInterval(this.tick, TICK_MS);
     this.emit();
     await resumed;
   };
+
+  /** Plays the jingle if it is due, and returns when the first part may begin. */
+  private playIntro(context: AudioContext): number {
+    if (this.introPlayed || this.index !== 0) return context.currentTime;
+    this.introPlayed = true;
+    const at = context.currentTime + LEAD_S;
+    playJingle(context, context.destination, at);
+    return at + JINGLE_SECONDS;
+  }
 
   // -------------------------------------------------------------------------
   // Loading

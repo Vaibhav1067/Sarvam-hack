@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { JINGLE_SECONDS } from "@/lib/player/jingle";
 import { rig } from "./fakes/rig";
 
 beforeEach(() => {
@@ -89,5 +90,32 @@ describe("EpisodeEngine playing through", () => {
     await show.run(2);
     expect(listener.mock.calls.length).toBeGreaterThanOrEqual(8);
     expect(listener.mock.calls.length).toBeLessThanOrEqual(10);
+  });
+});
+
+describe("EpisodeEngine opening jingle", () => {
+  const notes = (show: ReturnType<typeof rig>) => show.context.oscillators.length;
+
+  it("plays the jingle before the first part", async () => {
+    const show = rig(three);
+    await show.engine.play();
+    expect(notes(show)).toBeGreaterThan(0);
+    await show.run(2);
+    expect(show.context.playing()).toEqual([]);
+    await show.run(1);
+    expect(show.context.playing()).toEqual(["welcome"]);
+    expect(show.context.sources[0]!.startedAt).toBeGreaterThanOrEqual(JINGLE_SECONDS);
+    expect(show.engine.getSnapshot().positionMs).toBeLessThan(500);
+  });
+
+  it("plays it only once, however often play is tapped or the show is replayed", async () => {
+    const show = rig(three);
+    await show.begin();
+    const once = notes(show);
+    await show.engine.play();
+    await show.until(() => show.state() === "ended");
+    await show.begin();
+    expect(notes(show)).toBe(once);
+    expect(show.context.playing()).toEqual(["welcome"]);
   });
 });
