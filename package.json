@@ -21,6 +21,7 @@
     "node": ">=22"
   },
   "dependencies": {
+    "@sarvam/voice-agents-sdk": "^0.0.42",
     "@supabase/supabase-js": "^2.121.0",
     "next": "^16.5.3",
     "react": "^19.3.1",
@@ -44,5 +45,12 @@
     "tsx": "^4.23.16",
     "typescript": "~6.0",
     "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@sarvam/voice-agents-sdk": {
+      "node": "npm:server-only@0.0.1",
+      "speaker": "npm:server-only@0.0.1",
+      "node-record-lpcm16": "npm:server-only@0.0.1"
+    }
   }
 }
