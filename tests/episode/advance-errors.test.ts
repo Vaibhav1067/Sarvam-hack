@@ -183,3 +183,28 @@ describe("trying failed pieces again", () => {
     expect(await retriesCounted()).toBe(0);
   });
 });
+
+describe("several devices asking to try again at once", () => {
+  it("are all answered, and the piece is made once", async () => {
+    const { dadi, appa, id } = await finishedWithFailures(/^\[ta\] आज/);
+    const responses = await Promise.all([retry(dadi, id), retry(appa, id), retry(dadi, id)]);
+    expect(responses.map((r) => r.status)).toEqual([200, 200, 200]);
+    expect(await finish(dadi, id)).toMatchObject({ status: "ready", done: 14 });
+    expect(callsTo(world, "/text-to-speech")).toHaveLength(1);
+  });
+
+  it("do not mistake the episode one of them just reopened for another one", async () => {
+    const { dadi, id } = await finishedWithFailures(/^\[ta\] आज/);
+    // Another device reopens it just after this request has read it as finished.
+    const handle = world.supabase.handle;
+    let isFirst = true;
+    vi.spyOn(world.supabase, "handle").mockImplementation(async (request) => {
+      if (isFirst && request.method === "GET" && request.url.includes("/episode_segments")) {
+        isFirst = false;
+        await world.db.query("update episodes set status = 'voicing' where id = $1", [id]);
+      }
+      return handle(request);
+    });
+    expect((await retry(dadi, id)).status).toBe(200);
+  });
+});

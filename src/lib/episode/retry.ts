@@ -19,7 +19,9 @@ export async function retryFailed(episode: EpisodeRow): Promise<EpisodeRow> {
   const isNeeded = segments.some((s) => s.status === "failed" || (isFinished && s.status !== "ready"));
   if (!isNeeded) return episode;
 
-  if (isFinished && (await findUnfinishedEpisode(episode.family_id))) throw new ApiProblem("conflict", BUSY);
+  const running = isFinished ? await findUnfinishedEpisode(episode.family_id) : null;
+  // It can be this very episode, when another device has just reopened it.
+  if (running && running.id !== episode.id) throw new ApiProblem("conflict", BUSY);
   await limit("retryByFamily", episode.family_id);
 
   // Pieces first: while the episode still looks finished, nobody else touches them.
