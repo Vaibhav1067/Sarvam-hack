@@ -1,17 +1,15 @@
-// Two voices that come together while something is on its way. Still, they already overlap.
-const meet = "@keyframes meet { 0%, 100% { translate: -45% 0 } 50% { translate: 20% 0 } }";
-const circle = "size-6 rounded-full mix-blend-multiply";
+import { Sparrow } from "./Sparrow";
+
+// The sparrow hops while something is on its way. Without motion it sits still.
+const hop = "@keyframes hop { 0%, 55%, 100% { translate: 0 0; rotate: 0deg } 25% { translate: 0 -35%; rotate: -8deg } }";
 
 export function Loading({ children = "One moment" }: { children?: React.ReactNode }) {
   return (
     <p role="status" className="flex items-center gap-4 py-6 text-ink-soft">
-      <style href="ghar-meet" precedence="default">
-        {meet}
+      <style href="ghar-hop" precedence="default">
+        {hop}
       </style>
-      <span aria-hidden className="isolate flex shrink-0 pr-1 pl-2">
-        <span className={`${circle} animate-[meet_1.6s_ease-in-out_infinite] bg-pink`} />
-        <span className={`${circle} -ml-2.5 bg-yours`} />
-      </span>
+      <Sparrow className="h-8 w-10 shrink-0 motion-safe:animate-[hop_0.9s_ease-in-out_infinite]" />
       {children}
     </p>
   );
