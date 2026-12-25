@@ -4,6 +4,7 @@
  * gain nodes. Framework free; usePlayer connects it to React.
  */
 import type { Episode, Segment } from "../contract";
+import { readLevel } from "../recorder/level";
 import { JINGLE_SECONDS, playJingle } from "./jingle";
 import { buildTimeline, clipWindow, gapSeconds, readingSeconds, type TimedPart } from "./timeline";
 import type { Player, PlayerState } from "./types";
@@ -41,6 +42,8 @@ export class EpisodeEngine {
   private readonly options: EngineOptions;
   private episode: Episode;
   private context: AudioContext | null = null;
+  /** Everything audible passes through here on its way to the speaker. */
+  private output: AnalyserNode | null = null;
   private readonly listeners = new Set<() => void>();
 
   private readonly clips = new Map<number, Promise<Clip>>();
@@ -82,6 +85,8 @@ export class EpisodeEngine {
 
   getSnapshot = (): PlayerSnapshot => this.snapshot;
 
+  getLevel = (): number => (this.output && this.state() === "playing" ? readLevel(this.output) : 0);
+
   /** Call from a tap: the first one creates the audio context, which browsers require. */
   play = async (): Promise<void> => {
     const context = this.open();
@@ -111,7 +116,7 @@ export class EpisodeEngine {
     if (this.introPlayed || this.index !== 0) return context.currentTime;
     this.introPlayed = true;
     const at = context.currentTime + LEAD_S;
-    this.intro = playJingle(context, context.destination, at);
+    this.intro = playJingle(context, this.output!, at);
     return at + JINGLE_SECONDS;
   }
 
@@ -123,6 +128,9 @@ export class EpisodeEngine {
     if (!this.context) {
       this.context = this.options.createContext();
       this.context.onstatechange = () => this.contextChanged();
+      this.output = this.context.createAnalyser();
+      this.output.fftSize = 256;
+      this.output.connect(this.context.destination);
     }
     return this.context;
   }
@@ -307,7 +315,7 @@ export class EpisodeEngine {
       const source = context.createBufferSource();
       const volume = context.createGain();
       source.buffer = clip;
-      source.connect(volume).connect(context.destination);
+      source.connect(volume).connect(this.output!);
       if (fadeIn) {
         volume.gain.setValueAtTime(0, startAt);
         volume.gain.linearRampToValueAtTime(1, startAt + FADE_IN_S);

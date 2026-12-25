@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JINGLE_SECONDS } from "@/lib/player/jingle";
-import type { FakeGain, FakeSource } from "./fakes/audioContext";
+import { FakeAnalyser, type FakeGain, type FakeSource } from "./fakes/audioContext";
 import { rig } from "./fakes/rig";
 import { makeEpisode, url } from "./fakes/show";
 
@@ -599,5 +599,27 @@ describe("EpisodeEngine and the iPhone silent switch", () => {
     audioSession.type = "auto";
     await show.engine.play();
     expect(audioSession.type).toBe("playback");
+  });
+});
+
+describe("EpisodeEngine loudness", () => {
+  it("is read from everything that reaches the speaker", async () => {
+    const show = rig(three);
+    expect(show.engine.getLevel()).toBe(0);
+    await show.begin();
+    expect(show.engine.getLevel()).toBeGreaterThan(0);
+
+    const [voice] = show.context.sources;
+    const volume = voice!.outputs[0] as FakeGain;
+    const meter = volume.outputs[0] as FakeAnalyser;
+    expect(meter).toBeInstanceOf(FakeAnalyser);
+    expect(meter.outputs).toEqual([show.context.destination]);
+  });
+
+  it("is zero when nothing is playing", async () => {
+    const show = rig(three);
+    await show.begin();
+    show.engine.pause();
+    expect(show.engine.getLevel()).toBe(0);
   });
 });
