@@ -2,7 +2,7 @@
 import {
   GREEN, INK, LINE, ORANGE, ORCHID, PINK, SOFT, WHITE, YOURS, Place, at, back, clamp, into, io, lerp, out, rand, seg, soft, wobble, world,
 } from "../stage.js";
-import { LANGUAGES, aim, dadi, fly, glow, person, phone, slam, stand, iris, tag } from "./parts.js";
+import { LANGUAGES, aim, dadi, fly, glow, person, phone, slam, stand, iris, tag, rush } from "./parts.js";
 
 const RED = "#ff4818"; // Pink printed over yellow.
 const cover = (stage, colour, a) => { if (a > 0) { stage.flatten(); stage.box(at(0), 2200, 1300, 0, colour, { a: clamp(a) }); } };
@@ -13,11 +13,16 @@ const VOICES = [
   [97.5, 153.2, 89.7, PINK, 0], [230.1, 118.1, 70.2, YOURS, 1], [214.5, 242.9, 81.9, ORANGE, 2], [339.3, 161, 60.4, GREEN, 3], [109.2, 301.4, 64.4, ORCHID, 4],
   [335.4, 266.4, 60.4, YOURS, 5], [23.4, 266.3, 42.9, PINK, 6], [214.5, 359.9, 42.9, PINK, 7], [314, 356, 52.6, ORCHID, 8], [39, 363.9, 44.9, YOURS, 9],
 ];
-/** More voices than fit on the page: where they fly to around the name, how high, how large. */
-const AROUND = [[-790, -400, 260, 104, PINK, 2], [-500, -330, 90, 62, ORCHID, 6], [-250, -440, 420, 92, YOURS, 4], [60, -330, 150, 78, ORANGE, 9], [-880, 420, 330, 96, ORANGE, 5], [-560, 400, 120, 74, PINK, 3], [-250, 470, 520, 100, ORCHID, 0], [90, 380, 200, 84, GREEN, 8], [-60, -150, 900, 64, PINK, 7], [-900, -120, 700, 70, YOURS, 10]];
+/**
+ * Where the circles stand while they say hello: x, y and radius as seen in the frame, and how near they are.
+ * None of them stands on the name, on the lines under it or on the words of the page.
+ */
+const OPEN = [[-800, -385, 128, 560], [-565, -455, 88, 260], [-335, -350, 112, 380], [-95, -440, 96, 700], [120, -335, 88, 420], [310, -455, 84, 640], [560, -225, 62, 300], [735, -120, 60, 260], [770, -330, 84, 420], [884, -215, 56, 340]];
+/** More voices, which rise from below: x, y, radius, nearness, colour, language. */
+const BELOW = [[-838, 392, 104, 330, ORANGE, 5], [-650, 372, 72, 120, PINK, 3], [-420, 418, 96, 420, ORCHID, 0], [-170, 402, 104, 520, YOURS, 7], [75, 392, 86, 200, GREEN, 8], [292, 438, 92, 460, ORANGE, 2], [286, 150, 62, 150, PINK, 10]];
 function home(stage, t) {
   const leave = into(seg(t, 2.92, 3.5)), k = 1.02;
-  const place = at(590, 0, 330).ry(lerp(-30, -17, soft(seg(t, 0, 3)))).rx(5).rz(lerp(5, 2, soft(seg(t, 0, 3))));
+  const tilt = [lerp(-30, -17, soft(seg(t, 0, 3))), 5, lerp(5, 2, soft(seg(t, 0, 3)))], place = at(590, 0, 330).ry(tilt[0]).rx(tilt[1]).rz(tilt[2]);
   const screen = place.s(k).t(-195, -422, 1.2), near = screen.at(177, 132), dadiAt = screen.at(97.5, 153), e = out(seg(t, 0, 1.25));
   stage.cam({
     ...aim(fly(fly([...near, 20], [0, 0, 0, 2300 - t * 45], e), [...dadiAt, 50], leave)),
@@ -33,82 +38,84 @@ function home(stage, t) {
   stand(stage, at(-858, 122, 2), "Your family's own radio show,", seg(t, 1.05, 1.35), { size: 66, align: "left", weight: 700 });
   stand(stage, at(-858, 204, 2), "in everyone's language.", seg(t, 1.35, 1.65), { size: 66, align: "left", weight: 700 });
   phone(stage, place, k, "home");
-  AROUND.forEach(([x, y, z, r, colour, language], i) => {
-    const open = out(seg(t, 0.25 + i * 0.03, 1.05 + i * 0.05)) * (1 - io(seg(t, 2.3 + i * 0.02, 2.95))), from = screen.at(195, 240, 2), sway = Math.sin(t * 1.7 + i * 1.9);
-    if (open <= 0.01) return;
-    const p = at(lerp(from[0], x, open), lerp(from[1], y, open) + sway * 16, lerp(from[2], z, open) + Math.sin(Math.PI * open) * 260).rz(sway * 8).ry(sway * 14), note = 1.05 + (i % 4) * 0.3;
-    const hop = 1 + 0.14 * Math.exp(-Math.max(0, t - note) * 7) * (t > note), words = LANGUAGES[language][1];
-    stage.float(world, p.s(hop * lerp(0.3, 1, open)), r, colour, { sheen: 0.07 });
-    stage.text(p.t(0, 0, 1).s(hop * lerp(0.3, 1, open)), words, { size: Math.min(r * 0.6, (r * 166) / stage.wide(words, { size: 100 })), weight: 700, lh: 1.15, ink: !words.includes("\n") });
+  const seen = (x, y, z) => { const k = 1 - z / 2230; return [x * k, y * k, z]; };
+  BELOW.forEach(([x, y, r, z, colour, language], i) => {
+    const come = back(seg(t, 0.3 + i * 0.05, 0.8 + i * 0.05), 1.3), go = into(seg(t, 2.45 + i * 0.03, 2.85 + i * 0.03)), sway = Math.sin(t * 1.7 + i * 1.9);
+    if (come <= 0 || go >= 1) return;
+    const [wx, wy, wz] = seen(x, y + (1 - come + go) * 620 + sway * 10, z), note = 1.05 + (i % 4) * 0.3, words = LANGUAGES[language][1], own = r * (1 - z / 2230);
+    const p = at(wx, wy, wz).rz(sway * 7).ry(sway * 12).s(1 + 0.1 * Math.exp(-Math.max(0, t - note) * 7) * (t > note));
+    stage.float(world, p, own, colour, { sheen: 0.07 });
+    stage.text(p.t(0, 0, 1), words, { size: Math.min(own * 0.6, (own * 166) / stage.wide(words, { size: 100 })), weight: 700, lh: 1.15, ink: !words.includes("\n") });
   });
   // The circles burst out of the screen, say hello on the four notes, and go back in.
   VOICES.forEach(([x, y, r, colour, language], i) => {
-    const open = out(seg(t, 0.12 + i * 0.015, 0.95 + i * 0.03)) * (1 - io(seg(t, 2.35 + i * 0.03, 2.95))), wander = Math.sin(t * 1.9 + i * 2.1);
-    const spread = 1 + open * 2.1, z = open * [620, 260, 380, 900, 480, 980, 760, 220, 300, 640][i] + 1.5, note = 1.05 + (i % 4) * 0.3, hello = t > note && t < 2.5;
-    const flip = Math.abs(Math.cos(Math.PI * (seg(t, note - 0.09, note + 0.09) + seg(t, 2.42, 2.58)))), hop = 1 + 0.13 * Math.exp(-Math.max(0, t - note) * 7) * (t > note);
-    const place = at(195 + (x - 195) * spread - open * (150 + 30 * Math.sin(t * 1.1 + i)), 240 + (y - 240) * (1 + open * 1.5) + wander * 26 * open, z).rz(wander * 7 * open).ry(open * wander * 16);
-    stage.shade(screen, place, r * 2, r * 2, r, colour, { a: 0.36 * open });
-    const own = new Place(screen.m).by(place.m).s(hop);
-    stage.disc(own, r, colour, { sheen: 0.07 * open });
+    const open = out(seg(t, 0.12 + i * 0.015, 0.85 + i * 0.03)) * (1 - io(seg(t, 2.4 + i * 0.025, 2.92))), wander = Math.sin(t * 1.9 + i * 2.1), note = 1.05 + (i % 4) * 0.3, hello = t > note && t < 2.5;
+    const flip = Math.abs(Math.cos(Math.PI * (seg(t, note - 0.09, note + 0.09) + seg(t, 2.42, 2.58)))), hop = 1 + 0.1 * Math.exp(-Math.max(0, t - note) * 7) * (t > note);
+    const [ax, ay, ar, az] = OPEN[i], from = screen.at(x, y, 1.5), to = seen(ax, ay + wander * 12, az), own = lerp(r * k, ar * (1 - az / 2230), open);
+    const p = at(lerp(from[0], to[0], open), lerp(from[1], to[1], open) - Math.sin(Math.PI * open) * 60, lerp(from[2], to[2], open)).rz(lerp(tilt[2], wander * 7, open)).ry(lerp(tilt[0], wander * 14, open)).rx(5 * (1 - open)).s(hop);
+    if (open > 0.02) stage.shade(world, p, own * 2, own * 2, own, colour, { a: 0.34 * open });
+    stage.disc(p, own, colour, { sheen: 0.07 * open });
     const [letter, greeting] = LANGUAGES[language], word = hello ? greeting : letter;
-    const size = hello ? Math.min(r * 0.62, (r * 1.62 * 100) / stage.wide(greeting, { size: 100 })) : r * 0.98;
-    stage.text(own.t(0, 0, 1).s(1, flip), word, { size, weight: 700, ink: true, lh: 1.1 });
+    stage.text(p.t(0, 0, 1).s(1, flip), word, { size: hello ? Math.min(own * 0.62, (own * 162) / stage.wide(greeting, { size: 100 })) : own * 0.98, weight: 700, ink: true, lh: 1.1 });
   });
+  rush(stage, t, [YOURS, PINK, "#ff7a1a"]);
 }
 
 // ---- 14, the family room -------------------------------------------------------------------------
 const ROOM = [[78.4, PINK, "अ", "अचार", "pickle"], [195, ORANGE, "அ", "", ""], [311.7, ORCHID, "A", "a mango tree", ""]];
 function room(stage, t) {
-  const k = 2.6, lean = 57, dive = into(seg(t, 1.4, 2)), e = out(seg(t, 0, 0.85)), flat = Math.max(1 - e, dive);
+  const k = 2.6, lean = 57, dive = into(seg(t, 1.92, 2.5)), e = out(seg(t, 0, 0.8)), flat = Math.max(1 - e, dive);
   const place = at(0, 130, 0).rx(lean), screen = place.s(k).t(-195, -422, 1.2), p = (x, y, z = 2) => new Place(screen.m).by(at(x, y, z).m);
   stage.cam({
-    ...aim(fly(fly([...screen.at(78.4, 197), 170], [40 * t, -250, -330, 1560 - t * 60], e), [...screen.at(195, 197), 150], dive)),
+    ...aim(fly(fly([...screen.at(78.4, 197), 170], [30 * t, -62, -330, 2010 - t * 50], e), [...screen.at(195, 197), 150], dive)),
     yaw: lerp((5 - t * 6) * e, 0, dive), pitch: -lean * flat, roll: lerp(-14, 2.5 - t * 2, e) * (1 - dive), aperture: 7 * (1 - flat) + 2,
   });
   glow(stage, -1100, -700, 1200, ORCHID, 0.2); glow(stage, 1100, 300, 1200, ORANGE, 0.16);
   // The headline stands on the horizon, behind the phone.
   const far = at(0, -600, -1080);
   stand(stage, far, "Everyone leaves one voice note.", seg(t, 0.28, 0.62), { size: 126, deep: 16, side: PINK });
-  phone(stage, place, k, "room-dadi", { next: "room-you", turn: seg(t, 1.0, 1.1), ground: 0.3 });
+  const full = t > 1.3;
+  phone(stage, place, k, full ? "room-you" : "room-dadi", { next: full ? "room-full" : "room-you", turn: full ? seg(t, 1.5, 1.6) : seg(t, 0.85, 0.95), ground: 0.3 });
   ROOM.forEach(([x, colour, letter], i) => {
-    const lands = [0.42, 9, 1.0][i], fall = i === 0 && t < 0.02 ? 1 : seg(t, lands - 0.46, lands), sit = 1 + wobble(t - lands, 26, 8) * 0.09;
+    const lands = [0.42, 1.5, 0.86][i], fall = i === 0 && t < 0.02 ? 1 : seg(t, lands - 0.46, lands), sit = 1 + wobble(t - lands, 26, 8) * 0.09;
     const up = i === 0 ? Math.sin(Math.PI * fall) * 130 : (1 - fall ** 2) * 420, roll = i === 0 ? 360 * io(fall) : (1 - fall) * 100;
-    if (i > 0 && fall < 1) { stage.ring(p(x, 197), 66.5 * (i === 1 ? 1 + Math.sin(t * 12) * 0.025 : 1), 6, colour); stage.text(p(x, 197), letter, { size: 56, weight: 700, color: SOFT, ink: true }); }
-    if (i === 1 || fall <= 0) return;
+    if (i > 0 && fall < 1) { stage.ring(p(x, 197), 66.5 * (i === 1 ? 1 + Math.sin(t * 12) * 0.03 : 1), 6, colour); stage.text(p(x, 197), letter, { size: 56, weight: 700, color: SOFT, ink: true }); }
+    if (fall <= 0) return;
     const coin = at(x, 197, up + 1).rx(-roll).s(sit);
     stage.shade(screen, coin, 133, 133, 66.5, colour, { a: 0.4 });
     stage.disc(new Place(screen.m).by(coin.m), 66.5, colour, { sheen: 0.06 });
     stage.text(new Place(screen.m).by(coin.t(0, 0, 1).m), letter, { size: 56, weight: 700, ink: true });
   });
-  // What they said stands up like a pop-up book.
-  for (const [x, words, from, colour, size] of [[195, "", 0.6, WHITE, 38], [78.4, "अचार", 0.44, PINK, 38], [311.7, "mango tree", 1.02, ORCHID, 27]]) {
+  // What they said stands beside the phone, so that nothing on the page is covered.
+  for (const [x, words, from, colour, size] of [[-62, "अचार", 0.5, PINK, 36], [452, "mango\ntree", 0.94, ORCHID, 27]]) {
     const up = back(seg(t, from, from + 0.28), 1.5);
     if (up <= 0) continue;
-    const card = p(x, 126, 3).rx(-lean * up).t(0, -26), wide = words ? Math.max(134, stage.wide(words, { size }) + 30) : 106;
-    stage.box(card.t(0, 0, -3), wide, 52, 26, INK); stage.box(card, wide, 52, 26, colour);
-    // Three dots: he has not said anything yet.
-    if (!words) for (let i = -1; i <= 1; i++) stage.disc(card.t(i * 18, -5 * Math.max(0, Math.sin(t * 11 - i)), 0.5), 5.5, ORANGE, { print: false });
-    else stage.text(card.t(0, 0, 0.5), words, { size, print: false });
+    const high = words.includes("\n") ? 74 : 56, card = p(x, 232, 3).rx(-lean * up).t(0, -high / 2), wide = stage.wide(words.split("\n")[0], { size }) + 32;
+    stage.box(card.t(0, 0, -3), wide, high, 24, INK); stage.box(card, wide, high, 24, colour);
+    stage.text(card.t(0, 0, 0.5), words, { size, print: false, lh: 1.05 });
   }
-  if (dive > 0.3) stage.disc(p(195, 197, 3), 66.5 * out(seg(t, 1.72, 1.96)), ORANGE);
-  cover(stage, ORANGE, seg(t, 1.93, 1.99));
+  // His circle was the empty one. When it lands, the whole page rings.
+  for (let i = 0; i < 3; i++) { const age = t - 1.5 - i * 0.1; if (age > 0) stage.ring(p(195, 197, 1), 66.5 + age * 330, 7, ORANGE, { a: 0.8 * Math.exp(-age * 4) }); }
+  if (dive > 0.3) stage.disc(p(195, 197, 3), 66.5 * out(seg(t, 2.22, 2.46)), ORANGE);
+  cover(stage, ORANGE, seg(t, 2.43, 2.49));
 }
 
 // ---- 16, recording: his page on orange paper, and too much salt --------------------------------------
 const GRAINS = Array.from({ length: 420 }, (_, i) => ({ x: rand(i) * 2300 - 1150, z: rand(i + 500) * 1300 - 60, late: rand(i + 900) * 1.5, spin: rand(i + 1300) * 700, size: 10 + rand(i + 1700) * 18 }));
-function record(stage, t) {
+function record(stage, late) {
+  const t = late + 0.5; // It starts half a second in: the room before it needs the time.
   stage.paper(ORANGE);
-  const k = 1.0, e = out(seg(t, 0, 0.75)), leave = into(seg(t, 2.55, 3)), going = seg(t, 0.5, 0.62), level = stage.level("salt", t + 16);
+  const k = 1.0, e = out(seg(t, 0.5, 1.1)), leave = into(seg(t, 2.55, 3)), going = seg(t, 0.75, 0.85), level = stage.level("salt", t + 16);
   const place = at(lerp(-40, -590, back(seg(t, 0.86, 1.2), 1.1)), 0, 300).ry(lerp(26, 15, soft(t / 3))).rx(lerp(10, 3, soft(t / 3))).rz(-4 - 6 * (wobble(t - 1.1, 24, 6) + wobble(t - 1.52, 24, 6) + 1.4 * wobble(t - 1.92, 24, 6))), screen = place.s(k).t(-195, -422, 1.2), mic = screen.at(195, 396);
   stage.cam({ ...aim(fly([...mic, 70], [0, 0, 0, 2230 - t * 50], e)), yaw: lerp(-15, 4, e) - t * 2, pitch: lerp(-3, 1, e), aperture: 10 * e });
   glow(stage, 700, -500, 1000, YOURS, 0.5); glow(stage, -900, 600, 900, PINK, 0.35);
   // The voice leaves the phone and runs across the paper.
   for (let i = 0; i < 9; i++) {
-    const born = 0.52 + i * 0.25, age = t - born;
+    const born = 0.78 + i * 0.24, age = t - born;
     if (age > 0) stage.ring(at(mic[0], mic[1], 1), 160 + age * 900, 46 * Math.exp(-age * 0.4), "#ff5a3a", { a: 0.8 * Math.exp(-age * 1.5) });
   }
   phone(stage, place, k, "record", { next: "recording", turn: going, tint: "#a03a2a" });
-  const lift = 60 * going + level * 60, own = new Place(screen.m).by(at(195, 395.9).m), press = 1 - 0.1 * Math.sin(Math.PI * seg(t, 0.42, 0.62));
+  const lift = 60 * going + level * 60, own = new Place(screen.m).by(at(195, 395.9).m), press = 1 - 0.1 * Math.sin(Math.PI * seg(t, 0.66, 0.86));
   if (going > 0) {
     stage.disc(own.t(0, 0, 1), 112 * (1.12 + level * 0.34 + 0.05 * Math.sin(t * 9)), ORANGE, { a: 0.2 * going });
     stage.disc(own.t(0, 0, 2), 112 * (1.07 + level * 0.18), ORANGE, { a: 0.45 * going });
@@ -124,7 +131,7 @@ function record(stage, t) {
   stage.text(disc.t(0, going > 0.5 ? 34 : 34, 1), going > 0.5 ? "Stop" : "Record", { size: 30 });
   if (going > 0) {
     // The seconds roll like an old counter.
-    const left = 30 - Math.max(0, t - 0.55), whole = Math.ceil(left), roll = back(seg(whole - left, 0, 0.25)), p = new Place(screen.m).by(at(170, 201, 2).m);
+    const left = 30 - Math.max(0, t - 0.77), whole = Math.ceil(left), roll = back(seg(whole - left, 0, 0.25)), p = new Place(screen.m).by(at(170, 201, 2).m);
     for (const [n, y] of [[whole, (1 - roll) * -70], [whole + 1, roll * 70]]) if (n <= 30) stage.text(p.t(0, y), String(n), { size: 72, align: "right", rect: [-200, -38 - y, 20, 40 - y], a: going });
     stage.text(p.t(11, 15), "seconds left", { size: 24, weight: 600, align: "left", a: going });
   }
@@ -166,7 +173,7 @@ function making(stage, t) {
     stage.text(new Place(screen.m).by(spot.t(0, 0, 1).m), letter, { size: r * 0.64 * 1.1, weight: 700, ink: true });
   });
   stage.text(p(195, 298.9, 6 + 760 * open * 0), "அ", { size: 45 * (1 + open * 0.4), weight: 700, ink: true });
-  iris(stage, ORANGE, t, 0.4);
+  iris(stage, ORANGE, t, 0.3);
   // Captions belong to the frame, so they stay readable while the camera flies.
   stage.flatten();
   stand(stage, at(-850, -205), "It becomes", seg(t, 0.2, 0.45), { size: 108, align: "left" });
@@ -176,19 +183,28 @@ function making(stage, t) {
 }
 
 // ---- 22, the player: her voice, then your language ---------------------------------------------------
-const SAID = { hers: ["आज", "मैंने", "आम का", "अचार", "डाला है।"], yours: ["இன்று", "நான்", "மாங்காய்", "ஊறுகாய்", "போட்டேன்."] };
-/** Words on a ring around the phone. The half behind it is drawn first. */
-function ringOfWords(stage, t, words, turn, k0, size, side, behind) {
-  words.forEach((word, i) => {
-    const angle = turn + (i / words.length) * 360, depth = Math.cos((angle * Math.PI) / 180), k = seg(k0, i * 0.12, i * 0.12 + 0.45);
-    if (depth < 0 !== behind || k <= 0) return;
-    const p = at(0, 74, 230).rx(-9).rz(-7).ry(angle).t(0, 0, 690).ry(behind ? 180 : 0).s(lerp(0.4, 1, back(k)));
-    stage.text(p, word, { size, deep: 20, side, a: clamp(k * 4) * clamp((depth + 1.25) * 1.1) });
+/** What is said, and when, in seconds of this scene. */
+const HERS = [["आज मैंने", 0.12], ["आम का", 0.72], ["अचार", 1.0], ["डाला है।", 1.38]], YOU = [["இன்று நான்", 2.05], ["மாங்காய்", 2.42], ["ஊறுகாய்", 2.96], ["போட்டேன்.", 3.42]];
+/**
+ * Words on a ring that runs behind the phone. The one being spoken comes out on the right, nearest to us, and
+ * stands still. The one before it stands on the left. Everything is drawn before the phone, so it can never cover it.
+ */
+function ringOfWords(stage, t, words, side, a) {
+  const steps = [...words.map(([, spoken]) => spoken), ...(words === HERS ? [2.08] : [])];
+  const now = steps.reduce((sum, spoken) => sum + io(seg(t, spoken - 0.13, spoken + 0.05)), 0) - 1, R = 585, L = -640;
+  words.forEach(([word], i) => {
+    const s = now - i, sway = Math.sin(t * 2 + i) * 6, size = Math.min(200, 48500 / stage.wide(word, { size: 100 }));
+    if (s <= -1 || s >= 2 || a <= 0) return;
+    let p;
+    if (s < 0) p = at(lerp(R, 60, -s), lerp(40, -60, -s) + sway, lerp(150, -600, -s)).ry(-12 + 70 * s).s(lerp(1, 0.6, -s));
+    else if (s < 1) p = at(lerp(R, L, s), lerp(40, 190, s) + sway, lerp(150, 0, s) - Math.sin(Math.PI * s) * 520).ry(lerp(-12, 14, s) + Math.sin(Math.PI * s) * 60).rz(-4 * s).s(lerp(1, 0.72, s));
+    else p = at(lerp(L, -60, s - 1), lerp(190, 60, s - 1) + sway, lerp(0, -600, s - 1)).ry(14 + 70 * (s - 1)).rz(-4).s(0.72);
+    stage.text(p, word, { size, deep: 18, side, a: a * clamp((s + 1) * 6) * clamp((2 - s) * 6) });
   });
 }
 function player(stage, t) {
-  const k = 1.42, swap = 2.0, e = out(seg(t, 0, 0.75)), land = seg(t, swap - 0.45, swap + 0.06), yours = back(seg(t, swap - 0.05, swap + 0.4), 1.5), leave = into(seg(t, 3.5, 4));
-  const place = at(0, 150, 160).ry(lerp(-20, 13, soft(t / 3.6))).rx(6).rz(lerp(-5, 2, soft(t / 3.6))), screen = place.s(k).t(-195, -422, 1.2), p = (x, y, z = 1) => new Place(screen.m).by(at(x, y, z).m);
+  const k = 1.5, swap = 2.0, e = out(seg(t, 0, 0.75)), land = seg(t, swap - 0.45, swap + 0.06), yours = back(seg(t, swap - 0.05, swap + 0.4), 1.5), leave = into(seg(t, 3.5, 23 / 6));
+  const place = at(0, 112, 160).ry(lerp(-20, 13, soft(t / 3.6))).rx(4).rz(lerp(-4, 1.5, soft(t / 3.6))), screen = place.s(k).t(-195, -422, 1.2), p = (x, y, z = 1) => new Place(screen.m).by(at(x, y, z).m);
   const hers = stage.level("hers", t + 22), his = stage.level("yours", t + 22), talk = Math.max(hers, his), jolt = wobble(t - swap, 30, 7);
   const yx = lerp(351.2, 247.8, yours), end = screen.at(296, 317.7, 150);
   stage.cam({
@@ -196,23 +212,21 @@ function player(stage, t) {
     yaw: lerp(lerp(20, -5, e) + soft(t / 4) * 9, -13, leave), pitch: lerp(-6, 1, soft(t / 4)), roll: jolt * 0.8, aperture: 12 * (1 - leave),
   });
   glow(stage, -900, 200, 1000, PINK, 0.24); glow(stage, 850, 0, 1100, YOURS, 0.4 * seg(t, swap - 0.2, swap + 0.3));
-  const spin = -30 + t * 74, fresh = seg(t, 0.05, 1.0), after = seg(t, swap - 0.02, swap + 0.75), words = (behind) => {
-    if (t < swap) ringOfWords(stage, t, SAID.hers, spin, fresh, 150, PINK, behind);
-    else ringOfWords(stage, t, SAID.yours, spin, after, 118, YOURS, behind);
-  };
-  words(true);
+  // Hers leave as yours arrive. All of them pass behind the phone.
+  ringOfWords(stage, t, HERS, PINK, 1 - seg(t, 2.35, 2.5)); ringOfWords(stage, t, YOU, YOURS, 1 - seg(t, 3.68, 3.8));
   phone(stage, place, k, "player-real", { next: "player-yours", turn: seg(t, swap - 0.04, swap + 0.06) });
+  // A marker follows the line in the transcript.
+  const mark = (x0, x1, y, from, to, colour) => { const done = seg(t, from, to); if (done > 0) stage.box(p((x0 + lerp(x0, x1, done)) / 2, y, 1.5), (x1 - x0) * done, 27, 7, colour, { print: true, a: 0.5 * (1 - leave) }); };
+  if (t < swap) mark(16, 279, 574, 0.12, 1.92, "#ffc2da"); else { mark(16, 269, 573, 2.05, 2.94, "#ffe08a"); mark(16, 259, 604, 2.94, 3.72, "#ffe08a"); }
   const lift = lerp(20, 62, e) + talk * 26;
   dadi(stage, screen, at(lerp(195, 142.3, yours), 317.7, lift).rz(jolt * 5), 105.5 * (1 + talk * 0.04), { bun: out(seg(t, 0.35, 0.7)), late: hers - 0.4, squash: 0.05 - hers * 0.14, letterX: lerp(0, -46.4, yours), size: 0.72, shadow: 0.4 });
   // Yellow waits small at the edge, then sweeps past the camera and lands over her.
-  const sweep = Math.sin(Math.PI * land), flick = t > 3 ? Math.floor((t - 3) / 0.125) + 2 : 2, letter = LANGUAGES[flick % 10][0];
-  const flip = t > 3 ? Math.abs(Math.cos(Math.PI * (((t - 3) / 0.125) % 1))) ** 0.5 : 1;
+  const sweep = Math.sin(Math.PI * land);
   const yellow = at(yx + sweep * 170, 317.7 - sweep * 110, lift + 40 + sweep * 640).rz(-sweep * 60);
   person(stage, screen, yellow, lerp(44.3, 105.5 * (1 + his * 0.04), yours), YOURS, null, { shadow: 0.36 });
-  stage.text(new Place(screen.m).by(yellow.t(48.5 * yours, 0, 2).s(1, flip).m), letter, { size: lerp(32, 76, yours), weight: 700, ink: true, a: 1 - seg(t, 3.75, 3.9) });
-  words(false);
+  stage.text(new Place(screen.m).by(yellow.t(48.5 * yours, 0, 2).m), "அ", { size: lerp(32, 76, yours), weight: 700, ink: true, a: 1 - seg(t, 3.68, 3.8) });
   // Captions belong to the frame: hers on the left, yours on the right.
-  const gone = 1 - seg(t, 3.5, 3.7);
+  const gone = 1 - seg(t, 3.64, 3.78);
   stage.flatten();
   if (gone > 0) {
     stand(stage, at(-890, -400), "Her voice", seg(t, 0.15, 0.4) * gone, { size: 104, align: "left" }); stand(stage, at(-890, -286), "first.", seg(t, 0.28, 0.53) * gone, { size: 104, align: "left" });
@@ -221,15 +235,15 @@ function player(stage, t) {
     stand(stage, at(674, -398), "Then your", k0, { size: 96 }); stand(stage, at(674, -292), "language.", k0, { size: 96 });
     stand(stage, at(-886, -186), "Today I made", seg(t, 0.5, 0.75) * gone, { size: 50, weight: 600, align: "left", color: SOFT }); stand(stage, at(-886, -128), "mango pickle.", seg(t, 0.58, 0.83) * gone, { size: 50, weight: 600, align: "left", color: SOFT });
   }
-  cover(stage, YOURS, seg(t, 3.92, 3.985));
-  iris(stage, YOURS, t, 0.3);
+  cover(stage, YOURS, seg(t, 3.77, 3.82));
+  iris(stage, YOURS, t, 0.26);
 }
 
 export const site = [
   { id: "home", start: 10.5, length: 3.5, draw: home },
-  { id: "room", start: 14, length: 2, label: 1, draw: room },
-  { id: "record", start: 16, length: 3, label: 1, draw: record },
+  { id: "room", start: 14, length: 2.5, label: 1, draw: room },
+  { id: "record", start: 16.5, length: 2.5, label: 1, draw: record },
   { id: "making", start: 19, length: 3, draw: making },
-  { id: "player", start: 22, length: 4, draw: player },
+  { id: "player", start: 22, length: 23 / 6, draw: player },
 ];
 export { RED };
