@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "hello-sarvam": "node --env-file=.env scripts/hello-sarvam.mjs",
     "try-voice": "tsx --conditions=react-server --env-file-if-exists=.env scripts/try-voice.ts",
-    "try-episode": "tsx --conditions=react-server --env-file-if-exists=.env scripts/try-episode.ts"
+    "try-episode": "tsx --conditions=react-server --env-file-if-exists=.env scripts/try-episode.ts",
+    "build-demo": "tsx --conditions=react-server --env-file-if-exists=.env scripts/build-demo.ts"
   },
   "engines": {
     "node": ">=22"
