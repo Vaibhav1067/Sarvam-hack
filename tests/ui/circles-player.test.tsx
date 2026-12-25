@@ -17,7 +17,7 @@ it("gives the person to call the same colour as in the room", () => {
   const { container } = render(
     <FinalCall call={call} colours={colours} episodeId={episode.id} isDemo={false} onReplay={() => {}} />,
   );
-  expect(container.querySelector(".mix-blend-multiply.bg-orange")).toBeTruthy();
+  expect(container.querySelector(".mix-blend-multiply.bg-orchid")).toBeTruthy();
   expect(container.querySelector(".mix-blend-multiply.bg-pink")).toBeNull();
 });
 
@@ -26,6 +26,6 @@ it("colours a line by the family, not by who is heard first", () => {
   // Asha is left out, so by order of speaking Kavin would be pink.
   const segments = episode.segments.filter((segment) => segment.speakerName === "Kavin");
   const { container } = render(<Transcript segments={segments} colours={colours} index={0} onPick={() => {}} />);
-  expect(container.querySelector(".bg-green")).toBeTruthy();
+  expect(container.querySelector(".bg-orange")).toBeTruthy();
   expect(container.querySelector(".bg-pink")).toBeNull();
 });

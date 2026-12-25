@@ -4,8 +4,11 @@
  */
 import type { Language, Segment } from "../contract";
 
-/** Written out in full, because Tailwind reads class names from the source. Never yellow. */
-const COLOURS = ["bg-pink", "bg-green", "bg-orange", "bg-orchid"] as const;
+/**
+ * Written out in full, because Tailwind reads class names from the source. Never yellow.
+ * Green comes last: printed over any of the others it turns muddy.
+ */
+const COLOURS = ["bg-pink", "bg-orange", "bg-orchid", "bg-green"] as const;
 export type VoiceColour = (typeof COLOURS)[number];
 
 /** One colour per person, in the order they joined, so it is the same on every screen. */

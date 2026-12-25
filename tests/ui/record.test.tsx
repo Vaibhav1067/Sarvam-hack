@@ -49,7 +49,7 @@ describe("the record screen", () => {
     render(<RecordScreen />);
     await screen.findByText("Asha and Meera will hear it.");
     const record = await button("Record");
-    expect(record.className).toContain("bg-green");
+    expect(record.className).toContain("bg-orange");
     expect(record.className).toContain("text-ink");
     expect(record.className).not.toMatch(/bg-problem|bg-yours/);
   });
@@ -66,7 +66,7 @@ describe("the record screen", () => {
     recorder.now = review;
     render(<RecordScreen />);
     const listen = await button("Listen back");
-    await waitFor(() => expect(listen.className).toContain("bg-green"));
+    await waitFor(() => expect(listen.className).toContain("bg-orange"));
     expect(await button("Send to the family")).toBeTruthy();
     expect(await button("Record again")).toBeTruthy();
   });

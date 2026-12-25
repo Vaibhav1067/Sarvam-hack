@@ -66,8 +66,8 @@ describe("the speaker's circle", () => {
 describe("a person's colour", () => {
   it("goes by the order people joined, whoever speaks first in a show", () => {
     const colours = memberColours([{ id: "asha" }, { id: "kavin" }, { id: "meera" }]);
-    expect([...colours.values()]).toEqual(["bg-pink", "bg-green", "bg-orange"]);
-    expect(memberColours([{ id: "asha" }, { id: "kavin" }]).get("kavin")).toBe("bg-green");
+    expect([...colours.values()]).toEqual(["bg-pink", "bg-orange", "bg-orchid"]);
+    expect(memberColours([{ id: "asha" }, { id: "kavin" }]).get("kavin")).toBe("bg-orange");
   });
 
   it("is never yellow, which belongs to the listener", () => {

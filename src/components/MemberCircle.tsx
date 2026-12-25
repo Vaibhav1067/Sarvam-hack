@@ -13,9 +13,9 @@ const OUTLINES: Record<VoiceColour, string> = {
 
 const PLACES: { letter: string; colour: VoiceColour }[] = [
   { letter: "अ", colour: "bg-pink" },
-  { letter: "அ", colour: "bg-green" },
-  { letter: "A", colour: "bg-orange" },
-  { letter: "అ", colour: "bg-orchid" },
+  { letter: "அ", colour: "bg-orange" },
+  { letter: "A", colour: "bg-orchid" },
+  { letter: "అ", colour: "bg-green" },
 ];
 
 /** Four places in a family. The empty ones are for whoever comes next. */
