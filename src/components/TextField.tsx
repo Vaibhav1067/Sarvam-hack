@@ -17,7 +17,7 @@ export function TextField({ label, hint, error, onChange, ...input }: Props) {
         {label}
       </label>
       {hint ? (
-        <p id={`${id}-hint`} className="text-fg-soft">
+        <p id={`${id}-hint`} className="text-ink-soft">
           {hint}
         </p>
       ) : null}
@@ -30,7 +30,7 @@ export function TextField({ label, hint, error, onChange, ...input }: Props) {
         onChange={(event) => onChange(event.target.value)}
       />
       {error ? (
-        <p id={`${id}-error`} className="mt-1 font-semibold text-needle">
+        <p id={`${id}-error`} className="mt-1 font-semibold text-problem">
           {error}
         </p>
       ) : null}

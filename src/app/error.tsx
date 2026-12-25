@@ -11,10 +11,10 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
   }, [error]);
 
   return (
-    <Screen surface="teak">
+    <Screen>
       <div className="space-y-4 text-center">
         <h1>This page stopped working</h1>
-        <p className="text-fg-soft">Your recordings and episodes are safe. Try the page again.</p>
+        <p className="text-ink-soft">Your recordings and episodes are safe. Try the page again.</p>
         <button type="button" className={`${keyButton} w-full`} onClick={retry}>
           Try again
         </button>

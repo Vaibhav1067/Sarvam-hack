@@ -8,7 +8,7 @@ export function Alerts({ alerts }: { alerts: CallsResponse["alerts"] }) {
   return (
     <>
       {alerts.map((alert) => (
-        <div key={alert.callId} role="alert" className="mb-6 rounded-2xl bg-needle px-4 py-4 text-cream">
+        <div key={alert.callId} role="alert" className="mb-6 rounded-2xl bg-problem px-4 py-4 text-white">
           <p className="font-display text-2xl font-bold">Please call {alert.name} now</p>
           <p className="mb-3">They did not sound well on the phone.</p>
           {alert.phone ? (

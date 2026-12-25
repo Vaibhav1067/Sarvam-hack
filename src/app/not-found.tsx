@@ -4,10 +4,10 @@ import { keyButton, quietButton } from "@/lib/ui/styles";
 
 export default function NotFound() {
   return (
-    <Screen surface="teak">
+    <Screen>
       <div className="space-y-4 text-center">
         <h1>Nothing on this station</h1>
-        <p className="text-fg-soft">This page does not exist, or the link is old. Tune back to one that works.</p>
+        <p className="text-ink-soft">This page does not exist, or the link is old. Tune back to one that works.</p>
         <Link href="/room" className={`${keyButton} w-full`}>
           Go to your family
         </Link>

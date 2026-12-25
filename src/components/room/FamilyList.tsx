@@ -28,7 +28,7 @@ export function FamilyList({ members, me, recorded, calls, onCallPlaced }: Props
                   {member.relation}, {member.name}
                   {member.id === me.id ? " (you)" : ""}
                 </p>
-                <p className="text-base text-fg-soft">
+                <p className="text-base text-ink-soft">
                   {heard ? "Recorded this week" : "Not recorded yet this week"}, listens in{" "}
                   <span lang={member.language}>{LANGUAGE_INFO[member.language].own}</span>
                 </p>

@@ -162,7 +162,7 @@ export function DemoCall({ orgId, workspaceId, appId }: Props) {
         </ol>
       )}
 
-      <p className="border-t-2 border-line pt-3 text-base text-fg-soft">
+      <p className="border-t-2 border-line pt-3 text-base text-ink-soft">
         This is not a real phone call and no number is dialled. Your voice goes to Sarvam to run the conversation. Ghar FM
         adds nothing from this demo to any family or episode.
       </p>

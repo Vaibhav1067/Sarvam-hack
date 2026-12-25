@@ -162,12 +162,12 @@ export function RecordScreen() {
           {recordingNow ? (
             <p aria-hidden className="font-display text-7xl leading-none font-extrabold tabular-nums">
               {seconds}
-              <span className="block text-xl font-semibold text-fg-soft">
+              <span className="block text-xl font-semibold text-ink-soft">
                 {seconds === 1 ? "second left" : "seconds left"}
               </span>
             </p>
           ) : (
-            <p className="min-h-24 content-center font-display text-3xl leading-snug font-semibold text-glass">
+            <p className="min-h-24 content-center font-display text-3xl leading-snug font-semibold text-ink">
               {prompts[prompt]}
             </p>
           )}
@@ -176,7 +176,7 @@ export function RecordScreen() {
             type="button"
             disabled={state === "asking"}
             onClick={recordingNow ? recorder.stop : begin}
-            className="flex size-52 cursor-pointer flex-col items-center justify-center gap-2 rounded-full border-8 border-brass bg-needle font-display text-3xl font-bold text-cream shadow-[0_10px_0_#1a0e06] active:translate-y-1.5 active:shadow-[0_4px_0_#1a0e06] disabled:opacity-70"
+            className="flex size-52 cursor-pointer flex-col items-center justify-center gap-2 rounded-full border-8 border-line bg-problem font-display text-3xl font-bold text-white shadow-[0_10px_0_#1a0e06] active:translate-y-1.5 active:shadow-[0_4px_0_#1a0e06] disabled:opacity-70"
           >
             {recordingNow ? <StopIcon className="size-16" /> : <MicIcon className="size-16" />}
             {recordingNow ? "Stop" : state === "asking" ? "Wait" : "Record"}
@@ -185,7 +185,7 @@ export function RecordScreen() {
           {state === "asking" ? (
             <p role="status">Your phone is asking about the microphone. Tap Allow.</p>
           ) : recordingNow ? (
-            <p className="text-fg-soft">Speak as you would at the dinner table. It stops by itself.</p>
+            <p className="text-ink-soft">Speak as you would at the dinner table. It stops by itself.</p>
           ) : (
             <button type="button" className={textLink} onClick={() => setPrompt((n) => (n + 1) % prompts.length)}>
               Ask me something else

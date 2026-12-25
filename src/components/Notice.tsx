@@ -8,11 +8,11 @@ type Props = {
 
 /** A message with what to do next. */
 export function Notice({ tone = "news", title, children, action }: Props) {
-  const colour = tone === "problem" ? "border-needle" : "border-brass-deep";
+  const colour = tone === "problem" ? "border-problem" : "border-line";
   return (
     <div
       role={tone === "problem" ? "alert" : "status"}
-      className={`on-cloth rounded-lg border-2 border-l-8 px-4 py-3 ${colour}`}
+      className={`rounded-lg border-2 border-l-8 px-4 py-3 ${colour}`}
     >
       {title ? <p className="font-display text-xl font-bold">{title}</p> : null}
       <div>{children}</div>

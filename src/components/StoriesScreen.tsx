@@ -53,7 +53,7 @@ export function StoriesScreen() {
     <div className="space-y-6">
       <div>
         <h1>Old family stories</h1>
-        <p className="mt-2 text-fg-soft">
+        <p className="mt-2 text-ink-soft">
           Ask a question. The answer comes only from voice notes your family has recorded.
         </p>
       </div>
@@ -72,7 +72,7 @@ export function StoriesScreen() {
           onChange={(event) => setQuestion(event.target.value)}
         />
         {problem ? (
-          <p id="question-problem" role="alert" className="mt-1 font-semibold text-needle">
+          <p id="question-problem" role="alert" className="mt-1 font-semibold text-problem">
             {problem}
           </p>
         ) : null}
@@ -83,7 +83,7 @@ export function StoriesScreen() {
 
       {!result && !asking ? (
         <div>
-          <p className="text-fg-soft">You could ask</p>
+          <p className="text-ink-soft">You could ask</p>
           {examples.map((example) => (
             <button key={example} type="button" className={`${textLink} block text-left`} onClick={() => setQuestion(example)}>
               {example}

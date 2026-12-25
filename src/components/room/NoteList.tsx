@@ -54,7 +54,7 @@ export function NoteList({ notes, members, me, now, onChanged }: Props) {
           <span className="font-display text-xl font-bold">
             {speaker ? `${speaker.relation}, ${speaker.name}` : "Someone in the family"}
           </span>
-          <span className="shrink-0 text-base text-fg-soft">
+          <span className="shrink-0 text-base text-ink-soft">
             {day(note.createdAt)}, {seconds(note.durationMs)}
           </span>
         </p>
@@ -63,7 +63,7 @@ export function NoteList({ notes, members, me, now, onChanged }: Props) {
             {note.transcript}
           </p>
         ) : null}
-        <p className={`mt-1 text-base font-semibold ${note.status === "failed" ? "text-needle" : "text-accent"}`}>
+        <p className={`mt-1 text-base font-semibold ${note.status === "failed" ? "text-problem" : "text-ink-soft"}`}>
           {note.source === "phone" ? "From a phone call. " : ""}
           {stateOf(note)}
         </p>
@@ -102,7 +102,7 @@ export function NoteList({ notes, members, me, now, onChanged }: Props) {
       {thisWeek.length > 0 ? <ul>{thisWeek.map(row)}</ul> : null}
       {earlier.length > 0 ? (
         <details>
-          <summary className="min-h-14 cursor-pointer content-center font-semibold text-accent">
+          <summary className="min-h-14 cursor-pointer content-center font-semibold text-ink-soft">
             Earlier notes ({earlier.length})
           </summary>
           <ul>{earlier.map(row)}</ul>

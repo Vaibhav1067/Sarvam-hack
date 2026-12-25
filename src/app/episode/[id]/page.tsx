@@ -13,7 +13,7 @@ type Props = {
 export default async function EpisodePage({ params, searchParams }: Props) {
   const [{ id }, { lang }] = await Promise.all([params, searchParams]);
   return (
-    <Screen surface="teak" back={{ href: "/room", label: "Family" }}>
+    <Screen back={{ href: "/room", label: "Family" }}>
       <EpisodeScreen key={id} id={id} initialLanguage={isLanguage(lang) ? lang : null} />
     </Screen>
   );

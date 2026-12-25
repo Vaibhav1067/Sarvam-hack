@@ -71,11 +71,11 @@ export function RadioDial({ stations, selected = null, needle, onSelect, travel 
     <div
       role="group"
       aria-label={label}
-      className="relative overflow-hidden rounded-2xl border-[5px] border-brass bg-glass text-ink shadow-[0_0_0_2px_#1a0e06,0_0_28px_2px_rgba(244,199,102,0.38)]"
+      className="relative overflow-hidden rounded-2xl border-[5px] border-line bg-yours text-ink shadow-[0_0_0_2px_#1a0e06,0_0_28px_2px_rgba(244,199,102,0.38)]"
     >
       {/* The start is a transform too. A translate class is another property and would be added to it. */}
       <div ref={hand} aria-hidden className="pointer-events-none absolute inset-0" style={{ transform: "translateX(4%)" }}>
-        <div className="absolute inset-y-0 -left-[2px] w-1 bg-needle shadow-[3px_0_4px_rgba(60,20,0,0.35)]" />
+        <div className="absolute inset-y-0 -left-[2px] w-1 bg-problem shadow-[3px_0_4px_rgba(60,20,0,0.35)]" />
       </div>
 
       <div className="relative mt-3" style={{ height: rows * rowHeight }}>
@@ -85,7 +85,7 @@ export function RadioDial({ stations, selected = null, needle, onSelect, travel 
           const face = (
             <span
               className={`block rounded-full px-2.5 py-0.5 font-display text-[1.0625rem] font-semibold whitespace-nowrap [font-stretch:92%] ${
-                tuned ? "bg-ink text-glass" : "bg-glass"
+                tuned ? "bg-ink text-ink" : "bg-yours"
               }`}
             >
               <span lang={language}>{own}</span>

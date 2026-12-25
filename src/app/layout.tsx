@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: { title: "Ghar FM", siteName: "Ghar FM", type: "website", locale: "en_IN" },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#2b180d" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

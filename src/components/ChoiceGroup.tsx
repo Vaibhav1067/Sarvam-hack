@@ -28,7 +28,7 @@ export function ChoiceGroup<T extends string>({
     <fieldset aria-describedby={describedBy || undefined} aria-invalid={error ? true : undefined}>
       <legend className="font-display text-xl font-bold">{legend}</legend>
       {hint ? (
-        <p id={`${id}-hint`} className="text-fg-soft">
+        <p id={`${id}-hint`} className="text-ink-soft">
           {hint}
         </p>
       ) : null}
@@ -36,7 +36,7 @@ export function ChoiceGroup<T extends string>({
         {choices.map((choice) => (
           <label
             key={choice.value}
-            className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-ink-soft bg-paper px-2 py-2 text-center text-ink has-checked:border-teak has-checked:bg-teak has-checked:text-cream has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-brass-deep"
+            className="flex min-h-16 cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-ink-soft bg-white px-2 py-2 text-center text-ink has-checked:border-yours has-checked:bg-yours has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-ink"
           >
             <input
               type="radio"
@@ -54,7 +54,7 @@ export function ChoiceGroup<T extends string>({
         ))}
       </div>
       {error ? (
-        <p id={`${id}-error`} className="mt-1 font-semibold text-needle">
+        <p id={`${id}-error`} className="mt-1 font-semibold text-problem">
           {error}
         </p>
       ) : null}

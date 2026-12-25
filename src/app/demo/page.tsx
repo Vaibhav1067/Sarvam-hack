@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function DemoPage() {
   return (
-    <Screen surface="teak" back={{ href: "/", label: "Home" }}>
+    <Screen back={{ href: "/", label: "Home" }}>
       <DemoScreen hasCall={agentSettings() !== null} />
     </Screen>
   );

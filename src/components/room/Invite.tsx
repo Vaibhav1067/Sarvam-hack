@@ -27,7 +27,7 @@ export function Invite({ familyName, code }: { familyName: string; code: string 
       <p className="mt-1">
         Their code is <strong className="font-display text-2xl tracking-wide">{code}</strong>
       </p>
-      <p className="text-base break-all text-fg-soft">{link}</p>
+      <p className="text-base break-all text-ink-soft">{link}</p>
       <div className="mt-3 grid grid-cols-2 gap-3">
         <a href={whatsAppLink(message)} target="_blank" rel="noreferrer" className={keyButton}>
           <MessageIcon />
@@ -37,7 +37,7 @@ export function Invite({ familyName, code }: { familyName: string; code: string 
           Copy link
         </button>
       </div>
-      <p role="status" className="mt-2 font-semibold text-accent">
+      <p role="status" className="mt-2 font-semibold text-ink-soft">
         {copied === "yes" ? "Link copied. Paste it into a message." : null}
         {copied === "no" ? "Could not copy. Press and hold the link above to copy it." : null}
       </p>
