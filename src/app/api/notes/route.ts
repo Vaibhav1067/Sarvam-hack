@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { NoteResponse, NotesResponse } from "@/lib/contract";
 import { familyNotes, insertNote, toNote } from "@/lib/db/notes";
 import { putAudio } from "@/lib/db/storage";
-import { ApiProblem, requireMember, route } from "@/lib/server/http";
+import { requireMember, route } from "@/lib/server/http";
 import { limit } from "@/lib/server/limits";
 import { processNote } from "@/lib/server/notes";
 import { readRecording } from "@/lib/server/recording";
