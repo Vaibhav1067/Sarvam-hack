@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { CallStatus } from "@/lib/contract";
 import { REFUSALS, refusalFor, type CallFacts } from "@/lib/phone/rules";
 
 const asha = { familyId: "rao", phone: "+919876543210", consentAt: "2026-12-01T10:00:00Z" };
@@ -10,7 +11,13 @@ const facts = (change: Partial<CallFacts> = {}): CallFacts => ({
   member: asha,
   allowlist: "+919876543210",
   now: new Date("2026-12-25T11:00:00+05:30"),
+  recentCalls: [],
   ...change,
+});
+
+/** A call made this many hours before "now". */
+const earlier = (hours: number, status: CallStatus = "completed", attemptId: string | null = "attempt-1") => ({
+  status, attemptId, createdAt: new Date(Date.parse("2026-12-25T11:00:00+05:30") - hours * 3_600_000).toISOString(),
 });
 
 describe("who may be called", () => {
@@ -49,6 +56,23 @@ describe("who may be called", () => {
     ["00:15", "quiet_hours"],
   ])("at %s in India answers %s", (time, expected) => {
     expect(refusalFor(facts({ now: new Date(`2026-12-25T${time}:00+05:30`) }))).toBe(expected);
+  });
+
+  it.each<CallStatus>(["placing", "ringing", "completed", "declined", "no_answer", "busy", "failed"])(
+    "waits 20 hours after a call that is %s",
+    (status) => {
+      expect(refusalFor(facts({ recentCalls: [earlier(19.9, status)] }))).toBe("called_recently");
+      expect(refusalFor(facts({ recentCalls: [earlier(20, status)] }))).toBeNull();
+    },
+  );
+
+  it("may try again at once when a call failed before it rang", () => {
+    expect(refusalFor(facts({ recentCalls: [earlier(0, "failed", null)] }))).toBeNull();
+  });
+
+  it("still waits when an older call did ring", () => {
+    const recentCalls = [earlier(0, "failed", null), earlier(3, "no_answer")];
+    expect(refusalFor(facts({ recentCalls }))).toBe("called_recently");
   });
 
   it("gives every refusal its own sentence that says what to do", () => {
