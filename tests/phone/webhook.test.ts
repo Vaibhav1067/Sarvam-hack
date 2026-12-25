@@ -3,9 +3,13 @@ import { webhookToken } from "@/lib/phone/token";
 import { createWorld, type World } from "../helpers/world";
 import { PHONE_ENV, stubPhoneEnv } from "./env";
 import { ASHA_PHONE } from "./family";
+import { GET as listNotes } from "@/app/api/notes/route";
+import { NotesResponse } from "@/lib/contract";
+import { sarvamError } from "../../scripts/offline/fake-sarvam";
+import { call } from "../helpers/api";
 import transcript from "./fixtures/transcript.json";
 import { deliver, placedCall, result, variables, type Payload } from "./results";
-import { createFakeVoice, type FakeVoice } from "./voice";
+import { createFakeVoice, said, type FakeVoice } from "./voice";
 
 let world: World;
 let voice: FakeVoice;
@@ -98,5 +102,80 @@ describe("consent", () => {
     expect(await rows("ai_cache")).toHaveLength(1);
     expect(voice.transcripts()).toEqual([]);
     expect(JSON.stringify(await rows("calls"))).not.toMatch(/pickle|अचार/);
+  });
+});
+
+const STORY = "आज मैंने आम का अचार डाला है, जैसा तुम्हारे दादाजी को पसंद था।";
+const MORE = "वे हर दिन दाल के साथ यही अचार खाते थे।";
+const heard = () => [
+  said("आज आपने घर पर क्या अच्छा बनाया था?", "assistant"),
+  said("हाँ, बोलिए।"),
+  said(STORY),
+  said("क्या मैं यह पूरे परिवार को सुना सकती हूँ?", "assistant"),
+  said(MORE),
+  said("हाँ, ठीक है।"),
+];
+
+const notesOf = async (cookie: string) =>
+  NotesResponse.parse(await (await call(listNotes, { cookie })).json()).notes;
+
+describe("a story they agreed to share", () => {
+  it("becomes a phone note of their own words, in their language and in English", async () => {
+    const { cookie, asha, metadata } = await placedCall(voice);
+    voice.messages = heard();
+    expect((await deliver(result(metadata))).status).toBe(200);
+
+    expect(await notesOf(cookie)).toEqual([expect.objectContaining({
+      memberId: asha.id, source: "phone", status: "ready", error: null, durationMs: 64_500, isNew: true,
+      transcript: `${STORY} ${MORE}`, transcriptEn: `[en] ${STORY} ${MORE}`, languageCode: "hi-IN",
+    })]);
+    expect(await rows("notes")).toMatchObject([{ audio_path: null }]);
+    expect(await rows("calls")).toMatchObject([{
+      status: "completed", transcript: [STORY, MORE], interaction_id: "20261225/9f1c2b7a", attempt_id: "attempt-1",
+    }]);
+    expect(voice.transcripts()).toHaveLength(1);
+    expect(world.supabase.files.size).toBe(0);
+  });
+
+  it("ties the translation to the note, so deleting the note removes it too", async () => {
+    const { metadata } = await placedCall(voice);
+    voice.messages = heard();
+    await deliver(result(metadata));
+    const [note] = await rows("notes");
+    expect((await rows("ai_cache")).filter((row) => row.note_id === note!.id)).toHaveLength(1);
+    await world.db.query("delete from notes");
+    expect(JSON.stringify(await rows("ai_cache"))).not.toContain("अचार");
+  });
+
+  it("uses the language the transcript names, not the one on their profile", async () => {
+    const { cookie, metadata } = await placedCall(voice);
+    voice.messages = [said("இன்று நான் மாங்காய் ஊறுகாய் போட்டேன் தெரியுமா", "user", "Tamil")];
+    await deliver(result(metadata));
+    expect(await notesOf(cookie)).toMatchObject([{ languageCode: "ta-IN" }]);
+  });
+
+  it.each<[string, () => void, Payload]>([
+    ["the transcript request fails", () => { voice.override = (r) => r.path.includes("/transcripts/") ? new Response("no", { status: 500 }) : undefined; }, {}],
+    ["Sarvam has no messages for the call", () => { voice.messages = []; }, {}],
+    ["there is no interaction id", () => { voice.messages = heard(); }, { interaction_id: null }],
+  ])("falls back to the English words when %s", async (_, arrange, change) => {
+    const { cookie, metadata } = await placedCall(voice);
+    arrange();
+    const translated = world.sarvam.calls.length;
+    expect((await deliver(result(metadata, change))).status).toBe(200);
+    const english = "Today I made mango pickle, the way your grandfather liked it.";
+    expect(await notesOf(cookie)).toMatchObject([
+      { transcript: english, transcriptEn: english, languageCode: "en-IN", status: "ready" },
+    ]);
+    expect(await rows("calls")).toMatchObject([{ status: "completed", transcript: [english] }]);
+    expect(world.sarvam.calls).toHaveLength(translated);
+  });
+
+  it("makes no note when they said nothing", async () => {
+    const { metadata } = await placedCall(voice);
+    voice.messages = [said("नमस्ते, क्या आप मुझे सुन सकती हैं?", "assistant")];
+    expect((await deliver(result(metadata, { interaction_transcript: null }))).status).toBe(200);
+    expect(await rows("calls")).toMatchObject([{ status: "completed", transcript: null }]);
+    expect(await rows("notes")).toEqual([]);
   });
 });
