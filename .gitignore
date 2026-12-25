@@ -1,0 +1,26 @@
+# Secrets. Never commit these.
+.env*
+!.env.example
+
+# Private planning notes
+PROMPTS.md
+.superpowers/
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Local audio experiments. Real voices never go in the repo.
+tmp/
+
+# Tools and editors
+.vercel/
+.claude/
+.DS_Store
+Thumbs.db
+*.log
