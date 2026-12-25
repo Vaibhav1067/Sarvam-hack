@@ -76,7 +76,8 @@
     font-family: var(--font-body);
     font-size: 1.125rem;
     line-height: 1.55;
-    overflow-wrap: break-word;
+    /* A long name must wrap, not widen the page. "break-word" does not shrink flex items. */
+    overflow-wrap: anywhere;
   }
 
   h1,
