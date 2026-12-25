@@ -1,7 +1,7 @@
 /**
  * Renders the film, or a part of it, through headless Chrome and ffmpeg.
  *
- *   node film/render.mjs out.mp4 [--from 0] [--to 44] [--scale 1] [--fps 30] [--samples 20] [--sound file.wav]
+ *   node film/render.mjs out.mp4 [--from 0] [--to 48] [--scale 1] [--fps 30] [--samples 20] [--sound file.wav]
  *   node film/render.mjs --still 7.5 out.png
  *   node film/render.mjs --sheet out.jpg [--every 1] [--columns 6] [--at 1.2,3.4]
  */

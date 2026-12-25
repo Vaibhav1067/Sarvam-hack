@@ -1,6 +1,6 @@
 # The launch film
 
-44 seconds, 1920x1080, 30 fps, made for X. It works with the sound off and is better with it on.
+48 seconds, 1920x1080, 30 fps, made for X. It works with the sound off and is better with it on.
 
 ## The idea
 
@@ -28,14 +28,17 @@ A beat is half a second. Almost every cut is on one.
 | home | 10.5 | 3.5 | Out of the same overlap on the front page. The circles burst from the phone and say hello on the jingle's four notes | Ghar FM. Your family's own radio show, in everyone's language. | Dive into pink | site.js |
 | room | 14 | 2.5 | The family room as a landscape. Two circles fill, then the empty one, his, and the page rings | Everyone leaves one voice note. | Dive into his circle | site.js |
 | record | 16.5 | 2.5 | His page on orange paper. Each word knocks the phone. Salt rains | கொஞ்சம் உப்பு அதிகம்! A little too much salt! Saaras writes his words down | His circle fills the frame | site.js |
-| making | 19 | 3 | The circles hang in the air, seen from the side, and fall into one picture | It becomes one radio show. Sarvam 105B, Mayura, Bulbul | Dive into yellow | site.js |
-| player | 22 | 3.83 | The words run on a ring behind the phone. The one being spoken stands still on the right, the one before it on the left, and a marker follows the transcript. Yellow lands over Dadi, and the words are Tamil | Her voice first. Then your language. | Dive into yellow | site.js |
-| languages | 25.83 | 2.67 | One circle locked in the middle. Eleven greetings cut through it, three to a beat, on fields of equal brightness. The last stops at 27.5 and the others burst out around it | 11 greetings. 11 languages. One family | Yellow fills the frame | more.js |
-| letter | 28.5 | 2.7 | A page flies from the phone and unfolds twice. Yellow turns it into Tamil, which stays still for 1.5 seconds | Old letters, read aloud. Document AI reads the page | Night grows from the page | more.js |
-| wish | 31.2 | 2.3 | New Year's night. Dadi's video, drawn, and fireworks made of circles | नया साल मुबारक! புத்தாண்டு வாழ்த்துகள்! Happy New Year! Video wishes, in their language. | A white burst | more.js |
-| call | 33.5 | 3.5 | The call page. The button is pressed and we go close. Only ringing | Then, a reason to call. | The ringing breaks off | ending.js |
-| khana | 37 | 3 | The two circles behind the button become Dadi and Kavin. He leans on her | खाना खाया? Have you eaten? 2 words. He understood both. | He fills the frame | ending.js |
-| end | 40 | 4 | The yellow draws back into the mark and rings | Now call yours. The name, the team, the tag, the address, the Sarvam products | Holds | ending.js |
+| making | 19 | 2.5 | The circles hang in the air, seen from the side, and fall into one picture | It becomes one radio show. Sarvam 105B, Mayura, Bulbul | Dive into yellow | site.js |
+| player | 21.5 | 3.83 | The phone is a lamp, and her voice sends out rings as wide as it is loud. The word being spoken stands on the right, the one before it on the left. In a macro move yellow slides over Dadi, and the words are Tamil | Her voice first. Then your language. | Dive into yellow | site.js |
+| languages | 25.33 | 3.67 | One circle locked in the middle. Eleven greetings cut through it, three to a beat, on fields of equal brightness. The last stops at 27 and the others burst out around it | 11 greetings. 11 languages. One family | Yellow fills the frame | more.js |
+| letter | 29 | 2.7 | An old letter flies from the phone and unfolds twice: ruled lines, worn folds, a stamp. Yellow runs down the page, and every line it passes is Tamil. Then it stays still for 1.5 seconds | Old letters, read aloud. Document AI reads the page | Night falls | more.js |
+| wish | 31.7 | 2.3 | New Year's night. Dadi's video, drawn, and fireworks made of circles | नया साल मुबारक! புத்தாண்டு வாழ்த்துகள்! Happy New Year! Video wishes, in their language. | A white burst | more.js |
+| crowd | 34 | 4 | New Year is over, one circle is left. A wave of sound leaves it and wakes a field of hundreds of circles, which dance to the beat. The camera flies low over them, whips up, and from above they are one word. Then all of them run together into one: Kavin, alone, in silence | घर. Ghar means home. | Kavin alone | crowd.js |
+| call | 38 | 3.2 | Kavin becomes "you" on the call page. The button is pressed, the phone falls away, and three are left: her outline, the ringing button, and Kavin, waiting. Slowly closer, and darker | Then, a reason to call. | She answers | ending.js |
+| khana | 41.2 | 2.8 | Her outline fills. He leans on her | खाना खाया? Have you eaten? 2 words. He understood both. | He fills the frame | ending.js |
+| end | 44 | 4 | The sparrow flies in, lands, turns its head, sings one ring of sound, and blinks | Now call yours. The name, the team, the tag, the address, the Sarvam products | The ring grows until the last frame | ending.js |
+
+The mark is the house sparrow of the app. `sparrow.js` holds its exact shapes, and every phone and the end card use it. All times come from `timing.js`.
 
 ## Rules of motion
 
@@ -48,7 +51,7 @@ A beat is half a second. Almost every cut is on one.
 
 ## Sound
 
-Made by code in `sound.mjs`, in D major at 120 beats a minute, from the four notes of the app's jingle. No music while Dadi talks, a real silence after her, the jingle whole at 10.5, the groove from 14 to 33.5, then only a tap, the ringing and her voice. Loudness is -15 LUFS.
+Made by code in `sound.mjs`, in D major at 120 beats a minute, from the four notes of the app's jingle. No music while Dadi talks, a real silence after her, the jingle whole at 10.5, the groove from 14 to 37. Its greatest chord falls on the word घर at 36, and a second and a half later there is nothing. Then a tap, the ringing, his heart and her voice, and at the end the chirp of a sparrow, made by code too. Loudness is -15 LUFS.
 
 The four spoken lines are in `lines.json`. Two are heard twice, in shot "player". Their files are not in the repository.
 

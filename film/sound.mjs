@@ -7,10 +7,10 @@
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { FLOOD, PICK_UP, RINGS, VOICES } from "./timing.js";
+import { AT, FLOOD, PICK_UP, RINGS, SECONDS, VOICES } from "./timing.js";
 
 const [out = "tmp/film.wav", folder = "tmp/lines"] = process.argv.slice(2);
-const RATE = 48000, SECONDS = 44, N = RATE * SECONDS, TAU = Math.PI * 2;
+const RATE = 48000, N = Math.round(RATE * SECONDS), TAU = Math.PI * 2;
 const bus = () => [new Float32Array(N), new Float32Array(N)];
 const music = bus(), effects = bus(), voices = bus(), room = new Float32Array(N);
 let state = 7;
@@ -99,42 +99,61 @@ whoosh(10.0, 0.7, 0.3);
 }
 whoosh(13.45, 0.6, 0.28);
 
-// ---- 14 to 33.5: the groove. A beat is half a second, a bar is two ---------------------------------
+// ---- 14 to 37: the groove, up to the great chord and one second more. A beat is half a second, a bar is two ---------------------------------
 const CHORDS = [[0, 4, 7, 9], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 9]], ROOTS = [-24, -27, -31, -29];
 const RIFF = [0, 2, 1, 3, 2, 1, 3, 2];
-for (let step = 0; step < (33.5 - 14) * 8; step++) {
+for (let step = 0; step < (AT.crowd + 3 - 14) * 8; step++) {
   const t = 14 + step / 8, bar = Math.floor(step / 16) % 4, place = step % 16;
-  const voice = (t > 21.9 && t < 26) || (t > 16.9 && t < 18.5), full = (t >= 19 && !voice) || t >= 26;
+  const peak = t >= AT.crowd, voice = (t > AT.player - 0.1 && t < AT.languages) || (t > 16.9 && t < 18.5), full = (t >= 19 && !voice) || t >= AT.languages;
   if (step % 2 === 0) wood(t, hz(CHORDS[bar][RIFF[(step / 2) % 8]] + (full && step % 8 === 6 ? 24 : 12)), voice ? 0.08 : 0.15, step % 4 ? 0.35 : -0.35, 0.35);
   if (place === 0 || place === 8 || (full && place === 11)) kick(t, voice ? 0.32 : 0.5);
   if ((place === 4 || place === 12) && t >= 16) clap(t, voice ? 0.08 : 0.17);
   if (place === 0 || place === 6 || place === 10) bass(t, hz(ROOTS[bar]) * 2, 0.6, voice ? 0.13 : 0.22);
   if (t >= 15) { if ([3, 7, 9, 14].includes(place)) na(t, voice ? 0.05 : 0.11); if ([2, 10, 13].includes(place)) ge(t, voice ? 0.1 : 0.22); }
+  // The whole crowd claps, faster and faster, until the word stands there.
+  if (peak && t < AT.crowd + 2) { if (place % 4 === 2 || t >= AT.crowd + 1 || (t >= AT.crowd + 0.5 && step % 2 === 0)) clap(t, 0.07 + 0.09 * (t - AT.crowd)); if (step % 4 === 0) { kick(t, 0.34); ge(t + 0.25, 0.25); } wood(t, hz(24 + CHORDS[bar][step % 4]), 0.05 + 0.03 * (t - AT.crowd), step % 2 ? 0.6 : -0.6, 0.5); }
   if (t >= 16) shaker(t, (step % 2 ? 0.05 : 0.09) * (t > 17 && t < 19 ? 2.4 : 1));
   if (place === 0) pad(t, 2.1, CHORDS[bar].slice(0, 3), full ? 0.028 : 0.016, 0.1);
 }
 // What the eye sees, the ear gets.
-[[14.42, 520], [14.86, 620], [15.5, 780], [16.77, 300], [19.5, 440], [20, 520], [20.5, 620], [24.0, 360], [32, 520]].forEach(([t, f]) => pop(t, f, 0.26));
-tap(16.77); tap(32); [16.05, 18.5, 21.6, 25.4, 28.1, 30.85].forEach((t) => whoosh(t, 0.65, 0.24));
+[[14.42, 520], [14.86, 620], [15.5, 780], [16.77, 300], [19.25, 440], [19.75, 520], [20.25, 620], [AT.player + 1.95, 360], [AT.wish + 0.8, 520]].forEach(([t, f]) => pop(t, f, 0.26));
+tap(16.77); tap(AT.wish + 0.8); [16.05, 18.5, AT.player - 0.4, AT.player + 1.4, AT.languages - 0.4, AT.letter - 0.35, AT.wish - 0.35].forEach((t) => whoosh(t, 0.65, 0.24));
 for (const t of [17.77, 18.77]) tap(t, 0.12);
 // One note for every greeting, three to a beat, and the last one lands.
-for (let i = 0; i < 11; i++) { const t = 26 + (i - 1) / 6; wood(t, hz([0, 4, 7, 9, 7, 12, 9, 16, 12, 19, 24][i]), i % 3 === 1 ? 0.2 : 0.15, i % 2 ? 0.35 : -0.35, 0.4); tap(t, 0.1); }
-pop(27.5, 330, 0.26);
-for (const t of [31.5, 32, 32.5, 33]) { hiss(effects, t, 0.7, 0.17, noise() * 0.6, 0.6, () => 5200, 0.9, (x) => Math.exp(-x * 7)); wood(t, hz(24 + [0, 4, 7, 12][(t - 31.5) * 2]), 0.12, 0, 0.8); }
-whoosh(33.3, 0.5, 0.2, false);
+for (let i = 0; i < 11; i++) { const t = AT.languages + i / 6; wood(t, hz([0, 4, 7, 9, 7, 12, 9, 16, 12, 19, 24][i]), i % 3 === 1 ? 0.2 : 0.15, i % 2 ? 0.35 : -0.35, 0.4); tap(t, 0.1); }
+pop(AT.languages + 10 / 6, 330, 0.26);
+for (const t of [0.3, 0.8, 1.3, 1.8].map((s) => AT.wish + s)) { hiss(effects, t, 0.7, 0.17, noise() * 0.6, 0.6, () => 5200, 0.9, (x) => Math.exp(-x * 7)); wood(t, hz(24 + [0, 4, 7, 12][Math.round((t - AT.wish - 0.3) * 2)]), 0.12, 0, 0.8); }
+whoosh(AT.crowd - 0.2, 0.5, 0.2, false);
+
+// ---- 34 to 38: one circle, the wave, the crowd, the great chord on the word, and then nobody but him --------
+{
+  const hit = AT.crowd + 2;
+  pop(AT.crowd, 300, 0.3); whoosh(AT.crowd + 0.1, 1.1, 0.22); whoosh(hit - 0.75, 0.8, 0.42);
+  let turn = 0;
+  put(effects, hit - 1, 1, 0.07, 0, 0.3, (x) => { turn += (220 * 4 ** x) / RATE; return Math.sin(TAU * turn) * x * x; });
+  kick(hit, 1.0); clap(hit, 0.5); clap(hit + 0.02, 0.3); thud(hit, 36.7, 1.1, 0); ge(hit, 0.5);
+  bass(hit, hz(-24), 1.1, 0.42); bass(hit, hz(-36), 1.1, 0.3); pad(hit, 1.25, [-24, -12, -5, 0, 4, 9, 12, 16], 0.055, 0.02);
+  [0, 7, 4, 9].forEach((s, i) => { for (const up of [12, 24]) wood(hit + i * 0.125, hz(s + up), 0.24, i % 2 ? 0.4 : -0.4, 0.8); });
+  hiss(effects, hit, 1.2, 0.2, 0, 0.7, () => 6000, 0.9, (x) => Math.exp(-x * 4));
+  whoosh(AT.crowd + 3.02, 0.5, 0.3); pop(AT.crowd + 3.5, 240, 0.2);
+}
 
 // ---- 33.5 to the end: a tap, the ringing, her, and the last two notes --------------------------------
-tap(34.5, 0.5);
+tap(AT.call + 0.8, 0.5);
+for (const [t, g] of [[1.75, 0.12], [2.36, 0.16], [2.95, 0.2]]) { thud(AT.call + t, 49, g, 0.3); thud(AT.call + t + 0.13, 44, g * 0.7, 0.3); } // His heart, between the rings.
 const ring = (t, g, cut = 9) => { for (const d of [0, 0.6]) put(effects, t + d, Math.min(0.4, Math.max(0.01, cut - d)), g, 0, 0.25, (x) => (Math.sin(TAU * 400 * x) + 0.4 * Math.sin(TAU * 425 * x) + 0.4 * Math.sin(TAU * 375 * x)) * Math.min(1, x * 120, (0.4 - x) * 90)); };
-ring(RINGS[0], 0.13); ring(RINGS[1], 0.13, 0.99);
+ring(RINGS[0], 0.13); ring(RINGS[1], 0.13, PICK_UP - RINGS[1]);
 tap(PICK_UP, 0.3);
 hiss(effects, PICK_UP, 2.7, 0.008, 0, 0, () => 1200, 1, (x) => Math.min(1, x * 8, (2.7 - x) * 2)); // The air of a room far away.
-wood(38.9, hz(0), 0.16, -0.2, 0.8); wood(39.3, hz(7), 0.16, 0.2, 0.8);
-whoosh(39.65, 0.6, 0.16);
-pad(40, 3.9, [-24, -12, -5, 4, 9], 0.036, 0.25);
-[[40, 0], [40.5, 7], [41, 4], [41.5, 9], [42.25, 12]].forEach(([t, s]) => { wood(t, hz(s), 0.2, 0, 0.7); bass(t, hz(s - 24), 0.9, 0.12); });
-kick(40, 0.4); kick(41.5, 0.4);
-ring(42.9, 0.08, 0.8);
+wood(AT.khana + 1.7, hz(0), 0.16, -0.2, 0.8); wood(AT.khana + 2.1, hz(7), 0.16, 0.2, 0.8);
+whoosh(AT.end - 0.35, 0.6, 0.16);
+pad(AT.end, 3.9, [-24, -12, -5, 4, 9], 0.036, 0.25);
+[[0, 0], [0.5, 7], [1, 4], [1.5, 9], [2.25, 12]].forEach(([d, s]) => { const t = AT.end + d; wood(t, hz(s), 0.2, 0, 0.7); bass(t, hz(s - 24), 0.9, 0.12); });
+kick(AT.end, 0.4); kick(AT.end + 1.5, 0.4);
+/** A house sparrow, small and soft: a few quick slides of a whistle. */
+const chirp = (t, g, notes) => notes.forEach(([d, from, to, long]) => { let turn = 0; put(effects, t + d, long, g, 0.35, 0.6, (x) => { const k = x / long; turn += (from + (to - from) * Math.sin(Math.PI * k * 0.8)) / RATE; return (Math.sin(TAU * turn) + 0.2 * Math.sin(TAU * 2 * turn)) * Math.sin(Math.PI * k) ** 1.5; }); });
+chirp(11.55, 0.045, [[0, 2300, 3300, 0.09], [0.13, 2500, 3500, 0.08]]);
+pop(AT.end + 1.32, 260, 0.14); chirp(AT.end + 2.24, 0.075, [[0, 2200, 3100, 0.1], [0.14, 2400, 3500, 0.09], [0.27, 2100, 2900, 0.2]]);
 
 // ---- the mix -----------------------------------------------------------------------------------
 const wet = bus();
