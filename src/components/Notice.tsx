@@ -8,13 +8,12 @@ type Props = {
 
 /** A message with what to do next. */
 export function Notice({ tone = "news", title, children, action }: Props) {
-  const colour = tone === "problem" ? "border-problem" : "border-line";
+  const problem = tone === "problem";
   return (
-    <div
-      role={tone === "problem" ? "alert" : "status"}
-      className={`rounded-lg border-2 border-l-8 px-4 py-3 ${colour}`}
-    >
-      {title ? <p className="font-display text-xl font-bold">{title}</p> : null}
+    <div role={problem ? "alert" : "status"} className={`rounded-3xl px-5 py-4 ${problem ? "bg-problem/8" : "bg-line/50"}`}>
+      {title ? (
+        <p className={`font-display text-xl font-bold ${problem ? "text-problem" : ""}`}>{title}</p>
+      ) : null}
       <div>{children}</div>
       {action ? <div className="mt-3 flex flex-wrap gap-3">{action}</div> : null}
     </div>
