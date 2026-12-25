@@ -6,14 +6,15 @@ import { useEffect, useRef, useState } from "react";
 import { addTalk } from "@/lib/api";
 import type { CallTarget } from "@/lib/contract";
 import { plural, telLink, whatsAppLink } from "@/lib/ui/format";
-import { callButton, quietButton, textLink } from "@/lib/ui/styles";
+import { quietButton, textLink } from "@/lib/ui/styles";
 import { asApiError } from "@/lib/ui/useResource";
 import { MessageIcon, PhoneIcon } from "../icons";
 
 type Props = { call: CallTarget | null; episodeId: string; isDemo: boolean; onReplay: () => void };
 
-// The overrides are marked important: the shared button already sets a size and a radius.
-const huge = `${callButton} relative min-h-36! w-full flex-col rounded-3xl! py-5 text-3xl!`;
+const round =
+  "relative flex size-60 cursor-pointer flex-col items-center justify-center gap-1 rounded-full bg-call px-6 text-center " +
+  "font-display text-[1.75rem] leading-tight font-extrabold text-white";
 
 export function FinalCall({ call, episodeId, isDemo, onReplay }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -25,52 +26,58 @@ export function FinalCall({ call, episodeId, isDemo, onReplay }: Props) {
     window.scrollTo({ top: 0 });
   }, []);
 
+  // A very long name would not fit in the circle. It is written in full above.
+  const short = call && call.name.length <= 12 ? call.name : null;
   const face = (label: string, Icon: typeof PhoneIcon) => (
     <>
-      <span aria-hidden className="ringing absolute inset-0 rounded-3xl border-4 border-call" />
-      <Icon className="size-12" />
+      <span aria-hidden className="ringing absolute inset-0 rounded-full border-6 border-call" />
+      <Icon className="size-14" />
       {label}
     </>
   );
 
   return (
-    <div className="flex flex-col items-center gap-5 text-center">
-      <p className="text-fg-soft">That was the show. Now the best part.</p>
-      <h1 ref={heading} tabIndex={-1} className="text-5xl leading-tight outline-none">
-        {call ? call.name : "Call someone at home"}
-      </h1>
+    <div className="flex flex-col items-center gap-4 text-center">
+      <div>
+        <h1 ref={heading} tabIndex={-1} className="text-6xl outline-none">
+          {call ? call.name : "Call someone at home"}
+        </h1>
+        {call ? <p className="mt-1 text-xl text-ink-soft">{call.relation}</p> : null}
+      </div>
       {call ? (
         <>
-          <p className="-mt-4 font-display text-2xl text-accent">{call.relation}</p>
           <p className="font-display text-2xl leading-snug font-semibold text-balance">{call.reason}</p>
-          <div className="mt-2 w-full">
+          <div className="relative isolate my-3 flex w-full justify-center">
+            {/* Their circle and yours. The call is where they meet. */}
+            <span aria-hidden className="absolute top-0 left-1/2 -z-10 size-60 -translate-x-[78%] rounded-full bg-pink mix-blend-multiply" />
+            <span aria-hidden className="absolute top-0 left-1/2 -z-10 size-60 -translate-x-[22%] rounded-full bg-yours mix-blend-multiply" />
             {isDemo ? (
-              <button type="button" className={huge} onClick={() => setTried(true)}>
-                {face(`Call ${call.name} now`, PhoneIcon)}
+              <button type="button" className={round} onClick={() => setTried(true)}>
+                {face(short ? `Call ${short} now` : "Call now", PhoneIcon)}
               </button>
             ) : call.phone ? (
-              <a href={telLink(call.phone)} className={huge}>
-                {face(`Call ${call.name} now`, PhoneIcon)}
+              <a href={telLink(call.phone)} className={round}>
+                {face(short ? `Call ${short} now` : "Call now", PhoneIcon)}
               </a>
             ) : (
               <a
                 href={whatsAppLink(`${call.name}, I just heard you on Ghar FM. Can we talk today?`)}
                 target="_blank"
                 rel="noreferrer"
-                className={huge}
+                className={round}
               >
-                {face(`Message ${call.name}`, MessageIcon)}
+                {face(short ? `Message ${short}` : "Send a message", MessageIcon)}
               </a>
             )}
           </div>
           {isDemo ? (
-            <p role="status" className={tried ? "font-semibold" : "text-fg-soft"}>
+            <p role="status" className={tried ? "font-semibold" : "text-ink-soft"}>
               {tried
                 ? `In your own family, that tap would phone ${call.name}. This family is invented, so nothing was dialled.`
                 : `In your own family, this button phones ${call.name}.`}
             </p>
           ) : !call.phone ? (
-            <p className="text-fg-soft">
+            <p className="text-ink-soft">
               There is no phone number for {call.name} yet, so this opens WhatsApp with a message written.
             </p>
           ) : null}
@@ -114,7 +121,7 @@ function DidYouTalk({ memberId, episodeId, isDemo }: { memberId: string; episode
   }
 
   return (
-    <div className="w-full border-t-2 border-line pt-4">
+    <div className="w-full pt-2">
       <h2>Did you talk?</h2>
       {answer === "yes" ? null : (
         <div className="mt-3 grid grid-cols-2 gap-3">
@@ -134,7 +141,7 @@ function DidYouTalk({ memberId, episodeId, isDemo }: { memberId: string; episode
           </button>
         </div>
       )}
-      <p role="status" className="mt-3 font-semibold text-accent">
+      <p role="status" className="mt-3 font-semibold ">
         {message}
       </p>
     </div>
