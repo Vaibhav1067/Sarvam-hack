@@ -269,3 +269,91 @@ export type EpisodeSummary = z.infer<typeof EpisodeSummary>;
 /** GET /api/episodes. Newest first. */
 export const EpisodesResponse = z.object({ episodes: z.array(EpisodeSummary) });
 export type EpisodesResponse = z.infer<typeof EpisodesResponse>;
+
+// ---------------------------------------------------------------------------
+// Family members without a smartphone
+// ---------------------------------------------------------------------------
+
+/**
+ * POST /api/members. Adds someone who will take part by phone. Returns FamilyResponse.
+ * phoneConsent means the person adding them has asked, and they agreed to be called.
+ */
+export const AddMemberRequest = NewMember.extend({ phoneConsent: z.boolean() });
+export type AddMemberRequest = z.input<typeof AddMemberRequest>;
+
+// DELETE /api/notes/[id] removes the note, its audio, everything made from it and the
+// episodes it was in. Returns NotesResponse.
+// POST /api/notes/[id]/retry transcribes a failed note again. Returns NoteResponse.
+
+// ---------------------------------------------------------------------------
+// "Did you talk?"
+// ---------------------------------------------------------------------------
+
+/** POST /api/talks. Someone called a family member after an episode. */
+export const TalkRequest = z.object({ memberId: Id, episodeId: Id.nullable() });
+export type TalkRequest = z.infer<typeof TalkRequest>;
+
+/** Returned by GET and POST /api/talks. Family calls in the last seven days. */
+export const TalksResponse = z.object({ thisWeek: z.number().int() });
+export type TalksResponse = z.infer<typeof TalksResponse>;
+
+// ---------------------------------------------------------------------------
+// Phone agent
+// ---------------------------------------------------------------------------
+
+export const CallStatus = z.enum([
+  "placing", "ringing", "completed", "declined", "no_answer", "busy", "failed",
+]);
+export type CallStatus = z.infer<typeof CallStatus>;
+
+export const Call = z.object({ id: Id, memberId: Id, status: CallStatus, createdAt: Timestamp });
+export type Call = z.infer<typeof Call>;
+
+/** POST /api/calls. The voice agent phones this member and asks one question. */
+export const PlaceCallRequest = z.object({
+  memberId: Id,
+  question: z.string().trim().min(5, "Please write a question.").max(200, "Please use a shorter question."),
+});
+export type PlaceCallRequest = z.input<typeof PlaceCallRequest>;
+export const CallResponse = z.object({ call: Call });
+export type CallResponse = z.infer<typeof CallResponse>;
+
+/** GET /api/calls */
+export const CallsResponse = z.object({
+  /** False hides the whole feature. */
+  enabled: z.boolean(),
+  calls: z.array(Call),
+  /** People who sounded unwell or upset on the phone. Show "Please call [name] now". */
+  alerts: z.array(z.object({ callId: Id, memberId: Id, name: z.string(), phone: z.string().nullable() })),
+});
+export type CallsResponse = z.infer<typeof CallsResponse>;
+
+// ---------------------------------------------------------------------------
+// Family memory
+// ---------------------------------------------------------------------------
+
+/** POST /api/stories. Answers a question using only this family's notes. */
+export const StoryRequest = z.object({
+  question: z.string().trim().min(3, "Please type a question.").max(300, "Please ask a shorter question."),
+});
+export type StoryRequest = z.input<typeof StoryRequest>;
+
+export const StoryResponse = z.object({
+  /** False when the notes do not contain the answer. */
+  found: z.boolean(),
+  answer: z.string(),
+  /** The notes the answer came from. */
+  sources: z.array(z.object({
+    noteId: Id, memberId: Id, speakerName: z.string(), text: z.string(),
+    audioUrl: z.string().nullable(), createdAt: Timestamp,
+  })),
+  /** Who in the family may know, when the answer was not found. */
+  askMemberId: Id.nullable(),
+});
+export type StoryResponse = z.infer<typeof StoryResponse>;
+
+/** POST /api/questions. Suggests one gentle question for a member. The family can edit it. */
+export const QuestionRequest = z.object({ memberId: Id });
+export type QuestionRequest = z.infer<typeof QuestionRequest>;
+export const QuestionResponse = z.object({ question: z.string() });
+export type QuestionResponse = z.infer<typeof QuestionResponse>;

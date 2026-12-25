@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "hello-sarvam": "node --env-file=.env scripts/hello-sarvam.mjs"
   },
   "engines": {
     "node": ">=22"

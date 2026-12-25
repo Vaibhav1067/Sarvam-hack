@@ -1,0 +1,109 @@
+/**
+ * A stand-in for the Sarvam speech, translation and chat APIs. It follows the documented
+ * request limits and response shapes, so that a wrong request fails here as well.
+ * Used by the tests and by "npm run dev:offline". Never used in production.
+ */
+import { toneWav } from "./tone";
+
+export type SarvamCall = { path: string; body: Record<string, unknown> };
+type Reply = { status?: number; body: unknown; headers?: Record<string, string> };
+type Override = (call: SarvamCall) => Reply | undefined | Promise<Reply | undefined>;
+
+export type FakeSarvam = {
+  handle: (request: Request) => Promise<Response>;
+  calls: SarvamCall[];
+  /** Answers that replace the default ones. Return undefined to fall through. */
+  override: Override | null;
+};
+
+const SAMPLES = [
+  { language_code: "hi-IN", transcript: "आज मैंने आम का अचार डाला है।" },
+  { language_code: "ta-IN", transcript: "இன்று நான் முதல் முறையாக சாம்பார் செய்தேன்." },
+  { language_code: "en-IN", transcript: "The mango tree outside my window has flowered." },
+];
+
+export const sarvamError = (status: number, code: string, headers?: Record<string, string>): Reply => ({
+  status, headers, body: { error: { message: code, code, request_id: "test" } },
+});
+
+export function createFakeSarvam(): FakeSarvam {
+  let heard = 0;
+
+  function answer({ path, body }: SarvamCall): Reply {
+    switch (path) {
+      case "/speech-to-text":
+        return { body: { request_id: "test", ...SAMPLES[heard++ % SAMPLES.length] } };
+      case "/translate": {
+        const input = String(body.input);
+        const limit = body.model === "sarvam-translate:v1" ? 2_000 : 1_000;
+        if (input.length > limit) return sarvamError(400, "invalid_request_error");
+        return {
+          body: {
+            request_id: "test", source_language_code: body.source_language_code,
+            translated_text: `[${String(body.target_language_code).slice(0, 2)}] ${input}`,
+          },
+        };
+      }
+      case "/text-to-speech": {
+        const text = String(body.text);
+        if (text.length > 2_500 || !body.speaker) return sarvamError(400, "invalid_request_error");
+        const isLow = /^(shubh|gokul|prajwal|harpreet|ratan|vijay|charan|chetan|nilesh|bimal|bhavik|anand)/.test(String(body.speaker));
+        return { body: { request_id: "test", audios: [toneWav(Math.min(8, 1 + text.length / 18), isLow ? 130 : 220).toString("base64")] } };
+      }
+      case "/v2/chat/completions":
+        return { body: chat(fakeScript(body)) };
+      default:
+        return sarvamError(404, "not_found_error");
+    }
+  }
+
+  const fake: FakeSarvam = {
+    calls: [],
+    override: null,
+    async handle(request) {
+      if (!request.headers.get("api-subscription-key")) {
+        const { status, body } = sarvamError(403, "invalid_api_key_error");
+        return Response.json(body, { status });
+      }
+      const isForm = request.headers.get("content-type")?.startsWith("multipart/form-data");
+      const body = isForm
+        ? Object.fromEntries(await request.formData())
+        : ((await request.json()) as Record<string, unknown>);
+      const call = { path: new URL(request.url).pathname, body };
+      fake.calls.push(call);
+      const reply = (await fake.override?.(call)) ?? answer(call);
+      return Response.json(reply.body, { status: reply.status ?? 200, headers: reply.headers });
+    },
+  };
+  return fake;
+}
+
+/** Wraps text in the chat completion shape. */
+export function chat(content: unknown) {
+  return {
+    id: "test", object: "chat.completion", created: 0, model: "sarvam-105b",
+    choices: [{
+      index: 0, finish_reason: "stop",
+      message: { role: "assistant", content: typeof content === "string" ? content : JSON.stringify(content) },
+    }],
+    usage: { prompt_tokens: 900, completion_tokens: 400, total_tokens: 1300 },
+  };
+}
+
+/** Writes a valid script for whatever notes are in the request. */
+function fakeScript(body: Record<string, unknown>) {
+  const messages = body.messages as { role: string; content: string }[];
+  const input = messages.findLast((m) => m.role === "user")?.content ?? "{}";
+  const { notes = [], people = [] } = JSON.parse(input.slice(input.indexOf("{"), input.lastIndexOf("}") + 1)) as {
+    notes?: { note_id: string; member_id: string }[]; people?: { member_id: string; name: string }[];
+  };
+  const nameOf = (memberId: string) => people.find((p) => p.member_id === memberId)?.name ?? "someone";
+  return {
+    title: "Voices from home",
+    intro: "Welcome to Ghar FM. The family has some news today.",
+    items: notes.map((n) => ({ note_id: n.note_id, host_lines: [`Here is ${nameOf(n.member_id)}.`] })),
+    outro: "That is all from home today.",
+    call_member_id: notes[0]?.member_id ?? "",
+    call_reason: "Ask to hear the rest of the story.",
+  };
+}
