@@ -22,17 +22,17 @@ A beat is half a second. Almost every cut is on one.
 
 | Scene | Start | Length | What we see | Words | Way out | File |
 |---|---|---|---|---|---|---|
-| flood | 0 | 4.75 | Out of a macro shot of अ. Dadi's words fly past the lens and press Kavin flat | आज मैंने आम का अचार डाला है। बिल्कुल वैसा, जैसा तुम्हारे दादाजी को पसंद था। | Push to Kavin | opening.js |
+| flood | 0 | 4.75 | Frame 0 stands still and sharp, because X may show it before the film plays: Dadi, huge, and her first word in the air. Then her words fly past the lens and press Kavin flat | आज मैंने आम का अचार डाला है। बिल्कुल वैसा, जैसा तुम्हारे दादाजी को पसंद था। | Push to Kavin | opening.js |
 | quiet | 4.75 | 2 | Silence. Kavin as flat as a chapati. Then he pops up and the paragraph is thrown off | ம்ம். Mm-hm. 15 words. He understood 0. | He fills the frame | opening.js |
 | lens | 6.75 | 3.75 | Yellow crosses pink. Under it her Hindi is Tamil, and behind it the English is uncovered | Both languages, and Today I made mango pickle, just the way your grandfather liked it. | Dive into the overlap | opening.js |
 | home | 10.5 | 3.5 | Out of the same overlap on the front page. The circles burst from the phone and say hello on the jingle's four notes | Ghar FM. Your family's own radio show, in everyone's language. | Dive into pink | site.js |
-| room | 14 | 2 | The family room as a landscape. Two circles fill, one stays empty | Everyone leaves one voice note. | Dive into the empty circle | site.js |
-| record | 16 | 3 | His page on orange paper. Each word knocks the phone. Salt rains | கொஞ்சம் உப்பு அதிகம்! A little too much salt! Saaras writes his words down | His circle fills the frame | site.js |
+| room | 14 | 2.5 | The family room as a landscape. Two circles fill, then the empty one, his, and the page rings | Everyone leaves one voice note. | Dive into his circle | site.js |
+| record | 16.5 | 2.5 | His page on orange paper. Each word knocks the phone. Salt rains | கொஞ்சம் உப்பு அதிகம்! A little too much salt! Saaras writes his words down | His circle fills the frame | site.js |
 | making | 19 | 3 | The circles hang in the air, seen from the side, and fall into one picture | It becomes one radio show. Sarvam 105B, Mayura, Bulbul | Dive into yellow | site.js |
-| player | 22 | 4 | The words turn around the phone. Yellow sweeps past the lens and lands over Dadi, and they are Tamil | Her voice first. Then your language. | Dive into yellow | site.js |
-| languages | 26 | 2.5 | A flight through greetings in every script | 11 languages. One family | Yellow fills the frame | more.js |
-| letter | 28.5 | 2.5 | A page flies from the phone and unfolds twice. Yellow turns it into Tamil | Old letters, read aloud. Document AI reads the page | Night grows from the page | more.js |
-| wish | 31 | 2.5 | New Year's night. Dadi's video, drawn, and fireworks made of circles | नया साल मुबारक! புத்தாண்டு வாழ்த்துகள்! Happy New Year! Video wishes, in their language. | A white burst | more.js |
+| player | 22 | 3.83 | The words run on a ring behind the phone. The one being spoken stands still on the right, the one before it on the left, and a marker follows the transcript. Yellow lands over Dadi, and the words are Tamil | Her voice first. Then your language. | Dive into yellow | site.js |
+| languages | 25.83 | 2.67 | One circle locked in the middle. Eleven greetings cut through it, three to a beat, on fields of equal brightness. The last stops at 27.5 and the others burst out around it | 11 greetings. 11 languages. One family | Yellow fills the frame | more.js |
+| letter | 28.5 | 2.7 | A page flies from the phone and unfolds twice. Yellow turns it into Tamil, which stays still for 1.5 seconds | Old letters, read aloud. Document AI reads the page | Night grows from the page | more.js |
+| wish | 31.2 | 2.3 | New Year's night. Dadi's video, drawn, and fireworks made of circles | नया साल मुबारक! புத்தாண்டு வாழ்த்துகள்! Happy New Year! Video wishes, in their language. | A white burst | more.js |
 | call | 33.5 | 3.5 | The call page. The button is pressed and we go close. Only ringing | Then, a reason to call. | The ringing breaks off | ending.js |
 | khana | 37 | 3 | The two circles behind the button become Dadi and Kavin. He leans on her | खाना खाया? Have you eaten? 2 words. He understood both. | He fills the frame | ending.js |
 | end | 40 | 4 | The yellow draws back into the mark and rings | Now call yours. The name, the team, the tag, the address, the Sarvam products | Holds | ending.js |
@@ -40,7 +40,7 @@ A beat is half a second. Almost every cut is on one.
 ## Rules of motion
 
 - Things have weight: they arrive fast and settle once.
-- Every cut goes through a circle or a colour that fills the frame. No cross-fades and no slide changes.
+- Every cut goes through a circle or a colour that fills the frame. No cross-fades and no slide changes. While one colour fills the frame, circles rush through it, so no cut is empty.
 - Overlap means understanding. Yellow always belongs to the listener.
 - Words arrive whole. Splitting an Indic word breaks its shaping.
 - quiet, call and khana are nearly still, so that the rest hits harder.
