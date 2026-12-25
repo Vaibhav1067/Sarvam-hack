@@ -5,18 +5,20 @@ type LanguageInfo = {
   own: string;
   english: string;
   greeting: string;
+  /** The first letter of its alphabet. In every one of them it is the "a" sound. */
+  letter: string;
 };
 
 export const LANGUAGE_INFO: Record<Language, LanguageInfo> = {
-  "hi-IN": { own: "हिन्दी", english: "Hindi", greeting: "नमस्ते" },
-  "en-IN": { own: "English", english: "English", greeting: "Hello" },
-  "ta-IN": { own: "தமிழ்", english: "Tamil", greeting: "வணக்கம்" },
-  "te-IN": { own: "తెలుగు", english: "Telugu", greeting: "నమస్కారం" },
-  "kn-IN": { own: "ಕನ್ನಡ", english: "Kannada", greeting: "ನಮಸ್ಕಾರ" },
-  "mr-IN": { own: "मराठी", english: "Marathi", greeting: "नमस्कार" },
-  "bn-IN": { own: "বাংলা", english: "Bengali", greeting: "নমস্কার" },
-  "gu-IN": { own: "ગુજરાતી", english: "Gujarati", greeting: "નમસ્તે" },
-  "pa-IN": { own: "ਪੰਜਾਬੀ", english: "Punjabi", greeting: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ" },
+  "hi-IN": { own: "हिन्दी", english: "Hindi", greeting: "नमस्ते", letter: "अ" },
+  "en-IN": { own: "English", english: "English", greeting: "Hello", letter: "A" },
+  "ta-IN": { own: "தமிழ்", english: "Tamil", greeting: "வணக்கம்", letter: "அ" },
+  "te-IN": { own: "తెలుగు", english: "Telugu", greeting: "నమస్కారం", letter: "అ" },
+  "kn-IN": { own: "ಕನ್ನಡ", english: "Kannada", greeting: "ನಮಸ್ಕಾರ", letter: "ಅ" },
+  "mr-IN": { own: "मराठी", english: "Marathi", greeting: "नमस्कार", letter: "अ" },
+  "bn-IN": { own: "বাংলা", english: "Bengali", greeting: "নমস্কার", letter: "অ" },
+  "gu-IN": { own: "ગુજરાતી", english: "Gujarati", greeting: "નમસ્તે", letter: "અ" },
+  "pa-IN": { own: "ਪੰਜਾਬੀ", english: "Punjabi", greeting: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", letter: "ਅ" },
 };
 
 export function isLanguage(value: unknown): value is Language {
