@@ -1,17 +1,18 @@
 "use client";
 
 /** One tap to choose a language, one tap to play. */
+import Link from "next/link";
 import { useCallback, useState } from "react";
 import { LANGUAGES, type Language } from "@/lib/contract";
 import { loadDemo } from "@/lib/ui/demo";
 import { LANGUAGE_INFO } from "@/lib/ui/languages";
-import { keyButton } from "@/lib/ui/styles";
+import { keyButton, textLink } from "@/lib/ui/styles";
 import { useResource } from "@/lib/ui/useResource";
 import { EpisodePlayer } from "./EpisodePlayer";
 import { Loading } from "./Loading";
 import { Notice } from "./Notice";
 
-export function DemoScreen() {
+export function DemoScreen({ hasCall }: { hasCall: boolean }) {
   const demo = useResource(loadDemo);
   const [language, setLanguage] = useState<Language | null>(null);
   const episode = language ? demo.data?.[language] : undefined;
@@ -53,6 +54,11 @@ export function DemoScreen() {
             </button>
           ))}
         </div>
+        {hasCall ? (
+          <Link href="/demo/call" className={`${textLink} mt-6`}>
+            Hear how we phone someone without a smartphone
+          </Link>
+        ) : null}
       </div>
     );
   }
