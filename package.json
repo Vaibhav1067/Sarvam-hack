@@ -11,7 +11,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "hello-sarvam": "node --env-file=.env scripts/hello-sarvam.mjs"
+    "hello-sarvam": "node --env-file=.env scripts/hello-sarvam.mjs",
+    "try-voice": "tsx --conditions=react-server --env-file-if-exists=.env scripts/try-voice.ts"
   },
   "engines": {
     "node": ">=22"
