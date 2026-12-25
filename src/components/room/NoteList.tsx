@@ -96,8 +96,8 @@ export function NoteList({ notes, members, me, now, onChanged }: Props) {
                 {busy === note.id ? "Trying" : "Try again"}
               </button>
             ) : null}
-            {/* The server lets anyone remove what was not recorded in the app. */}
-            {note.memberId === me.id || note.source !== "recording" ? (
+            {/* Nobody can sign in as the person who spoke on the phone, so anyone may remove that. */}
+            {note.memberId === me.id || note.source === "phone" ? (
               <button type="button" className={textLink} onClick={() => setDoomed(note)}>
                 Delete<span className="sr-only"> the note from {day(note.createdAt)}</span>
               </button>

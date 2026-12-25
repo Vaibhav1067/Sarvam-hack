@@ -21,8 +21,16 @@ describe("a note read from a letter", () => {
     expect(container.textContent).not.toMatch(/\d sec/);
   });
 
-  it("can be deleted by anyone in the family, as a phone story can", () => {
+  it("can be deleted only by the person who added it", () => {
     show(letter);
+    expect(screen.queryByRole("button", { name: /^Delete/ })).toBeNull();
+    cleanup();
+    show({ ...letter, memberId: mockFamily.me.id });
+    expect(screen.getByRole("button", { name: /^Delete/ })).toBeTruthy();
+  });
+
+  it("from a phone call can be deleted by anyone, because the speaker cannot sign in", () => {
+    show({ ...letter, source: "phone" });
     expect(screen.getByRole("button", { name: /^Delete/ })).toBeTruthy();
   });
 
