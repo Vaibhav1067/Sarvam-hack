@@ -223,3 +223,137 @@ describe("EpisodeEngine pause and resume", () => {
     expect(show.context.sources.filter((source) => source.buffer!.name === "welcome")).toHaveLength(1);
   });
 });
+
+describe("EpisodeEngine skipping", () => {
+  const long = [
+    { name: "welcome", seconds: 6 },
+    { name: "asha", seconds: 6 },
+    { name: "goodbye", seconds: 6 },
+  ];
+
+  it("moves to the next part and silences the old one", async () => {
+    const show = rig(long);
+    await show.begin();
+    show.engine.next();
+    await show.run(0.3);
+    expect(show.context.playing()).toEqual(["asha"]);
+    expect(show.engine.getSnapshot()).toMatchObject({ index: 1, state: "playing" });
+  });
+
+  it("ends when skipping past the last part", async () => {
+    const show = rig(long);
+    await show.begin();
+    show.engine.jumpTo(2);
+    await show.run(0.3);
+    show.engine.next();
+    await show.run(0.3);
+    expect(show.state()).toBe("ended");
+    expect(show.context.playing()).toEqual([]);
+    expect(show.engine.getSnapshot().positionMs).toBe(show.engine.getSnapshot().durationMs);
+  });
+
+  it("restarts the part when more than two seconds in, and otherwise goes back", async () => {
+    const show = rig(long);
+    await show.begin();
+    show.engine.next();
+    await show.run(3);
+    show.engine.previous();
+    await show.run(0.3);
+    expect(show.engine.getSnapshot().index).toBe(1);
+    expect(show.context.playing()).toEqual(["asha"]);
+    expect(show.context.sources.filter((source) => !source.cut && source.buffer!.name === "asha")).toHaveLength(1);
+    show.engine.previous();
+    await show.run(0.3);
+    expect(show.context.playing()).toEqual(["welcome"]);
+    show.engine.previous();
+    await show.run(0.3);
+    expect(show.engine.getSnapshot().index).toBe(0);
+    expect(show.context.playing()).toEqual(["welcome"]);
+  });
+
+  it("jumps to any part, keeping to the ones that exist", async () => {
+    const show = rig(long);
+    await show.begin();
+    show.engine.jumpTo(99);
+    await show.run(0.3);
+    expect(show.context.playing()).toEqual(["goodbye"]);
+    show.engine.jumpTo(-3);
+    await show.run(0.3);
+    expect(show.context.playing()).toEqual(["welcome"]);
+  });
+
+  it("plays only the last choice after fast repeated taps", async () => {
+    const show = rig(long);
+    await show.begin();
+    show.engine.next();
+    show.engine.next();
+    show.engine.previous();
+    show.engine.next();
+    await show.run(0.5);
+    expect(show.context.playing()).toEqual(["goodbye"]);
+    expect(show.engine.getSnapshot().index).toBe(2);
+  });
+
+  it("never starts a part whose download finished after it was skipped", async () => {
+    const show = rig(long);
+    const release = show.server.hold(show.episode.segments[0]!.audioUrl!);
+    await show.engine.play();
+    show.engine.next();
+    await show.run(0.5);
+    release();
+    await show.run(4);
+    expect(show.context.sources.map((source) => source.buffer!.name)).not.toContain("welcome");
+    expect(show.context.playing()).toEqual(["asha"]);
+  });
+
+  it("cuts the jingle off when skipping during it", async () => {
+    const show = rig(long);
+    await show.engine.play();
+    await show.run(0.5);
+    show.engine.next();
+    await show.run(0.2);
+    expect(show.context.oscillators.every((oscillator) => oscillator.stoppedAt! <= show.context.currentTime)).toBe(true);
+    expect(show.context.playing()).toEqual(["asha"]);
+  });
+
+  it("makes no sound when moving about before play, then starts there", async () => {
+    const show = rig(long);
+    show.engine.next();
+    show.engine.jumpTo(2);
+    expect(show.engine.getSnapshot()).toMatchObject({ state: "idle", index: 2 });
+    expect(show.createContext).not.toHaveBeenCalled();
+    await show.begin();
+    expect(show.context.playing()).toEqual(["goodbye"]);
+    expect(show.context.oscillators).toHaveLength(0);
+  });
+
+  it("stays paused when skipping while paused", async () => {
+    const show = rig(long);
+    await show.begin();
+    show.engine.pause();
+    show.engine.next();
+    await show.run(1);
+    expect(show.engine.getSnapshot()).toMatchObject({ state: "paused", index: 1 });
+    expect(show.context.playing()).toEqual([]);
+    await show.engine.play();
+    await show.run(0.2);
+    expect(show.context.playing()).toEqual(["asha"]);
+  });
+
+  it("can go back into the show after it has ended", async () => {
+    const show = rig(long);
+    await show.begin();
+    show.engine.jumpTo(2);
+    await show.until(() => show.state() === "ended");
+    show.engine.next();
+    expect(show.state()).toBe("ended");
+    show.engine.previous();
+    await show.run(0.3);
+    expect(show.context.playing()).toEqual(["goodbye"]);
+    await show.until(() => show.state() === "ended");
+    show.engine.jumpTo(1);
+    await show.run(0.3);
+    expect(show.state()).toBe("playing");
+    expect(show.context.playing()).toEqual(["asha"]);
+  });
+});

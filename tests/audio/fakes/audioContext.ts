@@ -150,6 +150,7 @@ export class FakeAudioContext {
   }
   /** Names of the clips that can be heard at this moment. */
   playing(): string[] {
+    if (this.state !== "running") return [];
     return this.sources
       .filter((source) => !source.cut && source.startedAt <= this.currentTime && this.currentTime < source.endsAt)
       .map((source) => source.buffer!.name);

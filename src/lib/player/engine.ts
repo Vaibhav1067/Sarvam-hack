@@ -32,6 +32,8 @@ const TICK_MS = 100;
 const LEAD_S = 0.05;
 /** The position is reported in steps of at least this, so screens redraw gently. */
 const POSITION_STEP_MS = 200;
+/** "Previous" restarts the part when this far into it, and otherwise goes back one. */
+const RESTART_AFTER_S = 2;
 /** How fast a translation comes in over the voice it follows. */
 const FADE_IN_S = 0.25;
 
@@ -47,6 +49,14 @@ export class EpisodeEngine {
   private index = 0;
   private current: Scheduled | null = null;
   private queued: Scheduled | null = null;
+  /** Everything scheduled or sounding, so that a skip can silence all of it. */
+  private readonly sources = new Set<AudioBufferSourceNode>();
+  private intro: { stop: () => void } | null = null;
+  /**
+   * Raised by every skip. Work started under an older number is out of date, so a slow
+   * download can never begin playing a part the listener has left.
+   */
+  private generation = 0;
   private started = false;
   private ended = false;
   private paused = false;
@@ -96,8 +106,57 @@ export class EpisodeEngine {
     if (this.introPlayed || this.index !== 0) return context.currentTime;
     this.introPlayed = true;
     const at = context.currentTime + LEAD_S;
-    playJingle(context, context.destination, at);
+    this.intro = playJingle(context, context.destination, at);
     return at + JINGLE_SECONDS;
+  }
+
+  // -------------------------------------------------------------------------
+  // Skipping
+  // -------------------------------------------------------------------------
+
+  jumpTo = (target: number): void => {
+    const last = this.episode.segments.length - 1;
+    if (last < 0) return;
+    this.silence();
+    this.index = Math.min(last, Math.max(0, Math.trunc(target)));
+    if (this.ended) {
+      // A tap on a part after the show is over asks to hear it.
+      this.ended = false;
+      this.context!.resume().catch(() => {});
+    }
+    if (this.started) void this.startFrom(this.index, this.context!.currentTime);
+    else this.emit();
+  };
+
+  next = (): void => {
+    if (this.ended) return;
+    if (this.index < this.episode.segments.length - 1) this.jumpTo(this.index + 1);
+    else if (this.started) this.finish();
+  };
+
+  previous = (): void => {
+    const restart = this.ended || this.elapsed() > RESTART_AFTER_S;
+    this.jumpTo(restart ? this.index : this.index - 1);
+  };
+
+  private silence(): void {
+    this.generation++;
+    for (const source of this.sources) {
+      source.stop();
+      source.disconnect();
+    }
+    this.sources.clear();
+    this.intro?.stop();
+    this.intro = null;
+    this.current = null;
+    this.queued = null;
+  }
+
+  private finish(): void {
+    this.silence();
+    this.ended = true;
+    this.context!.suspend().catch(() => {});
+    this.emit();
   }
 
   // -------------------------------------------------------------------------
@@ -128,10 +187,12 @@ export class EpisodeEngine {
 
   /** Makes "index" the current part, starting at "at" or as soon as it has loaded. */
   private async startFrom(index: number, at: number): Promise<void> {
+    const generation = this.generation;
     this.index = index;
     this.current = null;
     this.emit();
     const clip = await this.load(index);
+    if (generation !== this.generation) return;
     this.current = this.schedule(index, clip, at);
     this.emit();
     void this.queueNext(this.current);
@@ -157,6 +218,8 @@ export class EpisodeEngine {
         volume.gain.linearRampToValueAtTime(0, startAt + length);
       }
       source.start(startAt, offset, length);
+      this.sources.add(source);
+      source.onended = () => void this.sources.delete(source);
     }
     return part;
   }
@@ -166,7 +229,9 @@ export class EpisodeEngine {
     const index = current.index + 1;
     const segment = this.episode.segments[index];
     if (!segment) return;
+    const generation = this.generation;
     const clip = await this.load(index);
+    if (generation !== this.generation) return;
     const gap = gapSeconds(current, { segment, ...measure(segment, clip) });
     this.queued = this.schedule(index, clip, current.startAt + current.seconds + gap, gap < 0);
     this.tick();
@@ -183,8 +248,7 @@ export class EpisodeEngine {
       this.index = this.current.index;
       void this.queueNext(this.current);
     } else if (this.current && this.isLast(this.current) && now >= this.current.startAt + this.current.seconds) {
-      this.ended = true;
-      context.suspend().catch(() => {});
+      return this.finish();
     }
     this.emit();
   };
@@ -212,15 +276,17 @@ export class EpisodeEngine {
     return this.context!.currentTime >= part.startAt + part.seconds;
   }
 
+  /** Seconds into the current part. */
+  private elapsed(): number {
+    if (!this.current || !this.context) return 0;
+    return Math.min(this.current.seconds, Math.max(0, this.context.currentTime - this.current.startAt));
+  }
+
   private read(): PlayerSnapshot {
     const { segments } = this.episode;
     const segment = segments[this.index] ?? null;
     const { starts, total } = buildTimeline(segments, this.measured);
-    const elapsed =
-      this.current && this.context
-        ? Math.min(this.current.seconds, Math.max(0, this.context.currentTime - this.current.startAt))
-        : 0;
-    const position = this.ended ? total : (starts[this.index] ?? 0) + elapsed;
+    const position = this.ended ? total : (starts[this.index] ?? 0) + this.elapsed();
     const hasAudio = this.measured.get(this.index)?.hasAudio ?? segment?.audioUrl != null;
     return {
       state: this.state(),
