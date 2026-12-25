@@ -16,7 +16,7 @@ function call(stage, t) {
   const falls = into(seg(t, 1.0, 1.6)), lean = lerp(24, 13, soft(t / 1.5)), still = at(-430, 0, 300).ry(lean).rx(4).rz(-5).s(k).t(-195, -422, 1.2);
   // Slowly closer and closer, and the light goes down to the three of them.
   stage.cam({ x: -20 * go, y: 20 * go, dist: lerp(2240 - t * 40, 2080 - 350 * soft(seg(t, 1.1, 3.2)), go), yaw: lerp(-5, 0, go), aperture: 7 });
-  stage.dark = lerp(0.05, 0.5, quiet);
+  stage.dark = lerp(0.05, 0.14, quiet);
   glow(stage, -900, 300, 900, PINK, 0.14 * (1 - quiet)); glow(stage, 500, -300, 1000, YOURS, 0.16 * (1 - quiet));
   const caption = 1 - seg(t, 1.2, 1.36);
   stand(stage, at(70, -75, 4), "Then, a reason", seg(t, 0.1, 0.32) * caption, { size: 118, align: "left" });
@@ -42,7 +42,7 @@ function call(stage, t) {
 function khana(stage, late) {
   const t = late + 0.2, up = out(seg(t, 0.2, 0.62)), talk = stage.level("khana", late + AT.khana), warm = soft(seg(t, 1.7, 2.6)), leave = into(seg(t, 2.6, 3));
   stage.cam({ x: lerp(-20, 0, up), y: lerp(20, 0, up), dist: lerp(1730, 2230 - t * 26, up), yaw: lerp(0, lerp(-4, 3, soft(t / 3)), up), pitch: up, aperture: 6 });
-  stage.dark = lerp(0.5, 0.05, up);
+  stage.dark = lerp(0.14, 0.05, up);
   glow(stage, -700, 200, 1000, PINK, 0.2 * up); glow(stage, 0, 600, 900, YOURS, 0.2 * warm);
   const say = back(seg(t, 0.72, 0.98), 1.4), two = back(seg(t, 1.12, 1.36), 1.4);
   const word = (x, y, words, k) => { if (k > 0) stage.text(at(x, y, 6).s(lerp(0.6, 1, k)), words, { size: 232, align: "left", a: clamp(k * 4) }); };

@@ -1,9 +1,9 @@
 /** 34 to 38: one family becomes all families. A field of circles dances, becomes the word घर, and runs back into one. */
 import { AT, LENGTH } from "../timing.js";
-import { GREEN, ORANGE, ORCHID, PINK, YOURS, at, back, clamp, into, io, lerp, out, rand, seg, soft, wobble, world } from "../stage.js";
+import { ORANGE, ORCHID, PINK, YOURS, at, back, clamp, into, io, lerp, out, rand, seg, soft, wobble, world } from "../stage.js";
 import { LANGUAGES, person, stand } from "./parts.js";
 
-const COLOURS = [PINK, ORANGE, ORCHID, GREEN], SMALL = 22, LARGE = 80, HIT = 2, GO = 3.1, UP = -58;
+const COLOURS = [PINK, ORANGE, ORCHID], SMALL = 22, LARGE = 80, HIT = 2, GO = 3.1, UP = -58;
 
 /** Who stands where: first in the field, then in the word. Made once, from the drawn letters. */
 let people = null;
@@ -17,7 +17,7 @@ function gather(stage) {
   const from = columns(field), to = columns(word);
   people = from.map((f, i) => {
     const [x, y] = field[f], [wx, wy] = word[to[i]], first = f === 0;
-    return { x, y, wx, wy: wy + UP, far: Math.hypot(x, y), first, tint: stage.rgb(first ? YOURS : COLOURS[Math.floor(rand(i + 3) * 4)]), letter: first ? 2 : Math.floor(rand(i + 400) * 11), shown: first || rand(i + 800) < 0.42 ? 1 : 0, high: 0.6 + rand(i + 1200) * 0.8, late: rand(i + 1600) };
+    return { x, y, wx, wy: wy + UP, far: Math.hypot(x, y), first, tint: stage.rgb(first ? YOURS : COLOURS[Math.floor(rand(i + 3) * COLOURS.length)]), letter: first ? 2 : Math.floor(rand(i + 400) * 11), shown: first || rand(i + 800) < 0.42 ? 1 : 0, high: 0.6 + rand(i + 1200) * 0.8, late: rand(i + 1600) };
   });
   return people;
 }
