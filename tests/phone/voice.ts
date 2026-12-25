@@ -20,6 +20,9 @@ export const said = (content: string, role: "assistant" | "user" = "user", langu
 
 export function createFakeVoice(world: World): FakeVoice {
   let attempts = 0;
+  // A request's abort signal stops working once the request itself is garbage collected,
+  // which would leave the timeout test waiting for ever.
+  const kept: Request[] = [];
   const voice: FakeVoice = {
     requests: [],
     override: null,
@@ -28,6 +31,7 @@ export function createFakeVoice(world: World): FakeVoice {
     transcripts: () => voice.requests.filter((r) => r.path.includes("/transcripts/")),
   };
   world.hosts.set("apps.sarvam.ai", async (request) => {
+    kept.push(request);
     const url = new URL(request.url);
     const seen: VoiceRequest = {
       method: request.method, path: url.pathname, search: url.search, apiKey: request.headers.get("x-api-key"),
