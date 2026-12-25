@@ -1,12 +1,11 @@
 "use client";
 
 /** One tap to choose a language, one tap to play. */
-import Link from "next/link";
 import { useCallback, useState } from "react";
 import { LANGUAGES, type Language } from "@/lib/contract";
 import { loadDemo } from "@/lib/ui/demo";
 import { LANGUAGE_INFO } from "@/lib/ui/languages";
-import { keyButton, textLink } from "@/lib/ui/styles";
+import { keyButton } from "@/lib/ui/styles";
 import { useResource } from "@/lib/ui/useResource";
 import { EpisodePlayer } from "./EpisodePlayer";
 import { Loading } from "./Loading";
@@ -58,14 +57,5 @@ export function DemoScreen() {
     );
   }
 
-  return (
-    <div className="space-y-6">
-      <EpisodePlayer episode={episode} languages={languages} onLanguage={setLanguage} refresh={refresh} isDemo />
-      <p className="text-center">
-        <Link href="/start" className={textLink}>
-          Start your own family
-        </Link>
-      </p>
-    </div>
-  );
+  return <EpisodePlayer episode={episode} languages={languages} onLanguage={setLanguage} refresh={refresh} isDemo />;
 }
