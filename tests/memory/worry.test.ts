@@ -1,10 +1,11 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { POST as retry } from "@/app/api/notes/[id]/retry/route";
 import { GET as list, POST as send } from "@/app/api/notes/route";
+import { POST as talk } from "@/app/api/talks/route";
 import { NoteResponse, NotesResponse } from "@/lib/contract";
 import { sarvamError, type SarvamCall } from "../../scripts/offline/fake-sarvam";
 import { toneWav } from "../../scripts/offline/tone";
-import { call, createFamily, person } from "../helpers/api";
+import { call, createFamily, joinFamily, person } from "../helpers/api";
 import { createWorld, type World } from "../helpers/world";
 
 let world: World;
@@ -104,5 +105,32 @@ describe("keeping what a note means", () => {
     const { cookie } = await english();
     await sendNote(cookie);
     expect(await (await call(list, { cookie })).text()).not.toContain("embedding");
+  });
+});
+
+describe("after someone talked to them", () => {
+  const talkTo = (cookie: string, memberId: string) => call(talk, { cookie, body: { memberId, episodeId: null } });
+
+  it("takes the worry off that person's notes, and nobody else's", async () => {
+    const asha = await english();
+    const code = asha.data.family.inviteCode;
+    const ravi = await joinFamily(code, person({ name: "Ravi", language: "en-IN" }));
+    const meera = await joinFamily(code, person({ name: "Meera", language: "en-IN" }));
+    hear(FELL);
+    const hers = await sendNote(asha.cookie);
+    const his = await sendNote(ravi.cookie);
+
+    expect((await talkTo(meera.cookie, asha.data.me.id)).status).toBe(200);
+    expect((await stored(hers.id)).needs_call).toBe(false);
+    expect((await stored(his.id)).needs_call).toBe(true);
+  });
+
+  it("changes nothing for another family", async () => {
+    const rao = await english();
+    const iyer = await english("Iyer");
+    hear(FELL);
+    const note = await sendNote(rao.cookie);
+    expect((await talkTo(iyer.cookie, rao.data.me.id)).status).toBe(404);
+    expect((await stored(note.id)).needs_call).toBe(true);
   });
 });
