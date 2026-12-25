@@ -44,9 +44,9 @@ export function RadioDial({ stations, selected = null, needle, onSelect, travel 
 
   useEffect(() => {
     let frame = 0;
-    let before = performance.now();
+    let before: number | null = null;
     const draw = (now: number) => {
-      const elapsed = Math.min(now - before, 100);
+      const elapsed = before === null ? 16 : Math.min(now - before, 100);
       before = now;
       const moving = live.current;
       let target = rest;
