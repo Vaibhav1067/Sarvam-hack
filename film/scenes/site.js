@@ -1,7 +1,9 @@
-/** 10.5 to 26: the new site. The front page, the family room, recording, making the show, and the player. */
+/** 10.5 to 25.3: the new site. The front page, the family room, recording, making the show, and the player. */
 import {
   GREEN, INK, LINE, ORANGE, ORCHID, PINK, SOFT, WHITE, YOURS, Place, at, back, clamp, into, io, lerp, out, rand, seg, soft, wobble, world,
 } from "../stage.js";
+import { sparrow } from "../sparrow.js";
+import { AT, LENGTH } from "../timing.js";
 import { LANGUAGES, aim, dadi, fly, glow, person, phone, slam, stand, iris, tag, rush } from "./parts.js";
 
 const RED = "#ff4818"; // Pink printed over yellow.
@@ -19,7 +21,7 @@ const VOICES = [
  */
 const OPEN = [[-800, -385, 128, 560], [-565, -455, 88, 260], [-335, -350, 112, 380], [-95, -440, 96, 700], [120, -335, 88, 420], [310, -455, 84, 640], [560, -225, 62, 300], [735, -120, 60, 260], [770, -330, 84, 420], [884, -215, 56, 340]];
 /** More voices, which rise from below: x, y, radius, nearness, colour, language. */
-const BELOW = [[-838, 392, 104, 330, ORANGE, 5], [-650, 372, 72, 120, PINK, 3], [-420, 418, 96, 420, ORCHID, 0], [-170, 402, 104, 520, YOURS, 7], [75, 392, 86, 200, GREEN, 8], [292, 438, 92, 460, ORANGE, 2], [286, 150, 62, 150, PINK, 10]];
+const BELOW = [[-838, 392, 104, 330, ORANGE, 5], [-650, 372, 72, 120, PINK, 3], [-420, 418, 96, 420, ORCHID, 0], [-170, 402, 104, 520, YOURS, 7], [75, 392, 86, 200, GREEN, 8], [292, 438, 92, 460, ORANGE, 2]];
 function home(stage, t) {
   const leave = into(seg(t, 2.92, 3.5)), k = 1.02;
   const tilt = [lerp(-30, -17, soft(seg(t, 0, 3))), 5, lerp(5, 2, soft(seg(t, 0, 3)))], place = at(590, 0, 330).ry(tilt[0]).rx(tilt[1]).rz(tilt[2]);
@@ -38,6 +40,9 @@ function home(stage, t) {
   stand(stage, at(-858, 122, 2), "Your family's own radio show,", seg(t, 1.05, 1.35), { size: 66, align: "left", weight: 700 });
   stand(stage, at(-858, 204, 2), "in everyone's language.", seg(t, 1.35, 1.65), { size: 66, align: "left", weight: 700 });
   phone(stage, place, k, "home");
+  // The sparrow lands beside the name, and the name jumps up.
+  const comes = seg(t, 0.36, 0.7), leaves = into(seg(t, 2.5, 2.88)), lands = wobble(t - 0.7, 20, 7), hopping = Math.abs(Math.sin(Math.PI * seg(t, 1.62, 1.92))) * 34;
+  if (comes > 0 && leaves < 1) sparrow(stage, world, at(lerp(-420, 290, soft(comes)) + leaves * 260, -78 - Math.sin(Math.PI * comes) * 330 * (1 - comes * 0.4) - hopping - leaves * 640, 60).rz(lerp(-22, 0, comes) - 9 * leaves).s(1 + 0.12 * lands, 1 - 0.12 * lands, 1), 146, { flap: comes < 1 || leaves > 0 ? Math.sin(t * 60) * 0.7 : 0, sing: 0.9 * Math.sin(Math.PI * seg(t, 1.05, 1.5)), blink: Math.sin(Math.PI * seg(t, 2.1, 2.24)), shadow: 0.3 });
   const seen = (x, y, z) => { const k = 1 - z / 2230; return [x * k, y * k, z]; };
   BELOW.forEach(([x, y, r, z, colour, language], i) => {
     const come = back(seg(t, 0.3 + i * 0.05, 0.8 + i * 0.05), 1.3), go = into(seg(t, 2.45 + i * 0.03, 2.85 + i * 0.03)), sway = Math.sin(t * 1.7 + i * 1.9);
@@ -67,7 +72,7 @@ function room(stage, t) {
   const k = 2.6, lean = 57, dive = into(seg(t, 1.92, 2.5)), e = out(seg(t, 0, 0.8)), flat = Math.max(1 - e, dive);
   const place = at(0, 130, 0).rx(lean), screen = place.s(k).t(-195, -422, 1.2), p = (x, y, z = 2) => new Place(screen.m).by(at(x, y, z).m);
   stage.cam({
-    ...aim(fly(fly([...screen.at(78.4, 197), 170], [30 * t, -62, -330, 2010 - t * 50], e), [...screen.at(195, 197), 150], dive)),
+    ...aim(fly(fly([...screen.at(78.4, 197), 170], [30 * t, -6, -330, 2080 - t * 30], e), [...screen.at(195, 197), 150], dive)),
     yaw: lerp((5 - t * 6) * e, 0, dive), pitch: -lean * flat, roll: lerp(-14, 2.5 - t * 2, e) * (1 - dive), aperture: 7 * (1 - flat) + 2,
   });
   glow(stage, -1100, -700, 1200, ORCHID, 0.2); glow(stage, 1100, 300, 1200, ORANGE, 0.16);
@@ -151,7 +156,7 @@ function record(stage, late) {
 // ---- 19, making the show: four sheets of colour in the air become one picture -------------------------
 const PEOPLE = [[PINK, "अ", "Sarvam 105B writes the show"], [ORANGE, "அ", "Mayura translates"], [ORCHID, "A", "Bulbul speaks"]];
 function making(stage, t) {
-  const joinedAt = [0.5, 1.0, 1.5], open = out(seg(t, 0, 0.55)) * (1 - io(seg(t, 1.7, 2.35))), k = 1.02, leave = into(seg(t, 2.6, 3));
+  const joinedAt = [0.25, 0.75, 1.25], open = out(seg(t, 0, 0.5)) * (1 - io(seg(t, 1.35, 1.95))), k = 1.02, leave = into(seg(t, 2.12, 2.5));
   const place = at(500, 0, 200).rx(lerp(0, 2, open)), screen = place.s(k).t(-195, -422, 1.2), arrive = out(seg(t, 0, 0.5)), middle = screen.at(195, 299);
   stage.cam({
     ...aim(fly(fly([...middle, 700], [lerp(150, -20, open), lerp(-60, 0, open), 330 * open, lerp(1560, 2000, open)], arrive), [...middle, 100], leave)),
@@ -159,14 +164,14 @@ function making(stage, t) {
   });
   glow(stage, 700, -400, 1000, YOURS, 0.24); glow(stage, -900, 500, 900, ORCHID, 0.16);
   phone(stage, place, k, "making");
-  const parts = clamp((t - 0.25) / 2.0), done = Math.round(parts * 9), p = (x, y, z = 1) => new Place(screen.m).by(at(x, y, z).m);
+  const parts = clamp((t - 0.2) / 1.7), done = Math.round(parts * 9), p = (x, y, z = 1) => new Place(screen.m).by(at(x, y, z).m);
   stage.box(p(195, 543.3), 350, 12, 6, LINE); stage.box(p(20 + (350 * parts) / 2, 543.3, 2), Math.max(12, 350 * parts), 12, 6, YOURS);
   stage.text(p(195, 565.3), `${done} of 9 parts ready`, { size: 16, weight: 400, body: true, color: SOFT, track: 0 });
-  stage.text(p(195, 498), t < 0.95 ? "Writing the script" : done < 9 ? "Translated Dadi into Tamil" : "Your episode is ready", { size: 24, weight: 600 });
+  stage.text(p(195, 498), t < 0.75 ? "Writing the script" : done < 9 ? "Translated Dadi into Tamil" : "Your episode is ready", { size: 24, weight: 600 });
   const beat = 1 + 0.03 * Math.sin(t * Math.PI * 4);
   stage.float(screen, at(195, 298.9, 2 + 60 * open).s(beat), 57.6 * (1 + open * 0.8), YOURS, { sheen: 0.05 });
   PEOPLE.forEach(([colour, letter, words], i) => {
-    const angle = ((i / 3) * 2 - 0.75) * Math.PI + (1 - seg(t, 0, 2.3)) ** 2 * 3.4, inside = back(seg(t, joinedAt[i], joinedAt[i] + 0.45), 1.6), far = lerp(115.2, 70.4, inside) * (1 + open * 0.4), r = 44.8 * (1 + open * 0.8);
+    const angle = ((i / 3) * 2 - 0.75) * Math.PI + (1 - seg(t, 0, 1.9)) ** 2 * 3.4, inside = back(seg(t, joinedAt[i], joinedAt[i] + 0.45), 1.6), far = lerp(115.2, 70.4, inside) * (1 + open * 0.4), r = 44.8 * (1 + open * 0.8);
     const spot = at(195 + Math.cos(angle) * far, 298.9 + Math.sin(angle) * far, 4 + open * (180 + i * 150) * lerp(1.25, 1, inside));
     stage.shade(screen, spot, r * 2, r * 2, r, colour, { a: 0.34 });
     if (inside < 0.1) stage.ring(new Place(screen.m).by(spot.m), r, 4 * (1 + open), colour); else stage.disc(new Place(screen.m).by(spot.m).s(0.9 + 0.1 * inside), r, colour, { sheen: 0.06 });
@@ -178,20 +183,20 @@ function making(stage, t) {
   stage.flatten();
   stand(stage, at(-850, -205), "It becomes", seg(t, 0.2, 0.45), { size: 108, align: "left" });
   stand(stage, at(-850, -85), "one radio show.", seg(t, 0.35, 0.6), { size: 108, align: "left" });
-  PEOPLE.forEach(([colour, , words], i) => tag(stage, at(-848, 70 + i * 100, 2), words, colour, seg(t, joinedAt[i], joinedAt[i] + 0.25) * (1 - seg(t, 2.75, 2.9)), 44));
-  cover(stage, YOURS, seg(t, 2.93, 2.99));
+  PEOPLE.forEach(([colour, , words], i) => tag(stage, at(-848, 70 + i * 100, 2), words, colour, seg(t, joinedAt[i], joinedAt[i] + 0.25) * (1 - seg(t, 2.27, 2.42)), 44));
+  cover(stage, YOURS, seg(t, 2.43, 2.49));
 }
 
-// ---- 22, the player: her voice, then your language ---------------------------------------------------
+// ---- 21.5, the player: her voice, then your language ---------------------------------------------------
 /** What is said, and when, in seconds of this scene. */
 const HERS = [["आज मैंने", 0.12], ["आम का", 0.72], ["अचार", 1.0], ["डाला है।", 1.38]], YOU = [["இன்று நான்", 2.05], ["மாங்காய்", 2.42], ["ஊறுகாய்", 2.96], ["போட்டேன்.", 3.42]];
 /**
  * Words on a ring that runs behind the phone. The one being spoken comes out on the right, nearest to us, and
  * stands still. The one before it stands on the left. Everything is drawn before the phone, so it can never cover it.
  */
-function ringOfWords(stage, t, words, side, a) {
+function ringOfWords(stage, t, words, side, a, macro) {
   const steps = [...words.map(([, spoken]) => spoken), ...(words === HERS ? [2.08] : [])];
-  const now = steps.reduce((sum, spoken) => sum + io(seg(t, spoken - 0.13, spoken + 0.05)), 0) - 1, R = 585, L = -640;
+  const now = steps.reduce((sum, spoken) => sum + io(seg(t, spoken - 0.13, spoken + 0.05)), 0) - 1, R = lerp(585, 505, macro), L = -640;
   words.forEach(([word], i) => {
     const s = now - i, sway = Math.sin(t * 2 + i) * 6, size = Math.min(200, 48500 / stage.wide(word, { size: 100 }));
     if (s <= -1 || s >= 2 || a <= 0) return;
@@ -199,51 +204,60 @@ function ringOfWords(stage, t, words, side, a) {
     if (s < 0) p = at(lerp(R, 60, -s), lerp(40, -60, -s) + sway, lerp(150, -600, -s)).ry(-12 + 70 * s).s(lerp(1, 0.6, -s));
     else if (s < 1) p = at(lerp(R, L, s), lerp(40, 190, s) + sway, lerp(150, 0, s) - Math.sin(Math.PI * s) * 520).ry(lerp(-12, 14, s) + Math.sin(Math.PI * s) * 60).rz(-4 * s).s(lerp(1, 0.72, s));
     else p = at(lerp(L, -60, s - 1), lerp(190, 60, s - 1) + sway, lerp(0, -600, s - 1)).ry(14 + 70 * (s - 1)).rz(-4).s(0.72);
-    stage.text(p, word, { size, deep: 18, side, a: a * clamp((s + 1) * 6) * clamp((2 - s) * 6) });
+    stage.text(p.s(1 - 0.4 * macro), word, { size, deep: 18, side, a: a * clamp((s + 1) * 6) * clamp((2 - s) * 6) });
   });
 }
 function player(stage, t) {
-  const k = 1.5, swap = 2.0, e = out(seg(t, 0, 0.75)), land = seg(t, swap - 0.45, swap + 0.06), yours = back(seg(t, swap - 0.05, swap + 0.4), 1.5), leave = into(seg(t, 3.5, 23 / 6));
+  const k = 1.5, swap = 2.0, e = out(seg(t, 0, 0.75)), slide = seg(t, swap - 0.34, swap + 0.14), yours = back(slide ** 1.4, 0.9), leave = into(seg(t, 3.5, 23 / 6));
+  const macro = io(seg(t, 1.4, 1.9)) * (1 - io(seg(t, 2.4, 2.95)));
   const place = at(0, 112, 160).ry(lerp(-20, 13, soft(t / 3.6))).rx(4).rz(lerp(-4, 1.5, soft(t / 3.6))), screen = place.s(k).t(-195, -422, 1.2), p = (x, y, z = 1) => new Place(screen.m).by(at(x, y, z).m);
-  const hers = stage.level("hers", t + 22), his = stage.level("yours", t + 22), talk = Math.max(hers, his), jolt = wobble(t - swap, 30, 7);
-  const yx = lerp(351.2, 247.8, yours), end = screen.at(296, 317.7, 150);
+  const loud = (T) => Math.max(stage.level("hers", T + AT.player), stage.level("yours", T + AT.player)), talk = loud(t), hers = stage.level("hers", t + AT.player), his = stage.level("yours", t + AT.player), jolt = wobble(t - swap - 0.05, 30, 7);
+  const yx = lerp(351.2, 247.8, yours), dx = lerp(195, 142.3, yours), end = screen.at(296, 317.7, 150), heart = screen.at(195, 318, 0);
+  // In close while yellow slides over pink, then out again.
+  const wide = [0, 10 + jolt * 14, 60, 2240 - t * 60], close = [heart[0] + 205, heart[1] + 6 + jolt * 10, 100, 1190];
   stage.cam({
-    ...aim(fly(fly([...screen.at(195, 318), 150], [0, 10 + jolt * 14, 60, 2240 - t * 60], e), [...end, 30], leave)),
-    yaw: lerp(lerp(20, -5, e) + soft(t / 4) * 9, -13, leave), pitch: lerp(-6, 1, soft(t / 4)), roll: jolt * 0.8, aperture: 12 * (1 - leave),
+    ...aim(fly(fly(fly([...screen.at(195, 318), 150], wide, e), close, macro), [...end, 30], leave)),
+    yaw: lerp(lerp(20, -5, e) + soft(t / 4) * 9 - macro * 7, -13, leave), pitch: lerp(-6, 1, soft(t / 4)) + macro * 3, roll: jolt * 0.8 - macro * 2.5, aperture: 12 * (1 - leave),
   });
-  glow(stage, -900, 200, 1000, PINK, 0.24); glow(stage, 850, 0, 1100, YOURS, 0.4 * seg(t, swap - 0.2, swap + 0.3));
+  // The phone is a lamp: her pink, then your yellow, as bright as the voice is loud.
+  const turned = seg(t, swap - 0.2, swap + 0.3);
+  glow(stage, -620, 60, 1000, PINK, (0.2 + 0.3 * hers) * (1 - 0.45 * turned)); glow(stage, 620, 0, 1050, PINK, (0.1 + 0.34 * hers) * (1 - turned)); glow(stage, 640, 40, 1150, YOURS, (0.34 + 0.4 * his) * turned);
+  // Every tenth of a second her voice sends out a ring, as wide as it was loud. It runs behind the phone and across the room.
+  const rings = (draw) => { for (let i = 0, born = Math.floor(t * 10) / 10; i < 14; i++, born -= 0.1) { const was = loud(born); if (was > 0.2 && born > 0) draw(t - born, was, born < swap ? PINK : YOURS); } };
+  rings((age, was, colour) => stage.ring(at(heart[0], heart[1], -30), 190 + age * 940, (8 + 46 * was) * Math.exp(-age * 0.8), colour, { a: 0.62 * was * Math.exp(-age * 1.5) * (1 - leave) }));
   // Hers leave as yours arrive. All of them pass behind the phone.
-  ringOfWords(stage, t, HERS, PINK, 1 - seg(t, 2.35, 2.5)); ringOfWords(stage, t, YOU, YOURS, 1 - seg(t, 3.68, 3.8));
-  phone(stage, place, k, "player-real", { next: "player-yours", turn: seg(t, swap - 0.04, swap + 0.06) });
+  ringOfWords(stage, t, HERS, PINK, 1 - seg(t, 2.35, 2.5), macro); ringOfWords(stage, t, YOU, YOURS, 1 - seg(t, 3.68, 3.8), macro);
+  phone(stage, place, k, "player-real", { next: "player-yours", turn: seg(t, swap - 0.04, swap + 0.06), tint: t < swap ? "#f29cc0" : "#e6bb62", ground: 0.42 + 0.3 * talk });
   // A marker follows the line in the transcript.
   const mark = (x0, x1, y, from, to, colour) => { const done = seg(t, from, to); if (done > 0) stage.box(p((x0 + lerp(x0, x1, done)) / 2, y, 1.5), (x1 - x0) * done, 27, 7, colour, { print: true, a: 0.5 * (1 - leave) }); };
   if (t < swap) mark(16, 279, 574, 0.12, 1.92, "#ffc2da"); else { mark(16, 269, 573, 2.05, 2.94, "#ffe08a"); mark(16, 259, 604, 2.94, 3.72, "#ffe08a"); }
+  // On the page the rings stay between her circle and her name.
+  rings((age, was, colour) => { const r = 104 + age * 130; if (r < 136) stage.ring(p(dx, 317.7, 2), r, 3 + 7 * was, colour, { a: 0.8 * was * (1 - (r - 104) / 32) }); });
   const lift = lerp(20, 62, e) + talk * 26;
-  dadi(stage, screen, at(lerp(195, 142.3, yours), 317.7, lift).rz(jolt * 5), 105.5 * (1 + talk * 0.04), { bun: out(seg(t, 0.35, 0.7)), late: hers - 0.4, squash: 0.05 - hers * 0.14, letterX: lerp(0, -46.4, yours), size: 0.72, shadow: 0.4 });
-  // Yellow waits small at the edge, then sweeps past the camera and lands over her.
-  const sweep = Math.sin(Math.PI * land);
-  const yellow = at(yx + sweep * 170, 317.7 - sweep * 110, lift + 40 + sweep * 640).rz(-sweep * 60);
-  person(stage, screen, yellow, lerp(44.3, 105.5 * (1 + his * 0.04), yours), YOURS, null, { shadow: 0.36 });
+  dadi(stage, screen, at(dx, 317.7, lift).rz(jolt * 5), 105.5 * (1 + talk * 0.04), { bun: out(seg(t, 0.35, 0.7)), late: hers - 0.4, squash: 0.05 - hers * 0.14, letterX: lerp(0, -46.4, yours), size: 0.72, shadow: 0.4 });
+  // Yellow waits small at the edge, then slides over her, close to the lens.
+  const near = Math.sin(Math.PI * clamp(slide)), yellow = at(yx + near * 26, 317.7 - near * 10, lift + 34 + near * 90).rz(-near * 16);
+  person(stage, screen, yellow, lerp(44.3, 105.5 * (1 + his * 0.04), clamp(yours * 1.25)), YOURS, null, { shadow: 0.4 });
   stage.text(new Place(screen.m).by(yellow.t(48.5 * yours, 0, 2).m), "அ", { size: lerp(32, 76, yours), weight: 700, ink: true, a: 1 - seg(t, 3.68, 3.8) });
-  // Captions belong to the frame: hers on the left, yours on the right.
-  const gone = 1 - seg(t, 3.64, 3.78);
+  // Captions belong to the frame: hers on the left, yours on the right. Hers step aside for the close look.
+  const gone = 1 - seg(t, 3.64, 3.78), aside = gone * clamp(1 - seg(t, 1.42, 1.58) + seg(t, 2.72, 2.92));
   stage.flatten();
   if (gone > 0) {
-    stand(stage, at(-890, -400), "Her voice", seg(t, 0.15, 0.4) * gone, { size: 104, align: "left" }); stand(stage, at(-890, -286), "first.", seg(t, 0.28, 0.53) * gone, { size: 104, align: "left" });
+    stand(stage, at(-890, -400), "Her voice", seg(t, 0.15, 0.4) * aside, { size: 104, align: "left" }); stand(stage, at(-890, -286), "first.", seg(t, 0.28, 0.53) * aside, { size: 104, align: "left" });
     const k0 = seg(t, swap - 0.05, swap + 0.2) * gone;
     if (k0 > 0) stage.box(at(674, -342).s(out(k0), 1, 1), 480, 264, 60, YOURS);
     stand(stage, at(674, -398), "Then your", k0, { size: 96 }); stand(stage, at(674, -292), "language.", k0, { size: 96 });
-    stand(stage, at(-886, -186), "Today I made", seg(t, 0.5, 0.75) * gone, { size: 50, weight: 600, align: "left", color: SOFT }); stand(stage, at(-886, -128), "mango pickle.", seg(t, 0.58, 0.83) * gone, { size: 50, weight: 600, align: "left", color: SOFT });
+    stand(stage, at(-886, -186), "Today I made", seg(t, 0.5, 0.75) * aside, { size: 50, weight: 600, align: "left", color: SOFT }); stand(stage, at(-886, -128), "mango pickle.", seg(t, 0.58, 0.83) * aside, { size: 50, weight: 600, align: "left", color: SOFT });
   }
   cover(stage, YOURS, seg(t, 3.77, 3.82));
   iris(stage, YOURS, t, 0.26);
 }
 
 export const site = [
-  { id: "home", start: 10.5, length: 3.5, draw: home },
-  { id: "room", start: 14, length: 2.5, label: 1, draw: room },
-  { id: "record", start: 16.5, length: 2.5, label: 1, draw: record },
-  { id: "making", start: 19, length: 3, draw: making },
-  { id: "player", start: 22, length: 23 / 6, draw: player },
+  { id: "home", start: AT.home, length: LENGTH.home, draw: home },
+  { id: "room", start: AT.room, length: LENGTH.room, label: 1, draw: room },
+  { id: "record", start: AT.record, length: LENGTH.record, label: 1, draw: record },
+  { id: "making", start: AT.making, length: LENGTH.making, draw: making },
+  { id: "player", start: AT.player, length: LENGTH.player, draw: player },
 ];
 export { RED };
