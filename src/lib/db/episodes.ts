@@ -118,3 +118,10 @@ export async function failAbandonedSegments(
     .eq("episode_id", episodeId).eq("status", "working").gte("attempts", maxAttempts)
     .lt("claimed_at", new Date(Date.now() - staleSeconds * 1_000).toISOString()));
 }
+
+/** Gives failed pieces their tries back. Ready pieces are left alone. */
+export async function resetFailedSegments(episodeId: string): Promise<void> {
+  unwrap(await db().from("episode_segments")
+    .update({ status: "pending", attempts: 0, claimed_at: null, error: null })
+    .eq("episode_id", episodeId).eq("status", "failed"));
+}

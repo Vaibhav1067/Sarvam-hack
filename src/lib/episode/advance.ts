@@ -10,6 +10,7 @@ import { listMembers, type MemberRow } from "../db/families";
 import type { NoteRow } from "../db/notes";
 import { notFound } from "../server/http";
 import { MAX_ATTEMPTS, progressOf } from "./progress";
+import { retryFailed } from "./retry";
 import { writeScript } from "./script";
 import { planSegments, type PlanNote } from "./segments";
 import { voiceSegment } from "./voice";
@@ -133,8 +134,9 @@ async function voiceStep(episode: EpisodeRow, language: string): Promise<Episode
 export async function advanceEpisode(
   me: MemberRow, episodeId: string, input: AdvanceEpisodeRequest,
 ): Promise<EpisodeProgress> {
-  const episode = await findEpisode(episodeId, me.family_id);
-  if (!episode) throw notFound("episode");
+  const found = await findEpisode(episodeId, me.family_id);
+  if (!found) throw notFound("episode");
+  const episode = input.retryFailed ? await retryFailed(found) : found;
   if (episode.status === "scripting") return scriptStep(episode);
   if (episode.status === "voicing") return voiceStep(episode, input.language);
   return progressOf(episode, FINISHED[episode.status]);

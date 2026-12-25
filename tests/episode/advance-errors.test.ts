@@ -115,3 +115,71 @@ describe("a worker that vanished", () => {
     expect(await finish(dadi, id)).toMatchObject({ status: "ready", done: 13, failed: 1 });
   });
 });
+
+const retriesCounted = async () =>
+  (await world.db.query<{ n: number }>(
+    "select coalesce(sum(hits), 0)::int as n from rate_counters where key like 'retryByFamily:%'")).rows[0]!.n;
+
+/** A finished episode in which everything matching was refused. */
+async function finishedWithFailures(matches: RegExp) {
+  const episode = await scripted();
+  refuseToSpeak(matches);
+  const progress = await finish(episode.dadi, episode.id);
+  world.sarvam.override = null;
+  world.sarvam.calls.length = 0;
+  return { ...episode, progress };
+}
+const retry = (who: Parameters<typeof advance>[0], id: string) => advance(who, id, { language: who.language, retryFailed: true });
+
+describe("trying failed pieces again", () => {
+  it("pays only for what failed", async () => {
+    const { dadi, id } = await finishedWithFailures(/^\[ta\] आज/);
+    expect(await progressOf(await retry(dadi, id))).toMatchObject({ status: "ready", done: 14, failed: 0 });
+    expect(callsTo(world, "/text-to-speech").map((c) => c.body.text)).toEqual([DADI_IN_TAMIL]);
+    expect(callsTo(world, "/translate")).toHaveLength(0);
+    expect(await retriesCounted()).toBe(1);
+  });
+
+  it("brings back an episode that had failed", async () => {
+    const { dadi, id, progress } = await finishedWithFailures(/^\[ta\]/);
+    expect(progress.status).toBe("failed");
+    expect(await progressOf(await retry(dadi, id))).toMatchObject({ status: "voicing", failed: 0 });
+    expect(await finish(dadi, id)).toMatchObject({ status: "ready", done: 14 });
+    expect(callsTo(world, "/text-to-speech")).toHaveLength(5);
+  });
+
+  it("costs nothing and counts nothing when nothing failed", async () => {
+    const { dadi, id } = await scripted();
+    await finish(dadi, id);
+    world.sarvam.calls.length = 0;
+    expect(await progressOf(await retry(dadi, id))).toMatchObject({ status: "ready" });
+    expect(world.sarvam.calls).toHaveLength(0);
+    expect(await retriesCounted()).toBe(0);
+  });
+
+  it("finishes a retry that died before reopening the episode", async () => {
+    const { dadi, id } = await finishedWithFailures(/^\[ta\] आज/);
+    await world.db.exec("update episode_segments set status = 'pending', attempts = 0 where status = 'failed'");
+    expect(await progressOf(await retry(dadi, id))).toMatchObject({ status: "ready", done: 14 });
+  });
+
+  it("is limited for each family", async () => {
+    const { dadi, id } = await finishedWithFailures(/^\[ta\] आज/);
+    await world.db.query(
+      `insert into rate_counters (key, window_start, hits)
+       values ($1, to_timestamp(floor(extract(epoch from now()) / 86400) * 86400), 20)`,
+      [`retryByFamily:${dadi.familyId}`]);
+    expect((await retry(dadi, id)).status).toBe(429);
+    expect((await segmentsOf(world, id)).filter((s) => s.status === "failed")).toHaveLength(1);
+    expect(world.sarvam.calls).toHaveLength(0);
+  });
+
+  it("waits while another episode is being made", async () => {
+    const { dadi, id } = await finishedWithFailures(/^\[ta\] आज/);
+    await world.db.query("insert into episodes (family_id) values ($1)", [dadi.familyId]);
+    const response = await retry(dadi, id);
+    expect(response.status).toBe(409);
+    expect((await response.json()).error.message).toMatch(/Another episode/);
+    expect(await retriesCounted()).toBe(0);
+  });
+});
