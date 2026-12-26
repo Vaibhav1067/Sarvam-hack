@@ -9,7 +9,7 @@ export function balcony(s, { night = 0, stool = null, t = 0 } = {}) {
   s.group().box(O.t(0, -0.2, 0.6), [6, 0.2, 2.2], 0.02, { c: "#ffe9d2", c2: "#f7b48c", mode: [2, 0.62] });
   // the wall and its opening with petals
   const inside = { op: "cut", c: "#fff4e6", k: 0.03 };
-  s.group().box(O.t(-0.5, 2.5, WALL), [6, 3, 0.17], 0.02, { c: "#ffd9ad" });
+  s.group().box(O.t(-0.5, 2.5, WALL), [6, 3, 0.17], 0.02, { c: "#ffd2b0" });
   s.box(O.t(ARCH, 1.0, WALL), [1.2, 1.1, 0.5], 0.02, inside);
   for (const [x, y, r] of [[-0.86, 2.18, 0.34], [0.86, 2.18, 0.34], [-0.56, 2.58, 0.36], [0.56, 2.58, 0.36], [0, 2.84, 0.42]]) s.drum(O.t(ARCH + x, y, WALL).rx(90), 0.5, r, r, 0.02, inside);
   s.box(O.t(ARCH, 2.2, WALL), [0.8, 0.45, 0.5], 0.02, inside);
@@ -44,9 +44,9 @@ export function balcony(s, { night = 0, stool = null, t = 0 } = {}) {
   const P = pot(-2.55, -0.55, 0.26, ORCHID, "#35bd72", 9, 0.3);
   s.group(); for (let i = 0; i < 6; i++) { const a = i * 2.4 + 0.5, k = 0.1 + i * 0.035; s.ball(P.t(Math.cos(a) * k * 1.4, 0.98 - k * 0.6, Math.sin(a) * k * 1.4), 0.078, { c: i % 2 ? YELLOW : ORANGE }); }
   // a lantern in the arch
-  const Q = O.t(-0.72, 2.45, WALL + 0.55).rz(Math.sin(t * 0.9) * 2);
+  const Q = O.t(-1.0, 2.5, WALL + 0.6).rz(Math.sin(t * 0.9) * 2);
   if (night) s.group().limb(Q, [0, 0.12, 0], [0, 2.6, 0], 0.008, 0.008, { c: INK }).ball(Q, [0.1, 0.125, 0.1], { c: "#ffb04a", emit: night ? 1.5 : 0.15, gloss: 0.4 }).drum(Q.t(0, 0.12, 0), 0.025, 0.07, 0.045, 0.01, { c: INK });
-  if (night) s.light(Q.o, "#ffa14d", 1.7, 1.0, 0.36);
+  if (night) s.light(Q.o, "#ffa14d", 1.3, 0.85, 0.36);
   // the city, soft and far
   const far = (x, z, w, h, c, dome) => {
     const F = O.t(x, -1.5, z);
@@ -70,7 +70,7 @@ export function metro(s, { t = 0 } = {}) {
   const O = at(0, 0, 0), B = -0.62, shake = Math.sin(t * 9) * 0.002;
   s.group().box(O.t(0, -0.2, 1), [7, 0.2, 2.2], 0.02, { c: "#8d5aa0", c2: "#84509a", mode: [2, 0.7] });
   // wall and windows
-  const hole = { op: "cut", c: INK, k: 0.02 };
+  const hole = { op: "cut", c: "#8a55a6", k: 0.02 };
   s.group().box(O.t(0, 2, B - 0.1), [7, 2.2, 0.1], 0.02, { c: "#fff1e4" });
   s.box(O.t(0, 2.08, B), [1.32, 0.66, 0.04], 0.24, { ...hole, c: ORCHID, rep: [2.9, 2] });
   s.box(O.t(0, 2.08, B), [1.24, 0.58, 0.5], 0.2, { ...hole, rep: [2.9, 2] });

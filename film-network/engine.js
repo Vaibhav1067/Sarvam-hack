@@ -86,7 +86,8 @@ export class Scene {
     if (type === "tube") { const C = extra.slice(0, 3), B = dims.slice(0, 3); mid = mul(add(B, C), 1 / 3); r = Math.max(len(mid), len(sub(B, mid)), len(sub(C, mid))) + Math.max(dims[3], extra[3]); }
     r = (r + step * count + Math.abs(rh) + (o.shell ?? 0) + Math.abs(o.bend ?? 0) * (type === "box" || type === "ball" ? (a + step * count) ** 2 : 0)) * big;
     const one = { values, mid: M.at(...mid), r, op: o.op ?? "add" };
-    values.push(...one.mid, r);
+    const wide = r + values[17]; // 17 is k
+    values.push(...one.mid, one.op === "add" ? wide : one.op === "keep" ? -1e3 : -wide);
     (one.op === "paint" ? this.now.paints : this.now.shapes).push(one);
     return this;
   }
@@ -113,7 +114,7 @@ export class Scene {
     for (const g of this.groups) {
       if (!g.shapes.length) continue;
       const solid = g.shapes.filter((s) => s.op === "add"), low = [0, 1, 2].map((i) => Math.min(...solid.map((s) => s.mid[i] - s.r))), high = [0, 1, 2].map((i) => Math.max(...solid.map((s) => s.mid[i] + s.r)));
-      const mid = mul(add(low, high), 0.5), r = Math.max(...solid.map((s) => len(sub(s.mid, mid)) + s.r + s.values[13] * 0.25)), from = shapes.length / (COLUMNS * 4);
+      const mid = mul(add(low, high), 0.5), r = Math.max(...solid.map((s) => len(sub(s.mid, mid)) + s.r + s.values[17] * 0.25)), from = shapes.length / (COLUMNS * 4);
       for (const s of [...g.shapes, ...g.paints]) for (const v of s.values) shapes.push(v);
       groups.push(...mid, r, from, from + g.shapes.length, from + g.shapes.length + g.paints.length, 0);
     }

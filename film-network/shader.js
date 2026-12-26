@@ -85,8 +85,10 @@ float map(vec3 p){
     vec4 n = texelFetch(groups, ivec2(1, g), 0); float m = 60.;
     int end = int(n.y);
     for (int i = int(n.x); i < end; i++) {
-      vec4 head = T(i, 4), ball = T(i, 12); float k = head.y, off = length(p - ball.xyz) - ball.w; int op = int(head.x) >> 5;
-      if (op == 0 ? off > m + k : op == 1 && off + m > k) continue;
+      // the ball round the shape is wider by k; below zero it belongs to a shape that takes away
+      vec4 ball = T(i, 12); float off = length(p - ball.xyz) - abs(ball.w);
+      if (ball.w > 0. ? off > m : off + m > 0.) continue;
+      vec4 head = T(i, 4); float k = head.y; int op = int(head.x) >> 5;
       float r = shape(i, p, head, q);
       if (op == 0) { float h = max(k - abs(m - r), 0.)/k; m = min(m, r) - h*h*k*.25; }
       else if (op == 1) m = smax(m, -r, k);
@@ -122,8 +124,8 @@ Clay look(vec3 p){
     vec4 n = texelFetch(groups, ivec2(1, g), 0); float m = 60.; Clay c = best;
     int end = int(n.z);
     for (int i = int(n.x); i < end; i++) {
-      vec4 head = T(i, 4), ball = T(i, 12); float k = head.y, w, off = length(p - ball.xyz) - ball.w; int op = int(head.x) >> 5;
-      if (op == 0 ? off > m + k : op == 1 ? off + m > k : op == 3 && off > k) continue;
+      vec4 head = T(i, 4), ball = T(i, 12); float k = head.y, w, off = length(p - ball.xyz) - abs(ball.w); int op = int(head.x) >> 5;
+      if (op == 0 ? off > m : op == 1 ? off + m > 0. : op == 3 && off > 0.) continue;
       float r = shape(i, p, head, q);
       if (op == 0) { w = clamp(.5 + .5*(m - r)/k, 0., 1.); float h = max(k - abs(m - r), 0.)/k; m = min(m, r) - h*h*k*.25; }
       else if (op == 1) { w = clamp(.5 + .5*(-r - m)/k, 0., 1.); m = smax(m, -r, k); }

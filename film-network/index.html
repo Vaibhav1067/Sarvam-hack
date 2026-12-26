@@ -6,14 +6,18 @@ import { SHOTS, PAGES } from "./shots.js";
 const canvas = document.querySelector("canvas");
 window.render = async ({ shot, times, width, height, samples, shutter, to }) => {
   const s = studio(canvas, width, height), { gl } = s, pixels = new Uint8Array(width * height * 4);
-  console.log(`${s.renderer}; shaders in ${(s.compile / 1000).toFixed(1)} s`);
+  console.log(`${s.renderer.slice(0, 48)}; shaders in ${(s.compile / 1000).toFixed(1)} s`);
   for (const [name, url] of Object.entries(PAGES)) await s.page(name, url);
+  const spent = [];
   for (const [i, t] of times.entries()) {
+    const begin = performance.now();
     s.draw(SHOTS[shot], t, { samples, shutter, seed: Math.round(t * 30) });
     gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    spent.push(performance.now() - begin);
     if (gl.isContextLost()) throw new Error("The graphics card gave up");
     await fetch(to, { method: "POST", body: pixels });
   }
+  console.log(`frames took ${spent.slice(0, 6).map((ms) => (ms / 1000).toFixed(2)).join(", ")} s`);
   return gl.getError();
 };
 window.ready = true;

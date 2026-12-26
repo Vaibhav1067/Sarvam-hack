@@ -76,7 +76,7 @@ function face(s, H, e, f) {
   for (const [i, x, y, z, r] of [[-1, ...e.blush], [1, ...e.blush]]) s.ball(H.t(i * x, y, z), r, { ...e.skin, op: "paint", c: e.rose, k: 0.1, blend: 1 });
   if (open > 0.12) {
     s.group().ball(M.t(0, -h * 1.12, -0.03), [w * 0.6, h * 0.5, 0.075], { c: "#f0607c", gloss: 0.4 });
-    s.box(M.t(0, h * 0.02, -0.03), [w * 0.78, Math.min(0.03, h * 0.45), 0.035], 0.012, { c: "#fff6ea", gloss: 0.5, bend });
+    s.box(M.t(0, h * 0.02, -0.03), [w * 0.78, Math.min(0.03, h * 0.45), 0.035], 0.012, { c: "#fff8ee", gloss: 0.5, bend, emit: 0.35 });
   }
   // the eyes
   eyes.forEach((E, n) => {
@@ -238,7 +238,7 @@ function kavinHead(s, H, f, wind = 0) {
     [0.16, 0.42, 0.14, 0.02, 0.5, 0.44, -0.2, 0.28, 0.42, 0.14], [0.02, 0.46, 0.1, -0.2, 0.52, 0.4, -0.36, 0.2, 0.31, 0.14], [0.2, 0.42, 0.14, 0.24, 0.46, 0.44, 0.07, 0.29, 0.46, 0.12],
     [0.26, 0.38, 0.08, 0.42, 0.42, 0.34, 0.35, 0.17, 0.35, 0.12], [-0.36, 0.2, 0.02, -0.48, 0.16, 0.16, -0.42, 0, 0.2, 0.09], [0.36, 0.2, 0.02, 0.48, 0.16, 0.18, 0.43, 0, 0.2, 0.09],
     // the top stands up as he slept on it
-    [0.08, 0.44, -0.02, 0.2, 0.66, 0.06, 0.36, 0.56, 0.16, 0.15], [-0.12, 0.44, 0, -0.1, 0.7, 0.08, -0.32, 0.62, 0.18, 0.15], [0.28, 0.3, -0.1, 0.48, 0.44, -0.04, 0.54, 0.28, 0.04, 0.13], [-0.28, 0.3, -0.1, -0.5, 0.42, -0.04, -0.55, 0.24, 0.02, 0.13],
+    [0.08, 0.44, -0.02, 0.2, 0.66, 0.06, 0.36, 0.56, 0.16, 0.15], [-0.12, 0.44, 0, -0.1, 0.66, 0.08, -0.27, 0.6, 0.2, 0.16], [0.28, 0.3, -0.1, 0.48, 0.44, -0.04, 0.54, 0.28, 0.04, 0.13], [-0.28, 0.3, -0.08, -0.46, 0.4, -0.02, -0.5, 0.2, 0.06, 0.13],
     [0, 0.46, 0.04, 0.06, 0.68, 0.22, -0.06, 0.6, 0.32, 0.13],
   ]) s.tube(H, [x, y, z], [bx + w, by, bz], [cx + w * 2, cy + w, cz], r, 0.034, { ...o, k: 0.07 });
 }
@@ -295,7 +295,7 @@ export function kavin(s, p) {
 // ---- a voice ----------------------------------------------------------------------------------
 /** A voice note that became a small creature: soft, warm, patient. */
 export function voice(s, M, r = 0.2, { squash = 1, look = [0, 0], blink = 1, glow = 1, happy = 0 } = {}) {
-  const b = [r / Math.sqrt(squash), r * squash, r / Math.sqrt(squash)], c = { c: "#ff6aa4", skin: 1, gloss: 0.45, emit: 0.42 * glow };
+  const b = [r / Math.sqrt(squash), r * squash, r / Math.sqrt(squash)], c = { c: "#ff6aa4", skin: 1, gloss: 0.5, emit: 0.24 * glow };
   s.group().ball(M, b, c);
   const E = M.ry(look[0]).rx(-look[1]), at = (x, y) => E.t(x * r, y * r * squash, Math.sqrt(Math.max(0, 1 - x * x - y * y)) * b[2]);
   both((i) => {
@@ -305,5 +305,5 @@ export function voice(s, M, r = 0.2, { squash = 1, look = [0, 0], blink = 1, glo
     if (blink > 0.4) s.ball(at(i * 0.34 - 0.035, 0.14), r * 0.052, { op: "paint", c: "#ffffff", emit: 1, k: 0.002 });
   });
   s.ball(at(0, -0.13 - 0.03 * happy), [r * 0.1, r * (0.022 + 0.05 * happy), r * 0.2], { op: "paint", c: INK, k: 0.003, bend: 2.2 / r * 0.55 });
-  s.light(M.o, "#ff4f93", 0.55 * glow, r * 1.9, r * 1.75);
+  s.light(M.o, "#ff4f93", 0.7 * glow, r * 1.9, r * 1.9);
 }
