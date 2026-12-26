@@ -1,0 +1,141 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Players</title><style>
+@font-face{font-family:G;font-weight:500;src:url(GoogleSans_500Medium.ttf)}@font-face{font-family:G;font-weight:600;src:url(GoogleSans_600SemiBold.ttf)}@font-face{font-family:G;font-weight:700;src:url(GoogleSans_700Bold.ttf)}@font-face{font-family:K;src:url(Kalam_700Bold.ttf)}
+*{box-sizing:border-box}body{margin:0;width:900px;background:linear-gradient(#FFD0E0,#FFEDF3 12%,#FFF3F7 60%,#FFE1EB);font-family:G;color:#1A1626;-webkit-font-smoothing:antialiased}
+#all{display:grid;grid-template-columns:1fr 1fr;padding:26px 14px 40px}
+.cell{position:relative;height:548px}.stand{position:absolute;left:43px;top:44px;width:350px;height:372px}
+.cap{position:absolute;left:43px;right:20px;top:446px}.cap b{display:block;font-size:27px;line-height:32px;font-weight:700}.cap span{display:block;font-size:18px;line-height:24px;font-weight:500;color:#5F5A6E}
+.a,.a *{position:absolute}.a svg *{position:static}
+.body{inset:0;overflow:hidden}
+.k{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:600;font-size:13px;line-height:16px;color:var(--i,#1A1626);background:linear-gradient(var(--a,#fff),var(--b,#E9E5EF) 62%,var(--c,#CFC9D9));border-radius:10px;box-shadow:inset 0 1.5px 0 var(--s,#fff),0 5px 0 var(--e,#B4ADC1),0 8px 7px rgba(0,0,0,.45)}
+.k>*{position:static}
+.call{--a:#1FA864;--b:#0E7A45;--c:#0B6A3B;--e:#085530;--s:#7FE0AC;--i:#fff}
+.well{background:linear-gradient(#4A2132,#5B2A3F 45%,#250A16)}
+.tick{white-space:nowrap}
+.count{display:flex;gap:2px;padding:3px;border-radius:6px;background:#17121a;box-shadow:inset 0 2px 3px #000,0 1px 0 rgba(255,255,255,.4)}.count i{position:static;font-style:normal;width:17px;height:22px;line-height:22px;text-align:center;border-radius:3px;color:#fff;font-weight:600;font-size:14px;background:linear-gradient(#0a080c,#3a3440 50%,#0a080c)}
+.lamp{height:24px;padding:0 10px;border-radius:7px;font-size:13px;line-height:24px;font-weight:700;color:#B80F2E;background:#FFF1D6;box-shadow:0 0 13px rgba(255,225,170,.95),inset 0 0 5px #FFB347}
+.nm{font-weight:700;white-space:nowrap}
+.gl{pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.26),rgba(255,255,255,.1) 23%,transparent 23.3%,transparent 31%,rgba(255,255,255,.12) 31.3%,rgba(255,255,255,.08) 38%,transparent 38.3%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),inset 0 2px 2px rgba(255,255,255,.45),inset 0 -9px 13px rgba(0,0,0,.35)}
+.brush{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='350' height='372'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .9' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0 0 0 -.28'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.3'/%3E%3C/svg%3E")}
+.grain{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 -.35'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)' opacity='.36'/%3E%3C/svg%3E")}
+.screw{width:11px;height:11px;border-radius:50%;background:linear-gradient(45deg,transparent 44%,#3a3640 44% 56%,transparent 56%),radial-gradient(circle at 35% 30%,#fff,#b9b5c2 55%,#77727f);box-shadow:0 1px 1px rgba(0,0,0,.5)}
+</style></head><body><div id="all"></div><script>
+const P={play:c=>`<path d="M7 4.2v15.6a.9.9 0 0 0 1.4.75l12-7.8a.9.9 0 0 0 0-1.5l-12-7.8A.9.9 0 0 0 7 4.2Z" fill="${c}"/>`,
+rew:c=>`<path d="M11.5 5.6v12.8a.7.7 0 0 1-1.1.57L2 12.6a.7.7 0 0 1 0-1.2l8.4-6.37a.7.7 0 0 1 1.1.57Z" fill="${c}"/><path d="M22 5.6v12.8a.7.7 0 0 1-1.1.57l-8.4-6.37a.7.7 0 0 1 0-1.2l8.4-6.37a.7.7 0 0 1 1.1.57Z" fill="${c}"/>`,
+ff:c=>`<path d="M12.5 5.6v12.8a.7.7 0 0 0 1.1.57l8.4-6.37a.7.7 0 0 0 0-1.2l-8.4-6.37a.7.7 0 0 0-1.1.57Z" fill="${c}"/><path d="M2 5.6v12.8a.7.7 0 0 0 1.1.57l8.4-6.37a.7.7 0 0 0 0-1.2L3.1 5.03A.7.7 0 0 0 2 5.6Z" fill="${c}"/>`,
+call:c=>`<path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.500a1 1 0 0 1 1 1c0 1.250.2 2.450.570 3.570a1 1 0 0 1-.250 1.020z" fill="${c}"/>`};
+const ic=(n,s=21,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24">${P[n](c)}</svg>`;
+const L={rew:'Back',play:'Play',ff:'Next',call:'Call'};
+const key=(n,x,y,w,h,st='',cl='',s=21)=>`<div class="k ${n==='call'?'call ':''}${cl}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}">${ic(n,s)}<span>${L[n]}</span></div>`;
+const row=(y,h,st='',cl='',x=16,w=318,g=5)=>{const u=(w-3*g)/4.6;let at=x;return ['rew','play','ff','call'].map((n,i)=>{const ww=i%2?u*1.3:u,r=key(n,at,y,ww,h,n==='call'?st.replace(/--[a-z]:[^;]+;/g,''):st,cl);at+=ww+g;return r}).join('')};
+const box=(x,y,w,h,st='',inner='',cl='')=>`<div class="${cl}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}">${inner}</div>`;
+const count=(x,y,st='')=>`<div class="count" style="left:${x}px;top:${y}px;${st}"><i>0</i><i>1</i><i>2</i></div>`;
+const lamp=(x,y,st='')=>`<div class="lamp" style="left:${x}px;top:${y}px;${st}">On air</div>`;
+const nm=(x,y,s,c,st='')=>`<div class="nm" style="left:${x}px;top:${y}px;font-size:${s}px;line-height:${s*1.2}px;color:${c};${st}">Ghar FM</div>`;
+const im=(f,x,y,w,h,st='')=>`<img src="${f}.webp" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${st}">`;
+const reel=(cx,cy,pack,hub)=>im('pack',cx-pack/2,cy-pack/2,pack,pack)+im('hub',cx-hub/2,cy-hub/2,hub,hub)+im('teeth',cx-hub/2,cy-hub/2,hub,hub)+im('spindle',cx-hub/4,cy-hub/4,hub/2,hub/2);
+const tape=(x,y,w=304)=>`<div style="left:${x}px;top:${y}px;width:344px;height:220px;transform:scale(${w/344});transform-origin:0 0">${im('shell-a',0,0,344,220)}<svg width="344" height="220" viewBox="-1 0 344 220" style="left:0;top:0"><g font-family="G" font-weight="600" font-size="9.5" fill="#4E495C"><text x="77" y="32">Ghar FM, show 12</text><text x="307" y="32" text-anchor="end">26 Dec</text></g><g font-family="K" font-size="18" fill="#2438B8"><text x="77" y="50.5" transform="rotate(-.8 77 50)">Carrot pickle, salty</text><text x="78" y="72" transform="rotate(-.5 78 72)">sambar and tea for one</text></g></svg><div style="left:89px;top:91px;width:166px;height:46px;border-radius:8px;overflow:hidden">${reel(26,23,94,36)}${reel(140,23,69,36)}${im('window',0,0,166,46)}</div></div>`;
+const door=(x,y,w,h,r,frame,inner,gl='')=>box(x,y,w,h,`border-radius:${r}px;${frame}`,box(4,4,w-8,h-8,`border-radius:${r-4}px;overflow:hidden`,inner+box(0,0,w-8,h-8,`border-radius:${r-4}px;${gl}`,'','gl'),'well'));
+const full=(x=15,y=16,frame='background:#1b161d;box-shadow:inset 0 5px 9px rgba(0,0,0,.65),0 1.5px 0 rgba(255,255,255,.5)',r=16)=>door(x,y,320,214,r,frame,tape(4,6));
+const shell=(r,bg,edge,sh,inner,st='',cl='')=>box(0,0,350,372,`border-radius:${r}px;box-shadow:0 6px 0 ${edge},0 11px 6px rgba(40,12,26,.34),0 30px 30px -6px ${sh}`)+box(0,0,350,372,`border-radius:${r}px;overflow:hidden;background:${bg};${st}`,`<div class="${cl}" style="inset:0"></div>`);
+const rim=(r,a='rgba(255,255,255,.75)',b='rgba(0,0,0,.35)')=>box(0,0,350,372,`border-radius:${r}px;pointer-events:none;box-shadow:inset 0 2px 1px ${a},inset 2px 0 2px rgba(255,255,255,.22),inset 0 -6px 7px ${b},inset -3px 0 5px rgba(0,0,0,.18)`);
+const metal='linear-gradient(175deg,#FBFBFD,#D9DAE1 30%,#B9BBC5 62%,#D3D5DC 80%,#A3A5B0)';
+const D=[];
+/* 1 */D.push(['Hotline','After the first Walkman, 1979',
+ box(40,-9,24,12,'border-radius:4px 4px 0 0;background:linear-gradient(90deg,#8e909b,#fff 40%,#8a8c97)')+box(74,-9,24,12,'border-radius:4px 4px 0 0;background:linear-gradient(90deg,#8e909b,#fff 40%,#8a8c97)')+box(258,-12,58,16,'border-radius:6px 6px 0 0;background:linear-gradient(#FFB057,#F47A12);box-shadow:inset 0 2px 1px #FFDCB4')+
+ shell(20,metal,'#7f818d','rgba(50,50,90,.5)','','','brush')+
+ box(0,0,350,280,'border-radius:20px 20px 0 0;background:linear-gradient(168deg,#4A74C9,#2C4FA0 45%,#1D3575);box-shadow:inset 0 2px 1px #A8C4FF,0 1px 0 #11204a,0 3px 0 rgba(255,255,255,.65)','<div class="grain" style="inset:0;border-radius:20px 20px 0 0"></div>')+
+ full(15,16,'background:linear-gradient(160deg,#f7f7fa,#9fa1ad);box-shadow:0 2px 5px rgba(5,12,40,.6)',12)+
+ nm(20,241,24,'#EDF1FA','letter-spacing:.2px;text-shadow:0 1px 0 #0d1b42,0 -1px 0 #fff')+lamp(170,243)+count(270,240)+
+ row(293,58,'--a:#fff;--b:#dfe0e6;--c:#b4b6c1;--e:#777986;border-radius:6px;','',14,322,5).replace('class="k call " style="','class="k" style="--a:#FFB255;--b:#F5811B;--c:#E06A05;--e:#9A4600;--s:#FFE0BD;--i:#3a1700;')+rim(20,'rgba(255,255,255,.5)')]);
+/* 2 */D.push(['Sports','After the yellow Sports Walkman, 1983',
+ box(52,-14,50,20,'border-radius:7px 7px 0 0;background:repeating-linear-gradient(90deg,#0d0c10 0 3px,#4c4854 3px 5px)')+box(114,-14,50,20,'border-radius:7px 7px 0 0;background:repeating-linear-gradient(90deg,#0d0c10 0 3px,#4c4854 3px 5px)')+
+ box(341,70,20,116,'border-radius:0 9px 9px 0;background:linear-gradient(90deg,#C98A00,#FFD637 45%,#D79A00);box-shadow:0 6px 8px rgba(90,50,0,.35)',box(6,20,9,76,'background:repeating-linear-gradient(#a87200 0 3px,#FFE066 3px 7px);border-radius:3px'))+
+ shell(36,'linear-gradient(170deg,#FFE257,#FFC814 45%,#F0A800)','#B07800','rgba(150,95,0,.5)','','','grain')+
+ box(7,7,336,358,'border-radius:30px;box-shadow:inset 0 0 0 2px rgba(160,100,0,.28),0 0 0 1.5px rgba(255,255,255,.45)')+
+ full(15,16,'background:#201d24;box-shadow:inset 0 2px 2px #67626f,inset 0 -2px 3px #000,0 0 0 3px #17141a,0 2px 0 4px rgba(255,255,255,.45)',22)+
+ nm(26,239,21,'#12327F')+lamp(168,240)+count(258,237)+
+ box(18,272,224,84,'border-radius:42px;background:linear-gradient(#37333d,#17141a);box-shadow:inset 0 2px 2px #6b6673,0 2px 0 rgba(255,255,255,.55)')+
+ key('rew',30,284,56,56,'--a:#FFFDF4;--b:#F1EAD8;--c:#D8CDB2;--e:#8f866e;border-radius:28px;font-size:11px;line-height:12px;gap:0;','',18)+key('play',95,280,70,64,'--a:#FFFDF4;--b:#F1EAD8;--c:#D8CDB2;--e:#8f866e;border-radius:32px;','',24)+key('ff',174,284,56,56,'--a:#FFFDF4;--b:#F1EAD8;--c:#D8CDB2;--e:#8f866e;border-radius:28px;font-size:11px;line-height:12px;gap:0;','',18)+
+ key('call',252,274,78,76,'border-radius:24px;','',26)+rim(36,'#FFF6C4','rgba(150,90,0,.45)')]);
+/* 3 */{const cy=88;D.push(['Long window','After the slim Walkman WM-10, 1983',
+ [30,70,110].map(x=>box(x,-7,28,12,'border-radius:4px 4px 0 0;background:linear-gradient(#fff,#a59a85)')).join('')+
+ shell(18,'linear-gradient(172deg,#FBF6EB,#E4DAC7 35%,#CABDA4 70%,#DCD1BB)','#8f8369','rgba(95,75,40,.45)','','','brush')+
+ box(14,14,322,50,'border-radius:8px;background:linear-gradient(#FFFCF4,#E3D8C3);box-shadow:0 2px 3px rgba(80,60,20,.4),inset 0 1px 0 #fff','<div class="brush" style="inset:0;border-radius:8px"></div>')+
+ nm(28,22,28,'#1F4FC4','letter-spacing:-.3px')+lamp(178,27)+count(262,25)+
+ box(14,76,322,176,'border-radius:88px;background:linear-gradient(#8d8169,#FFFDF6);box-shadow:0 1px 0 #fff')+
+ box(19,81,312,166,'border-radius:83px;overflow:hidden;background:radial-gradient(ellipse at 50% 20%,#3d3540,#19151d 70%)',
+  box(6,4,300,190,'border-radius:12px;background:linear-gradient(#4d4553,#2b2631);opacity:.75;box-shadow:inset 0 2px 1px #8a8293')+
+  `<svg width="312" height="166" style="left:0;top:0">${[...Array(11)].map((_,r)=>[...Array(12)].map((_,c)=>{const R=(11-Math.abs(r-5)-c*.7)*.36;return R>.5?`<circle cx="${24+c*8}" cy="${39+r*9}" r="${Math.min(3.4,R)}" fill="#FF6A2B"/>`:''}).join('')).join('')}</svg>`+
+  reel(104,cy,104,40)+reel(208,cy,76,40)+
+  `<svg width="312" height="166" style="left:0;top:0"><g stroke="#fff" stroke-opacity=".75" stroke-width="1.4">${[...Array(9)].map((_,i)=>`<path d="M${124+i*8} 146v${i%4?6:10}"/>`).join('')}</g></svg>`+
+  box(0,0,312,166,'border-radius:83px;box-shadow:inset 0 7px 14px #000,inset 0 0 0 1.5px rgba(255,255,255,.14),inset 0 -2px 3px rgba(255,255,255,.35)','','gl'))+
+ `<div style="left:0;right:0;top:256px;text-align:center;font-size:14px;font-weight:600;line-height:27px;color:#4b4030">Carrot pickle, salty sambar and tea for one</div>`+
+ row(290,62,'--a:#FFFEFA;--b:#EFE7D8;--c:#CFC3AB;--e:#8f8369;border-radius:8px;','',14,322,6)+rim(18,'#fff','rgba(90,70,30,.35)')])}
+/* 4 */D.push(['Slant','After the JVC CX-F7K, 1985',
+ shell(14,'linear-gradient(165deg,#8C5BD0,#5E33A3 45%,#3B1C74)','#27104f','rgba(60,25,120,.5)','','','grain')+
+ `<svg width="350" height="372" style="left:0;top:0"><path d="M350 206v84L272 372h-84z" fill="#22D3CF"/><path d="M350 304v26l-40 42h-25z" fill="#22D3CF" opacity=".55"/></svg>`+
+ box(0,0,350,372,'filter:drop-shadow(0 2px 1px rgba(255,255,255,.3))',box(0,0,350,372,'clip-path:polygon(14px 14px,336px 14px,336px 196px,300px 234px,14px 234px);background:linear-gradient(160deg,#3a3640,#100d14)'))+
+ box(0,0,350,372,'clip-path:polygon(18px 18px,332px 18px,332px 194px,298px 230px,18px 230px)',box(18,18,314,212,'',tape(5,8)+box(0,0,314,212,'','','gl'),'well'))+
+ box(304,214,38,38,'',`<svg width="38" height="38">${[0,1,2,3,4].map(i=>`<path d="M${38-i*8} 0L0 ${38-i*8}" stroke="#fff" stroke-width="2.4" opacity="${.9-i*.1}"/>`).join('')}</svg>`)+
+ nm(20,243,25,'#fff','transform:skewX(-10deg);letter-spacing:-.2px')+lamp(140,247)+count(218,244)+
+ ['rew','play','ff','call'].map((n,i)=>{const w=[64,86,64,80][i],x=[17,86,177,246][i];return `<div class="k ${n==='call'?'call':''}" style="left:${x}px;top:286px;width:${w}px;height:66px;border-radius:7px;transform:skewX(-12deg);${n==='call'?'':'--a:#F7F6FB;--b:#D3D0DE;--c:#A9A4BA;--e:#5b5570;'}"><div style="position:static;transform:skewX(12deg);display:flex;flex-direction:column;align-items:center;gap:2px">${ic(n).replace('<svg','<svg style="position:static"')}<span style="position:static">${L[n]}</span></div></div>`}).join('')+rim(14,'rgba(225,205,255,.8)')]);
+/* 5 */{const gear=(cx,cy,r,n,c)=>{let d='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n,b=(i+1)*Math.PI/n,R=i%2?r:r*.84;d+=`${i?'L':'M'}${(cx+R*Math.cos(a)).toFixed(1)} ${(cy+R*Math.sin(a)).toFixed(1)}L${(cx+R*Math.cos(b)).toFixed(1)} ${(cy+R*Math.sin(b)).toFixed(1)}`}return `<path d="${d}Z" fill="${c}" stroke="#a9adbb" stroke-width=".8"/><circle cx="${cx}" cy="${cy}" r="${r*.5}" fill="none" stroke="#c3c6d1" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r*.18}" fill="#7c8090"/>`};
+D.push(['See-through','After the clear FiiO CP13, 2024',
+ [46,92,138,184].map(x=>box(x,-12,34,16,'border-radius:6px 6px 0 0;background:linear-gradient(90deg,#8b8d99,#fff 35%,#d5d7df 60%,#858793)')).join('')+box(345,60,14,54,'border-radius:0 6px 6px 0;background:repeating-linear-gradient(#80828e 0 2px,#f4f5f8 2px 4px)')+
+ box(0,0,350,372,'border-radius:24px;box-shadow:0 6px 0 rgba(190,198,216,.95),0 11px 8px rgba(40,30,60,.3),0 30px 30px -6px rgba(90,80,120,.42)')+
+ box(0,0,350,372,'border-radius:24px;overflow:hidden;background:linear-gradient(165deg,#F4F7FC,#DDE3EE 50%,#C8D0E0)',
+  `<svg width="350" height="372" style="left:0;top:0"><defs><radialGradient id="cu"><stop offset="0" stop-color="#FFE2B8"/><stop offset=".55" stop-color="#D98E4A"/><stop offset=".9" stop-color="#A65D22"/><stop offset="1" stop-color="#E7AC74"/></radialGradient><radialGradient id="mo" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#B7BAC6"/><stop offset="1" stop-color="#757886"/></radialGradient></defs>
+  <rect x="14" y="234" width="322" height="126" rx="8" fill="#F7F9FD"/><path d="M14 296h118l22 22v42H22a8 8 0 0 1-8-8z" fill="#BFE8D6"/><g fill="none" stroke="#3FA883" stroke-width="1.4"><path d="M22 306h92l24 24v26M22 314h84l22 22v20M22 322h70l22 22v14"/></g>
+  <path d="M208 236L64 328M224 336L70 346" stroke="#2a2530" stroke-width="2.4" fill="none"/><circle cx="66" cy="337" r="13" fill="url(#mo)"/>
+  <circle cx="222" cy="284" r="51" fill="url(#cu)"/><circle cx="222" cy="284" r="40" fill="none" stroke="#8b4d1b" stroke-width="1.5" opacity=".6"/><circle cx="222" cy="284" r="8" fill="#f6f6fa" stroke="#6c6f7d"/>
+  ${gear(174,290,13,11,'#F78FB4')}${gear(290,284,22,18,'#FFFFFF')}</svg>`)+
+ full(15,16,'background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.95),0 3px 8px rgba(60,60,100,.35)',16)+
+ nm(20,240,21,'#1A1626')+lamp(112,241)+count(271,237)+
+ row(290,62,'--a:rgba(255,255,255,.93);--b:rgba(248,250,255,.8);--c:rgba(222,229,243,.84);--e:rgba(168,178,202,.95);--s:#fff;border-radius:13px;','',14,322,6)+
+ [[8,8],[331,8],[8,352],[331,352]].map(([x,y])=>`<div class="screw" style="left:${x}px;top:${y}px"></div>`).join('')+
+ box(0,0,350,372,'border-radius:24px;box-shadow:inset 0 0 0 5px rgba(255,255,255,.5),inset 0 0 0 6.5px rgba(150,162,190,.4),inset 0 3px 2px #fff,inset 0 -8px 10px rgba(120,135,170,.45)')+box(8,6,90,360,'border-radius:20px;background:linear-gradient(100deg,rgba(255,255,255,.35),transparent 60%)')])}
+/* 6 */{const kn=(n,cx,cy,d,st='')=>`<div class="k ${n==='call'?'call':''}" style="left:${cx-d/2}px;top:${cy-d/2}px;width:${d}px;height:${d}px;border-radius:50%;${st}">${ic(n,d*.4)}</div><div style="left:${cx-40}px;width:80px;text-align:center;top:${cy+d/2+7}px;font-size:13px;line-height:16px;font-weight:600;color:${n==='call'?'#3a2600':'#fff'}">${L[n]}</div>`,bk='--a:#4a4550;--b:#2a262f;--c:#17141b;--e:#08070a;--s:#8d8796;--i:#fff;';
+D.push(['Round window','After We Are Rewind WE-001, new',
+ [34,74,114,154,194].map((x,i)=>box(x,-14,26,18,`border-radius:5px 5px 0 0;background:${i===4?'linear-gradient(90deg,#C99200,#FFDC5A 45%,#C08900)':'linear-gradient(90deg,#0d0c10,#5a5562 45%,#0d0c10)'}`)).join('')+
+ shell(12,'linear-gradient(165deg,#79B4BF,#5899A6 50%,#437F8D)','#2b5a66','rgba(35,80,95,.5)','','','grain')+
+ box(276,0,74,372,'border-radius:0 12px 12px 0;background:linear-gradient(170deg,#FFD84D,#FFC01E 55%,#EFA800);box-shadow:-1px 0 0 #2f606c,-2px 0 0 rgba(255,255,255,.35)','<div class="grain" style="inset:0;border-radius:0 12px 12px 0"></div>')+
+ box(22,14,232,232,'border-radius:50%;background:linear-gradient(#2f606c,#A9DAE3);box-shadow:0 1px 1px rgba(255,255,255,.4)')+
+ box(27,19,222,222,'border-radius:50%;overflow:hidden',tape(-41,14)+box(0,0,222,222,'border-radius:50%;box-shadow:inset 0 8px 14px rgba(0,0,0,.6),inset 0 0 0 1.5px rgba(255,255,255,.25),inset 0 -3px 3px rgba(255,255,255,.35)','','gl'),'well')+
+ `<div class="nm" style="left:313px;top:16px;font-size:34px;line-height:40px;color:#17323A;transform-origin:0 0;transform:rotate(90deg) translateY(-20px)">Ghar FM</div>`+
+ lamp(281,166,'width:64px;padding:0;text-align:center')+count(282,200)+
+ kn('rew',46,300,58,bk)+kn('play',131,298,72,bk)+kn('ff',216,300,58,bk)+kn('call',313,298,62)+rim(12,'rgba(230,250,255,.8)')])}
+/* 7 */{const bt=(n,cx,cy,d,st,lc='#fff')=>`<div class="k ${n==='call'?'call':''}" style="left:${cx-d/2}px;top:${cy-d/2}px;width:${d}px;height:${d}px;border-radius:50%;font-size:${d>80?17:14}px;line-height:${d>80?20:16}px;gap:1px;${st}">${ic(n,d*.36)}<span>${L[n]}</span></div>`,cr='--a:#FFFDF5;--b:#F6EFDC;--c:#DDD2B6;--e:#a3977a;';
+D.push(['Big buttons','After My First Sony, 1980s',
+ shell(40,'linear-gradient(165deg,#FF5148,#EA262B 45%,#C5121F)','#860a14','rgba(140,10,25,.48)','','','')+
+ rim(40,'#FFC0BA','rgba(110,0,15,.5)')+box(22,-14,306,34,'border-radius:12px;background:linear-gradient(#C48A00,#FFE36B 30%,#FFC91F 60%,#B97F00);box-shadow:0 4px 5px rgba(80,0,0,.4)')+box(10,-14,26,34,'border-radius:10px 4px 4px 10px;background:linear-gradient(#9d0c18,#FF6A60 32%,#D31B24 62%,#850812)')+box(314,-14,26,34,'border-radius:4px 10px 10px 4px;background:linear-gradient(#9d0c18,#FF6A60 32%,#D31B24 62%,#850812)')+
+ nm(48,-10,21,'#12327F')+lamp(236,-9)+
+ full(15,30,'background:#12327F;box-shadow:inset 0 3px 5px rgba(0,0,0,.5),0 2px 0 rgba(255,255,255,.4)',22)+
+ bt('rew',44,308,62,cr)+bt('play',121,304,82,'--a:#FFE77E;--b:#FFCB22;--c:#EFAE00;--e:#9c6c00;--s:#FFF6CF;--i:#12327F;')+bt('ff',198,308,62,cr)+bt('call',286,302,102,'')])}
+/* 8 */D.push(['Orange deck','After the JVC CQ-22K, 1983',
+ shell(12,metal,'#6f717d','rgba(70,60,70,.5)','','','brush')+
+ `<svg width="350" height="372" style="left:0;top:0;border-radius:12px;overflow:hidden"><path d="M0 0h350l-14 12H14z" fill="#fff" opacity=".75"/><path d="M0 0l14 12v348L0 372z" fill="#fff" opacity=".4"/><path d="M350 0l-14 12v348l14 12z" fill="#000" opacity=".16"/><path d="M0 372l14-12h322l14 12z" fill="#000" opacity=".24"/></svg>`+
+ box(15,14,320,240,'border-radius:9px;background:#17131a;box-shadow:0 2px 0 rgba(255,255,255,.85),inset 0 4px 6px #000',
+  box(4,4,312,232,'border-radius:6px;overflow:hidden;background:linear-gradient(#FF7A33,#F9531B 60%,#E33F0B)',
+   box(0,0,312,30,'background:#17131a','')+box(0,30,312,3,'background:#FFB38C')+box(0,227,312,2,'background:#17131a')+tape(4,34)+box(0,0,312,232,'border-radius:6px','','gl')))+
+ `<div class="nm" style="left:28px;top:20px;font-size:19px;line-height:24px;color:#FF7A33">Ghar FM</div>`+lamp(172,20,'transform:scale(.9)')+count(254,18,'transform:scale(.9)')+
+ row(276,72,'--a:#4B4651;--b:#29252e;--c:#17141b;--e:#050406;--s:#8b8594;--i:#FF8A4A;border-radius:5px;','',18,314,5)+rim(12,'#fff')]);
+/* 9 */D.push(['Radio dial','After the National RX-S41, 1985',
+ box(343,238,16,66,'border-radius:0 8px 8px 0;background:repeating-linear-gradient(#5b4a28 0 2px,#EBD5A8 2px 5px)')+
+ shell(20,'linear-gradient(165deg,#47404A,#2A242D 45%,#18141B)','#050406','rgba(40,15,30,.6)','','','grain')+
+ box(5,5,340,362,'border-radius:16px;box-shadow:inset 0 0 0 1.5px rgba(238,214,170,.55)')+
+ full(15,14,'background:linear-gradient(#EBD5A8,#8f7748);box-shadow:0 2px 4px #000',14)+
+ box(15,234,320,56,'border-radius:9px;background:linear-gradient(#EBD5A8,#8f7748)')+
+ box(17,236,316,52,'border-radius:7px;overflow:hidden;background:linear-gradient(#FFC65C,#FFE0A0 45%,#FFAE36);box-shadow:inset 0 3px 8px rgba(130,50,0,.6),0 0 18px rgba(255,170,60,.45)',
+  `<svg width="316" height="52" style="left:0;top:0"><g font-family="G" font-weight="700" fill="#4A1C06"><text x="10" y="19" font-size="15">Ghar FM</text><text x="306" y="19" font-size="13" text-anchor="end">Show 12</text>${[...Array(14)].map((_,i)=>`<text x="${17+i*21.7}" y="47" font-size="11.500" text-anchor="middle">${i+1}</text>`).join('')}</g><g stroke="#4A1C06">${[...Array(53)].map((_,i)=>`<path d="M${17+i*5.425} ${i%4?31:27}V35" stroke-width="${i%4?1:1.8}"/>`).join('')}</g><path d="M255.700 23V37" stroke="#D3122B" stroke-width="3.4" stroke-linecap="round"/></svg>`+box(0,0,316,52,'background:linear-gradient(105deg,rgba(255,255,255,.4),transparent 22%)')+lamp(127,2,'transform:scale(.88)'))+
+ row(301,54,'--a:#FFF9EC;--b:#E9D9B8;--c:#BFA774;--e:#6e5b34;--i:#241d26;border-radius:7px;gap:0;','',15,320,5)+rim(20,'rgba(255,240,215,.5)')]);
+/* 10 */D.push(['Home recorder','After the Panasonic RQ-2102, 1994',
+ `<svg width="350" height="60" style="left:0;top:-38px"><path d="M36 58V30Q36 10 60 10H290Q314 10 314 30V58" fill="none" stroke="#2c1c12" stroke-width="16"/><path d="M36 58V30Q36 10 60 10H290Q314 10 314 30V58" fill="none" stroke="#6B4630" stroke-width="12"/><path d="M60 7H290" stroke="#A77B5B" stroke-width="2" stroke-linecap="round"/></svg>`+
+ shell(22,'linear-gradient(168deg,#FFF8E9,#F1E5CB 45%,#DCCBA6)','#9b8558','rgba(110,80,30,.48)','','','grain')+
+ box(16,14,92,38,'border-radius:9px;background:#3A2418;box-shadow:inset 0 3px 5px #000,0 1px 0 #fff',[...Array(5)].map((_,i)=>box(8,6+i*6,76,3,'border-radius:2px;background:#0f0805;box-shadow:0 1px 0 #7c5a43')).join(''))+
+ lamp(210,21,'padding:0 7px')+count(273,19)+
+ full(15,58,'background:#3A2418;box-shadow:inset 0 4px 6px #000,0 1.5px 0 #fff',14)+
+ nm(118,21,20,'#3A2418')+
+ box(12,282,326,84,'border-radius:12px 12px 10px 10px;background:#24140b;box-shadow:inset 0 4px 6px #000,0 1px 0 #fff')+
+ ['rew','play','ff','call'].map((n,i)=>key(n,[17,88,176,247][i],287,[69,86,69,86][i],n==='x'?0:76,(n==='call'?'':'--a:#8A5F45;--b:#6B4630;--c:#4F3120;--e:#22130a;--s:#C79C7F;--i:#FFF3DF;')+'border-radius:4px 4px 9px 9px;')).join('')+rim(22,'#fff','rgba(120,90,40,.4)')]);
+document.getElementById('all').innerHTML=D.map(([n,t,h],i)=>`<div class="cell" id="d${i+1}"><div class="stand a">${h}</div><div class="cap"><b>${i+1}. ${n}</b><span>${t}</span></div></div>`).join('');
+</script></body></html>
