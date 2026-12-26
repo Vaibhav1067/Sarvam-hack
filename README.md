@@ -15,6 +15,8 @@ Author and contributor: Armaan Patel ([Armaan1005](https://github.com/Armaan1005
 | `ghar-fm-app/` | The first five designs to choose from |
 | `pictures/` | Screenshots along the way |
 
+Try it: https://ghar-fm.vercel.app
+
 ## Run the app
 
 You need Node.js 22 or newer.
