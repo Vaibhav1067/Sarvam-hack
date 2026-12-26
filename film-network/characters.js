@@ -67,16 +67,16 @@ function face(s, H, e, f) {
   // the mouth: a hollow that bends, then lips
   const { open = 0, wide = 0.5, smile = 0.4 } = f, m = e.mouth, w = m.w * lerp(0.62, 1.2, wide), h = 0.006 + open * m.h, bend = smile * 1.9 / (0.6 + wide);
   const M = H.t(f.side ?? 0, m.at[1] - smile * 0.012, m.at[2]).rx(m.tip ?? 8);
-  s.ball(M.t(0, -h * 0.35, 0), [w, h, 0.15], { op: "cut", c: "#4a0d2c", gloss: 0.3, k: 0.012, bend, trim: [0, 1, 0, h * 0.42], trimK: h * 0.5 + 0.004 });
   const line = (y, x = 1) => [[-w * x, bend * w * w * x * x + y * 0.15, m.back], [0, -bend * w * w * 0.95 + y * 2, m.front], [w * x, bend * w * w * x * x + y * 0.15, m.back]];
   const up = line(h * 0.12 + 0.008), down = line(-h * 1.3 - 0.012);
   s.tube(M, ...up, m.lip * 0.75, m.lip * 0.75, { ...e.skin, c: e.lips, k: 0.028, blend: 1 });
   s.tube(M, ...down, m.lip, m.lip, { ...e.skin, c: e.lips, k: 0.03, blend: 1 });
+  s.ball(M.t(0, -h * 0.35, 0), [w, h, 0.15], { op: "cut", c: "#4a0d2c", gloss: 0.3, k: 0.01, bend, trim: [0, 1, 0, h * 0.42], trimK: h * 0.5 + 0.004 });
   both((i) => s.ball(M.t(i * (w + 0.012), bend * w * w * 1.1, m.back + 0.02), 0.013 + 0.006 * smile, { ...e.skin, op: "cut", c: e.fold, k: 0.03, blend: 1 }));
   for (const [i, x, y, z, r] of [[-1, ...e.blush], [1, ...e.blush]]) s.ball(H.t(i * x, y, z), r, { ...e.skin, op: "paint", c: e.rose, k: 0.1, blend: 1 });
   if (open > 0.12) {
-    s.group().ball(M.t(0, -h * 1.25, 0.03), [w * 0.62, h * 0.55, 0.1], { c: "#f0607c", gloss: 0.4 });
-    s.box(M.t(0, h * 0.42, m.front - 0.075), [w * 0.72, Math.min(0.022, h * 0.35), 0.03], 0.012, { c: "#fff6ea", gloss: 0.5, bend });
+    s.group().ball(M.t(0, -h * 1.12, -0.03), [w * 0.6, h * 0.5, 0.075], { c: "#f0607c", gloss: 0.4 });
+    s.box(M.t(0, h * 0.02, -0.03), [w * 0.78, Math.min(0.03, h * 0.45), 0.035], 0.012, { c: "#fff6ea", gloss: 0.5, bend });
   }
   // the eyes
   eyes.forEach((E, n) => {
@@ -108,12 +108,13 @@ function arm(s, a, w, hint, l1, l2, skin, sleeve) {
 }
 
 // ---- Dadi -------------------------------------------------------------------------------------
-const D_SKIN = { c: "#cf8d5c", skin: 1, gloss: 0.18 }, HAIR = "#f4ebe6";
+const D_SKIN = { c: "#c98d66", skin: 1, gloss: 0.18 }, HAIR = "#f4ebe6";
 const D_FACE = {
-  eye: [0.163, 0.045, 0.335], turn: 13, r: 0.105, tall: 1.05, iris: 0.66, brown: "#4a2114", amber: "#8a4a22", lid: "#c07d50", lash: "#4b2330", lashSize: 0.012, skin: D_SKIN,
+  eye: [0.163, 0.045, 0.335], turn: 13, r: 0.105, tall: 1.05, iris: 0.66, brown: "#4a2114", amber: "#8a4a22", lid: "#bd8059", lash: "#4b2330", lashSize: 0.012, skin: D_SKIN,
   lips: "#b9584f", fold: "#a95f3d", rose: "#ec7a62", hair: HAIR, blush: [0.285, -0.12, 0.33, 0.075],
-  brow: [0.075, 0.235, 0.435, 0.2, 0.075, 0.021], mouth: { at: [0, -0.262, 0.37], w: 0.135, h: 0.085, lip: 0.02, front: 0.082, back: 0.012 },
+  brow: [0.075, 0.235, 0.435, 0.2, 0.075, 0.021], mouth: { at: [0, -0.262, 0.37], w: 0.135, h: 0.085, lip: 0.019, front: 0.062, back: 0.02 },
 };
+const BLOUSE = "#a84fd6";
 const SARI = { c: PINK, c2: YELLOW, gloss: 0.1 };
 
 function dadiHead(s, H, f) {
@@ -132,8 +133,8 @@ function dadiHead(s, H, f) {
     s.ball(E.t(i * 0.05, 0.012, 0.012), [0.035, 0.07, 0.045], { ...S, op: "cut", c: "#b36f4a", k: 0.03 });
     // the lines of many laughs
     s.tube(H, [i * 0.105, -0.115, 0.475], [i * 0.215, -0.165, 0.5], [i * 0.205, -0.3, 0.395], 0.008, 0.004, { ...S, op: "cut", c: "#b87048", k: 0.035 });
-    for (const y of [0, 1]) s.tube(H, [i * 0.335, 0.03 - y * 0.05, 0.335], [i * 0.365, 0.035 - y * 0.06, 0.3], [i * 0.39, 0.055 - y * 0.085, 0.26], 0.004, 0.003, { ...S, op: "cut", c: "#b87048", k: 0.016 });
   });
+  s.ball(H.t(0, -0.25, 0.335), [0.165, 0.11, 0.085], { ...S, k: 0.09 });
   face(s, H, D_FACE, f);
   // bindi and nose pin
   s.group().ball(H.t(0, 0.205, 0.415), [0.026, 0.026, 0.014], { c: "#e3174f", gloss: 0.35 });
@@ -167,8 +168,8 @@ export function dadi(s, p) {
   s.drum(B.t(0, 0.52, 0), 0.41, 0.41, 0.335, 0.05, { ...SARI, k: 0.006, trim: [0.62, -0.8, 0.12, 0.06], band: 0.055, trimK: 0.02 });
   // the blouse, the turn over the chest and the end over the shoulder
   s.group();
-  s.ball(C.t(0, 0.27, 0), [0.32, 0.36, 0.245], { c: ORANGE });
-  s.limb(C, [-0.2, 0.46, 0], [0.2, 0.46, 0], 0.125, 0.125, { c: ORANGE, k: 0.12 });
+  s.ball(C.t(0, 0.27, 0), [0.32, 0.36, 0.245], { c: BLOUSE });
+  s.limb(C, [-0.2, 0.46, 0], [0.2, 0.46, 0], 0.125, 0.125, { c: BLOUSE, k: 0.12 });
   s.ball(C.t(0, 0.15, 0.03), [0.365, 0.45, 0.325], { ...SARI, k: 0.006, trim: [-0.62, 0.78, 0, 0.13], band: 0.055, trimK: 0.02 });
   s.ball(C.t(0.235, 0.47, -0.01), [0.175, 0.165, 0.21], { ...SARI, k: 0.05, trim: [-1, 0.3, 0, 0.105], band: 0.05, trimK: 0.02 });
   const sway = p.sway ?? 0;
@@ -193,7 +194,7 @@ export function dadi(s, p) {
     if (hand.phone) { grip(s, M, hand.side, D_SKIN); held = M; } else mitten(s, M, -i * (hand.flip ?? 1), D_SKIN, hand);
     // sleeve and bangles
     const W = new Place(), cut = lerp(shoulder, e, 0.62), L = len(sub(cut, shoulder));
-    s.group().limb(W, shoulder, add(cut, mul(unit(sub(e, shoulder)), 0.06)), 0.115, 0.1, { c: ORANGE, c2: YELLOW, trim: [0, 1, 0, L], band: 0.03, trimK: 0.015 });
+    s.group().limb(W, shoulder, add(cut, mul(unit(sub(e, shoulder)), 0.06)), 0.115, 0.1, { c: BLOUSE, c2: YELLOW, trim: [0, 1, 0, L], band: 0.03, trimK: 0.015 });
     if (n === 1) s.ball(new Place(C.x, C.y, C.z, shoulder), [0.145, 0.13, 0.15], { c: PINK, k: 0.03 });
     const A = Place.along(lerp(e, wrist, 0.8), sub(wrist, e)).rx(90);
     s.group(); [GREEN, YELLOW, GREEN].forEach((c, j) => s.ring(A.t(0, 0, (1 - j) * 0.026), 0.061, 0.0115, 180, { c, gloss: 0.8 }));
@@ -207,7 +208,7 @@ const K_SKIN = { c: "#a8653c", skin: 1, gloss: 0.18 }, K_HAIR = "#2b1220";
 const K_FACE = {
   eye: [0.158, 0.02, 0.318], turn: 12, r: 0.112, tall: 1.08, iris: 0.66, brown: "#3a1710", amber: "#7a3f1f", lid: "#9b5934", lash: "#240b18", lashSize: 0.017, skin: K_SKIN,
   lips: "#a0504a", fold: "#844a2c", rose: "#d9694c", hair: K_HAIR, blush: [0.265, -0.14, 0.32, 0.06],
-  brow: [0.07, 0.185, 0.43, 0.21, 0.055, 0.03], mouth: { at: [0, -0.265, 0.345], w: 0.125, h: 0.08, lip: 0.02, front: 0.08, back: 0.014 },
+  brow: [0.07, 0.185, 0.43, 0.21, 0.055, 0.03], mouth: { at: [0, -0.265, 0.345], w: 0.125, h: 0.08, lip: 0.019, front: 0.068, back: 0.03 },
 };
 const HOOD = { c: YELLOW, gloss: 0.08 };
 
@@ -225,6 +226,7 @@ function kavinHead(s, H, f, wind = 0) {
     s.ball(E, [0.045, 0.105, 0.075], { ...S, k: 0.03 });
     s.ball(E.t(i * 0.048, 0.012, 0.012), [0.033, 0.064, 0.042], { ...S, op: "cut", c: "#8c4f2f", k: 0.03 });
   });
+  s.ball(H.t(0, -0.25, 0.315), [0.15, 0.1, 0.085], { ...S, k: 0.09 });
   face(s, H, K_FACE, f);
   // hair: a cap, then soft locks that go where they want
   const o = { c: K_HAIR, gloss: 0.3, k: 0.045 };
@@ -232,11 +234,13 @@ function kavinHead(s, H, f, wind = 0) {
   s.ball(H.t(0, -0.08, -0.17), [0.41, 0.34, 0.29], { ...o, k: 0.08 });
   const w = wind * 0.02;
   for (const [x, y, z, bx, by, bz, cx, cy, cz, r] of [
-    [-0.16, 0.42, 0.2, -0.22, 0.46, 0.44, -0.31, 0.24, 0.43, 0.1], [-0.02, 0.46, 0.2, -0.04, 0.5, 0.5, -0.15, 0.27, 0.475, 0.1], [0.14, 0.45, 0.18, 0.12, 0.52, 0.48, 0.02, 0.31, 0.485, 0.095],
-    [0.24, 0.4, 0.14, 0.3, 0.46, 0.42, 0.2, 0.27, 0.46, 0.09], [0.32, 0.32, 0.08, 0.44, 0.34, 0.3, 0.36, 0.14, 0.33, 0.085], [-0.32, 0.3, 0.08, -0.46, 0.3, 0.26, -0.405, 0.1, 0.27, 0.085],
-    [0.05, 0.5, 0, 0.12, 0.68, 0.06, 0.26, 0.66, 0.1, 0.1], [-0.15, 0.48, -0.02, -0.14, 0.68, 0.02, -0.3, 0.66, 0.08, 0.1], [0.24, 0.42, -0.08, 0.42, 0.56, -0.05, 0.5, 0.44, 0, 0.095],
-    [-0.3, 0.38, -0.08, -0.46, 0.52, -0.05, -0.53, 0.36, 0.02, 0.095], [0.38, 0.18, -0.08, 0.54, 0.2, -0.02, 0.5, 0.02, 0.06, 0.08], [-0.38, 0.18, -0.08, -0.54, 0.18, -0.02, -0.5, 0, 0.05, 0.08], [0, 0.46, 0.08, -0.02, 0.66, 0.2, -0.08, 0.64, 0.3, 0.085],
-  ]) s.tube(H, [x, y, z], [bx + w, by, bz], [cx + w * 2, cy + w, cz], r, 0.022, o);
+    // the fringe falls to his right, one lock goes the other way
+    [0.16, 0.42, 0.14, 0.02, 0.5, 0.44, -0.2, 0.28, 0.42, 0.14], [0.02, 0.46, 0.1, -0.2, 0.52, 0.4, -0.36, 0.2, 0.31, 0.14], [0.2, 0.42, 0.14, 0.24, 0.46, 0.44, 0.07, 0.29, 0.46, 0.12],
+    [0.26, 0.38, 0.08, 0.42, 0.42, 0.34, 0.35, 0.17, 0.35, 0.12], [-0.36, 0.2, 0.02, -0.48, 0.16, 0.16, -0.42, 0, 0.2, 0.09], [0.36, 0.2, 0.02, 0.48, 0.16, 0.18, 0.43, 0, 0.2, 0.09],
+    // the top stands up as he slept on it
+    [0.08, 0.44, -0.02, 0.2, 0.66, 0.06, 0.36, 0.56, 0.16, 0.15], [-0.12, 0.44, 0, -0.1, 0.7, 0.08, -0.32, 0.62, 0.18, 0.15], [0.28, 0.3, -0.1, 0.48, 0.44, -0.04, 0.54, 0.28, 0.04, 0.13], [-0.28, 0.3, -0.1, -0.5, 0.42, -0.04, -0.55, 0.24, 0.02, 0.13],
+    [0, 0.46, 0.04, 0.06, 0.68, 0.22, -0.06, 0.6, 0.32, 0.13],
+  ]) s.tube(H, [x, y, z], [bx + w, by, bz], [cx + w * 2, cy + w, cz], r, 0.034, { ...o, k: 0.07 });
 }
 
 /** He sits: p.at is the middle of the seat under him. */
@@ -296,8 +300,9 @@ export function voice(s, M, r = 0.2, { squash = 1, look = [0, 0], blink = 1, glo
   const E = M.ry(look[0]).rx(-look[1]), at = (x, y) => E.t(x * r, y * r * squash, Math.sqrt(Math.max(0, 1 - x * x - y * y)) * b[2]);
   both((i) => {
     s.ball(at(i * 0.56, -0.14), [r * 0.17, r * 0.12, r * 0.2], { op: "paint", c: "#ff3b6f", emit: 0.4, k: r * 0.12, blend: 1 });
-    s.ball(at(i * 0.33, 0.06), [r * 0.1, r * 0.145 * Math.max(0.12, blink), r * 0.2], { op: "paint", c: INK, gloss: 0.9, k: 0.003 });
-    if (blink > 0.4) s.ball(at(i * 0.33 - 0.03, 0.115), r * 0.04, { op: "paint", c: "#ffffff", emit: 1, k: 0.002 });
+    if (blink > 0.3) s.ball(at(i * 0.34, 0.07), [r * 0.125, r * 0.18 * blink, r * 0.2], { op: "paint", c: INK, gloss: 0.9, k: 0.003 });
+    else s.ball(at(i * 0.34, 0.03), [r * 0.14, r * 0.028, r * 0.2], { op: "paint", c: INK, k: 0.003, bend: 2.6 / r });
+    if (blink > 0.4) s.ball(at(i * 0.34 - 0.035, 0.14), r * 0.052, { op: "paint", c: "#ffffff", emit: 1, k: 0.002 });
   });
   s.ball(at(0, -0.13 - 0.03 * happy), [r * 0.1, r * (0.022 + 0.05 * happy), r * 0.2], { op: "paint", c: INK, k: 0.003, bend: 2.2 / r * 0.55 });
   s.light(M.o, "#ff4f93", 0.55 * glow, r * 1.9, r * 1.75);

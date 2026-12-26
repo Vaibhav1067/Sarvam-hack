@@ -6,7 +6,7 @@
  * takes one place on the lens, one place on the lamp and one direction for the light of the room, and the
  * average of the samples gives focus, soft shadows, light that bounces and clean edges.
  */
-export const COLUMNS = 12;
+export const COLUMNS = 13;
 
 export const VERTEX = `#version 300 es
 void main(){ gl_Position = vec4(vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.), 0., 1.); }`;
@@ -14,13 +14,14 @@ void main(){ gl_Position = vec4(vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID ==
 export const CLAY = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 uniform sampler2D shapes, groups, page;
-uniform int groupCount, lightCount;
+uniform int groupCount, lightCount; uniform uvec2 tile; uniform float near;
 uniform vec2 size, seq[4]; uniform float seed, share;
 uniform vec3 eye, right, up, ahead; uniform float zoom, lens, focus;
-uniform vec3 keyDir, keyCol, rimDir, rimCol, zenith, horizon, ground, bounce, haze, sunCol, sunDir;
+uniform vec3 keyDir, keyCol, rimDir, rimCol, zenith, horizon, ground, bounce, haze, sunCol, sunDir, skyTop, skyLow;
 uniform float keySize, hazeFrom, hazeDepth;
 uniform vec4 lightAt[12]; uniform vec4 lightCol[12];
-out vec4 frag;
+layout(location = 0) out vec4 frag; layout(location = 1) out vec4 guide; layout(location = 2) out vec4 tint;
+bool primary = false;
 
 struct Clay { vec3 c; float gloss, skin, emit; };
 
@@ -77,13 +78,16 @@ float shape(int i, vec3 p, vec4 head, out vec3 q){
 float map(vec3 p){
   float d = 60.; vec3 q;
   for (int g = 0; g < groupCount; g++) {
+    if (primary && ((g < 32 ? tile.x >> g : tile.y >> (g - 32)) & 1u) == 0u) continue;
     vec4 b = texelFetch(groups, ivec2(0, g), 0); float far = length(p - b.xyz) - b.w;
     if (far > d) continue;
-    if (far > .3) { d = far; continue; }
+    if (far > .16) { d = far; continue; }
     vec4 n = texelFetch(groups, ivec2(1, g), 0); float m = 60.;
     int end = int(n.y);
     for (int i = int(n.x); i < end; i++) {
-      vec4 head = T(i, 4); float r = shape(i, p, head, q), k = head.y; int op = int(head.x) >> 5;
+      vec4 head = T(i, 4), ball = T(i, 12); float k = head.y, off = length(p - ball.xyz) - ball.w; int op = int(head.x) >> 5;
+      if (op == 0 ? off > m + k : op == 1 && off + m > k) continue;
+      float r = shape(i, p, head, q);
       if (op == 0) { float h = max(k - abs(m - r), 0.)/k; m = min(m, r) - h*h*k*.25; }
       else if (op == 1) m = smax(m, -r, k);
       else m = smax(m, r, k);
@@ -118,7 +122,9 @@ Clay look(vec3 p){
     vec4 n = texelFetch(groups, ivec2(1, g), 0); float m = 60.; Clay c = best;
     int end = int(n.z);
     for (int i = int(n.x); i < end; i++) {
-      vec4 head = T(i, 4); float r = shape(i, p, head, q), k = head.y, w; int op = int(head.x) >> 5;
+      vec4 head = T(i, 4), ball = T(i, 12); float k = head.y, w, off = length(p - ball.xyz) - ball.w; int op = int(head.x) >> 5;
+      if (op == 0 ? off > m + k : op == 1 ? off + m > k : op == 3 && off > k) continue;
+      float r = shape(i, p, head, q);
       if (op == 0) { w = clamp(.5 + .5*(m - r)/k, 0., 1.); float h = max(k - abs(m - r), 0.)/k; m = min(m, r) - h*h*k*.25; }
       else if (op == 1) { w = clamp(.5 + .5*(-r - m)/k, 0., 1.); m = smax(m, -r, k); }
       else if (op == 2) { w = 0.; m = smax(m, r, k); }
@@ -155,14 +161,14 @@ void main(){
   vec3 d = normalize(ahead + (right*at.x + up*at.y)*zoom), o = eye;
   float f = 6.2831853*j.y; vec3 on = eye + d*(focus/dot(d, ahead));
   o += (right*cos(f) + up*sin(f))*sqrt(j.x)*lens; d = normalize(on - o);
-  bool hit; float t = march(o, d, 1., 60., 150, .0004, hit);
-  vec3 c;
+  bool hit; primary = true; float t = march(o, d, near, 60., 150, .0004, hit); primary = false;
+  vec3 c, n = vec3(0.), base = vec3(0.); float shine = 0.;
   if (!hit) {
-    c = room(d); float s = max(dot(d, sunDir), 0.);
+    c = mix(skyLow, skyTop, sqrt(clamp(d.y*2.2, 0., 1.))); float s = max(dot(d, sunDir), 0.);
     c += sunCol*(pow(s, 40.)*.25 + pow(s, 6.)*.12);
     t = 60.;
   } else {
-    vec3 p = o + d*t, n = vec3(0.);
+    vec3 p = o + d*t;
     for (int i = 0; i < 4; i++) { vec3 e = .5773*(2.*vec3(((i + 3) >> 1) & 1, (i >> 1) & 1, i & 1) - 1.); n += e*map(p + e*.0016); }
     n = normalize(n); if (dot(n, d) > 0.) n = normalize(n - d*dot(n, d)*1.01);
     Clay m = look(p);
@@ -186,13 +192,13 @@ void main(){
       vec3 v = lightAt[i].xyz - p; float e = length(v); v /= e;
       light += lightCol[i].rgb*max(0., (dot(n, v) + .25)/1.25)/(1. + e*e/(lightAt[i].w*lightAt[i].w))*mix(1., open, .75);
     }
-    vec3 base = m.c;
+    base = m.c;
     c = base*light;
     // skin and cloth glow a little at the edge, wax shines a little
     c += mix(base, vec3(1.), .25)*edge*(fill*.5 + rimCol*behind*.6)*(.35 + .5*m.skin);
     vec3 h = normalize(k - d); float rough = mix(.55, .07, m.gloss), r2 = rough*rough, nh = max(dot(n, h), 0.), den = nh*nh*(r2 - 1.) + 1.;
     float fres = .04 + .96*pow(1. - max(dot(h, -d), 0.), 5.);
-    c += keyCol*lit*max(nk, 0.)*min(r2/(3.14159*den*den)*fres*.25/max(.15, nv), 6.);
+    shine = keyCol.r*lit*max(nk, 0.)*min(r2/(3.14159*den*den)*fres*.25/max(.15, nv), 6.); c += keyCol/keyCol.r*shine;
     vec3 mir = reflect(d, n); float window = smoothstep(.80, .9, dot(mir, normalize(keyDir + vec3(-.5, .25, .25))));
     c += (room(mir) + keyCol*window*1.4)*(.04 + .5*edge)*m.gloss*mix(1., open, .6);
     c = mix(c, base*(1.05 + .35*nv), clamp(m.emit, 0., 1.)) + base*max(m.emit - 1., 0.);
@@ -203,7 +209,7 @@ void main(){
     vec3 v = lightAt[i].xyz - o; float tc = dot(v, d); if (tc > t + .35) continue;
     float e = length(v - d*tc)/lightCol[i].w; c += lightCol[i].rgb*.16*exp(-e*e*1.1);
   }
-  frag = vec4(min(c, vec3(5.))*share, 1.);
+  frag = vec4(min(c, vec3(5.))*share, 1.); guide = vec4(n, 6./t)*share; tint = vec4(sqrt(base), min(shine, 2.))*share;
 }`;
 
 export const PRINT = `#version 300 es
@@ -216,4 +222,19 @@ void main(){
   vec3 x = max(c - .55, 0.); c = min(c, .55) + .45*(1. - exp(-x/.45));
   c = pow(c, vec3(1./2.2)); c = mix(c, c*c*(3. - 2.*c), .22);
   frag = vec4(c + (hash(gl_FragCoord.xy + seed) - .5)/160., 1.);
+}`;
+
+/** Takes the grain out: looks at neighbours that are the same clay, face the same way and lie as far. */
+export const CALM = `#version 300 es
+precision highp float; uniform sampler2D sum, guide, tint; uniform int leap; uniform float grain; out vec4 frag;
+void main(){
+  ivec2 p = ivec2(gl_FragCoord.xy), top = textureSize(sum, 0) - 1; vec4 c = texelFetch(sum, p, 0), g = texelFetch(guide, p, 0), a = texelFetch(tint, p, 0), s = vec4(0.); float all = 0.;
+  float own = dot(c.rgb, vec3(.3, .5, .2));
+  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) {
+    ivec2 q = clamp(p + ivec2(x, y)*leap, ivec2(0), top); vec4 c2 = texelFetch(sum, q, 0), g2 = texelFetch(guide, q, 0) - g, a2 = texelFetch(tint, q, 0) - a;
+    float l = (dot(c2.rgb, vec3(.3, .5, .2)) - own)/(grain*(.25 + own));
+    float w = exp(-float(x*x + y*y)*.3 - dot(g2.xyz, g2.xyz)*28. - g2.w*g2.w*900. - dot(a2.rgb, a2.rgb)*350. - a2.w*a2.w*60. - l*l);
+    s += c2*w; all += w;
+  }
+  frag = s/all;
 }`;
