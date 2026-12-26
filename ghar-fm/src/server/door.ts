@@ -10,6 +10,13 @@ const visits = new Map<string, { from: number; count: number }>();
 
 export type Body = Record<string, unknown> & { family: string; token: string };
 
+/** Counts one visit, and refuses when there were too many in this minute. */
+export function pace(who: string, most: number) {
+  const now = Date.now(), visit = visits.get(who);
+  if (!visit || now - visit.from > 60_000) visits.set(who, { from: now, count: 1 });
+  else if (++visit.count > most) throw new Refused("Slow down a little and try again in a minute.", 429);
+}
+
 async function enter(request: Request): Promise<Body> {
   const text = await request.text();
   if (text.length > MAX_LETTERS) throw new Refused("That recording is too long.", 413);
@@ -21,9 +28,8 @@ async function enter(request: Request): Promise<Body> {
   }
   if (typeof body.family !== "string" || typeof body.token !== "string") throw new Refused("Join a family first.", 401);
 
-  const now = Date.now(), visit = visits.get(body.family);
-  if (!visit || now - visit.from > 60_000) visits.set(body.family, { from: now, count: 1 });
-  else if (++visit.count > PER_MINUTE) throw new Refused("Slow down a little and try again in a minute.", 429);
+  const now = Date.now();
+  pace(body.family, PER_MINUTE);
 
   // Asked of Supabase once every ten minutes for each family. Only a hash would do, but this lives in memory alone.
   const pass = `${body.family}/${body.token}`;
