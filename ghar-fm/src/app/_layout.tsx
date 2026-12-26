@@ -5,7 +5,6 @@ import { GoogleSans_700Bold } from "@expo-google-fonts/google-sans/700Bold";
 import { Kalam_700Bold } from "@expo-google-fonts/kalam/700Bold";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
-import Head from "expo-router/head";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -34,14 +33,6 @@ export default function Root() {
   useEffect(() => { if (ready) void SplashScreen.hideAsync().catch(() => {}); }, [ready]);
   return (
     <SafeAreaProvider>
-      {Platform.OS === "web" ? (
-        <Head>
-          <title>Ghar FM</title>
-          <meta name="description" content="Your family's own radio station. Everyone sends a short voice note, and you all get one show, each in your own language." />
-          <meta name="theme-color" content="#FFD0E0" />
-          <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        </Head>
-      ) : null}
       <View style={{ flex: 1 }}>
         <Ground />
         {ready ? (
