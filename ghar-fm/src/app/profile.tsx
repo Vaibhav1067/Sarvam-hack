@@ -43,6 +43,9 @@ export default function Profile() {
           <T w={600}>Good times to call you</T><T c={C.grey}>Your family sees this when you say you're free.</T>
           <Chips many options={times.map((value) => ({ value, label: value }))} on={me.times} onPick={(t) => setMe({ times: me.times.includes(t) ? me.times.filter((x) => x !== t) : times.filter((x) => x === t || me.times.includes(x)) })} />
         </View>
+        <Press onPress={() => router.push("/cowork")} accessibilityLabel="Plan calls with Cowork">
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="call" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>Plan calls with Cowork</T><T c={C.grey}>Give a call home a place in your calendar</T></View><Icon name="next" size={18} color={C.grey} /></Card>
+        </Press>
         <Press onPress={() => router.push("/privacy")} accessibilityLabel="Private to your family">
           <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="lock" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>Private to your family</T><T c={C.grey}>See what we can and can't open</T></View><Icon name="next" size={18} color={C.grey} /></Card>
         </Press>
