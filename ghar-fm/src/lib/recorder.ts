@@ -1,10 +1,12 @@
-/** Records one voice note of at most 28 seconds. Sarvam listens to 30 at a time. */
+/** Records one voice note of at most 30 seconds, which is also the most Sarvam listens to at a time. */
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from "expo-audio";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSharedValue, withTiming } from "react-native-reanimated";
 import { readRecording } from "./clip";
 
-export const LONGEST = 28;
+export const LONGEST = 30;
+/** Stopping takes a moment, and a file even slightly over 30 seconds is refused. So it stops just before. */
+const CUT = LONGEST - 0.5;
 export type Take = { bytes: Uint8Array; type: string; secs: number };
 
 export function useNote() {
@@ -13,7 +15,7 @@ export function useNote() {
   const [secs, setSecs] = useState(0);
   const [take, setTake] = useState<Take | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  /** Loudness from 0 to 1, for the needle. */
+  /** Loudness from 0 to 1, for the mic. */
   const level = useSharedValue(0);
   const began = useRef(0), busy = useRef(false), recording = useRef(false);
 
@@ -66,7 +68,7 @@ export function useNote() {
       const heard = recorder.getStatus().metering;
       // Normal speech close to a phone sits between about -45 and -8 decibels.
       if (heard !== undefined) level.value = withTiming(Math.max(0, Math.min(1, (heard + 48) / 40)), { duration: 110 });
-      if (gone >= LONGEST) void stop();
+      if (gone >= CUT) void stop();
     }, 100);
     return () => clearInterval(timer);
   }, [state, recorder, level, stop]);

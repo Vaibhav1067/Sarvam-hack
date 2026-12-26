@@ -13,7 +13,7 @@ import { HEAD, useStand } from "../tape/stand";
 import { Strip } from "../tape/strip";
 import { Icon } from "../ui/icons";
 import { Chips, goBack, Head, Page, Problem, Swap, T } from "../ui/kit";
-import { Meter } from "../ui/meter";
+import { Mic } from "../ui/mic";
 import { C } from "../ui/theme";
 
 export default function Record() {
@@ -56,7 +56,7 @@ export default function Record() {
           <View>
             <View style={{ flexDirection: "row", gap: 16 }}>
               <View style={{ flex: 1 }}><T s={21} w={600}>{prompt || "What did you cook today?"}</T><T c={C.grey} style={{ marginTop: 6 }}>Speak any language, as you would at home.</T></View>
-              <Meter level={note.level} />
+              <Mic level={note.level} on={state === "on"} onPress={() => live.current.rec()} />
             </View>
             <T s={21} w={600} style={{ marginTop: 14 }}>{state === "on" ? `${Math.max(0, Math.ceil(LONGEST - note.secs))} seconds left` : `Up to ${LONGEST} seconds`}</T>
           </View>
