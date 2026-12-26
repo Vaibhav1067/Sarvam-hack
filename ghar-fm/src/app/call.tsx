@@ -76,6 +76,7 @@ export default function Call() {
         </Card>
       </Come>
       {problem ? <View style={{ marginTop: 12 }}><Problem>{problem}</Problem></View> : null}
+      <Come i={2} style={{ marginTop: 12 }}><Btn small tone="light" label="Can't call now? Plan it with Cowork" onPress={() => router.push({ pathname: "/cowork", params: { name, question, lang } })} /></Come>
     </Page>
   );
 }
