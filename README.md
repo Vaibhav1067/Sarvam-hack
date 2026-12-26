@@ -31,9 +31,26 @@ npx expo start --port 8092
 
 Press `w` for the browser, or scan the code with Expo Go. The sample family and its show work without a key. Writing down, translating and speaking a new note need one.
 
+## Plan a call with Sarvam Cowork
+
+Ghar FM is also a connector (an MCP server) for [Sarvam Cowork](https://indus.sarvam.ai/indus). Cowork finds a free time in your calendar, and Ghar FM gives it the words.
+
+1. In the app, open "Profile and settings", then "Plan calls with Cowork", and copy the address and your key.
+2. In Cowork, open Connectors and choose Add Custom MCP. Paste the address, choose "API key, one shared key for everyone", and paste the key.
+3. Connect your calendar in Cowork, then ask: "Use Ghar FM to plan a call to Dadi."
+
+| Tool | What Cowork gets from it |
+|---|---|
+| `plan_family_call` | The first sentence in their language, how to say it, and a note for the calendar event (Mayura and Transliterate) |
+| `write_family_show` | A short radio script from the news you give it, and who to phone (Sarvam 105B) |
+
+The code is in [`cowork.ts`](ghar-fm/src/server/cowork.ts) and [`cowork+api.ts`](ghar-fm/src/app/api/cowork+api.ts). To check a running server: `npx tsx --env-file=.env scripts/check-cowork.mts http://localhost:8092`
+
 ## Privacy
 
 Saved recordings are locked with the family's own key before they are stored in Supabase, and we cannot open them. While a show is being made, a note passes through our server and Sarvam for a moment to be written down and translated.
+
+Cowork gets a key of its own. That key cannot open, list or change recordings.
 
 ## Where it stands (December 26, 2026)
 
