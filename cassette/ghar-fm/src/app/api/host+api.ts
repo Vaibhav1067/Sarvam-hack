@@ -1,0 +1,9 @@
+/** This week's notes in, the host's script out. */
+import { route, words } from "../../server/door";
+import { hostScript } from "../../server/host";
+
+export const POST = route(async (body) => {
+  const notes = (Array.isArray(body.notes) ? (body.notes as { name: unknown; text: unknown; me?: unknown }[]) : []).slice(0, 8)
+    .map((note) => ({ name: words(note.name, 24), text: words(note.text, 600), me: !!note.me }));
+  return hostScript(notes, typeof body.bonus === "string" ? body.bonus.slice(0, 120) : undefined);
+});

@@ -1,0 +1,69 @@
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { View } from "react-native";
+import { toBase64 } from "../lib/bytes";
+import { pending } from "../lib/pending";
+import { useSound } from "../lib/player";
+import { LONGEST, useNote } from "../lib/recorder";
+import { nextNumber, useStore } from "../lib/store";
+import { Deck } from "../tape/deck";
+import type { KeyDef } from "../tape/key";
+import { useReels, useRun } from "../tape/reels";
+import { HEAD, useStand } from "../tape/stand";
+import { Strip } from "../tape/strip";
+import { Icon } from "../ui/icons";
+import { Chips, goBack, Head, Page, Problem, Swap, T } from "../ui/kit";
+import { Meter } from "../ui/meter";
+import { C } from "../ui/theme";
+
+export default function Record() {
+  const { prompt } = useLocalSearchParams<{ prompt?: string }>(), { u, deck, top, skin } = useStand(), me = useStore((s) => s.me), no = useStore(nextNumber);
+  const notes = useStore((s) => s.notes), relatives = useStore((s) => s.relatives);
+  const note = useNote(), reels = useReels(0), sound = useSound(), [ask, setAsk] = useState<string | null>(null), id = useRef(0);
+  useRun(reels);
+  const hearing = sound.on !== null;
+  useEffect(() => { reels.speed.value = note.state === "on" || hearing ? 1 : 0; }, [hearing, note.state, reels]);
+  useEffect(() => { reels.aim.value = note.secs / 400; }, [note.secs, reels]);
+
+  const names = [...new Set([...notes.filter((n) => n.by !== me.id).map((n) => n.name), ...relatives.map((r) => r.name)])];
+  const people = (names.length ? names : ["Dadi", "Kavin", "Rupa Mashi", "Ravi Chacha"]).slice(0, 6);
+  const act = {
+    rec: () => { sound.stop(); setAsk(null); id.current++; if (note.state === "on") void note.stop(); else void note.start(); },
+    stop: () => void note.stop(),
+    hear: () => { if (note.take) sound.toggle(`take-${id.current}`, { text: "", secs: note.take.secs, src: toBase64(note.take.bytes), type: note.take.type }); },
+    send: () => { if (!note.take) return; sound.stop(); pending.now = { ...note.take, ask: ask ?? undefined, prompt }; router.replace("/sent"); },
+  };
+  const live = useRef(act);
+  useEffect(() => { live.current = act; });
+  const { state } = note;
+  const keys = useMemo<KeyDef[]>(() => [
+    { id: "rec", icon: "dot", label: state === "done" ? "Again" : "Record", tone: "red", down: state === "on", onPress: () => live.current.rec() },
+    { id: "stop", icon: "stop", label: "Stop", off: state !== "on", onPress: () => live.current.stop() },
+    { id: "hear", icon: hearing ? "pause" : "play", label: "Listen", off: state !== "done", onPress: () => live.current.hear() },
+    { id: "send", icon: "check", label: "Send", tone: "call", off: state !== "done", onPress: () => live.current.send() },
+  ], [hearing, state]);
+  const label = useMemo(() => ({ lines: [`${me.name}'s track`, ask ? `and one for ${ask}` : ""] as [string, string], show: `Ghar FM, show ${no}`, date: "This week" }), [ask, me.name, no]);
+  return (
+    <Page head={<View style={{ height: HEAD }}><Head title={prompt ? "Your answer" : "Your voice note"} onBack={() => { void note.stop(); goBack(); }} /></View>}>
+      <View style={{ marginTop: Math.min(24, deck - top - HEAD), alignItems: "center" }}><Deck skin={skin} flights={false} u={u} label={label} side="A" reels={reels} keys={keys} strip={<Strip skin={skin} on={state === "on"} count={note.secs} no={no} title={label.lines.join(" ").trim()} u={u} />} /></View>
+      <Swap glass id={state === "done" ? "done" : "take"} style={{ marginTop: 26 * u }}>
+        {state === "done" ? (
+          <View style={{ gap: 12 }}>
+            <View><T s={21} w={600}>Got {Math.max(1, Math.round(note.secs))} seconds. Ask someone something?</T><T c={C.grey} style={{ marginTop: 4 }}>If you asked a question in your note, say who it is for. It gives them a reason to call.</T></View>
+            <Chips options={people.map((value) => ({ value, label: value }))} on={ask ? [ask] : []} onPick={(name) => setAsk(ask === name ? null : name)} />
+          </View>
+        ) : (
+          <View>
+            <View style={{ flexDirection: "row", gap: 16 }}>
+              <View style={{ flex: 1 }}><T s={21} w={600}>{prompt || "What did you cook today?"}</T><T c={C.grey} style={{ marginTop: 6 }}>Speak any language, as you would at home.</T></View>
+              <Meter level={note.level} />
+            </View>
+            <T s={21} w={600} style={{ marginTop: 14 }}>{state === "on" ? `${Math.max(0, Math.ceil(LONGEST - note.secs))} seconds left` : `Up to ${LONGEST} seconds`}</T>
+          </View>
+        )}
+      </Swap>
+      {note.problem ? <View style={{ marginTop: 14 }}><Problem>{note.problem}</Problem></View> : null}
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 9, marginTop: 18 }}><Icon name="lock" size={17} color={C.deep} /><T s={14} c={C.grey} style={{ flex: 1 }}>Saved locked. Only your family can open it.</T></View>
+    </Page>
+  );
+}

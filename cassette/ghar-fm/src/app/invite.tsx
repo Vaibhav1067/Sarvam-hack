@@ -1,0 +1,56 @@
+import * as Clipboard from "expo-clipboard";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
+import { Platform, Share, View } from "react-native";
+import { feel } from "../lib/feel";
+import { addRelative, ensureFamily, useStore } from "../lib/store";
+import { Icon } from "../ui/icons";
+import { Btn, Card, Come, Dots, Field, Head, Page, Problem, T } from "../ui/kit";
+import { C } from "../ui/theme";
+
+export default function Invite() {
+  const code = useStore((s) => s.family?.code), [copied, setCopied] = useState(false), [problem, setProblem] = useState<string | null>(null);
+  const [name, setName] = useState(""), [phone, setPhone] = useState(""), [added, setAdded] = useState<string | null>(null), [busy, setBusy] = useState(false);
+  useEffect(() => { void ensureFamily().catch(() => setProblem("We can't reach Ghar FM. Check the internet and try again.")); }, []);
+  const copy = async () => { if (!code) return; await Clipboard.setStringAsync(code); feel.good(); setCopied(true); };
+  const add = async () => {
+    const number = phone.replace(/[^\d+]/g, "");
+    if (!name.trim() || number.length < 8) return setProblem("Write their name and their full phone number.");
+    setProblem(null);
+    setBusy(true);
+    try {
+      await addRelative({ name: name.trim(), phone: number });
+      feel.good();
+      setAdded(name.trim());
+      setName("");
+      setPhone("");
+    } catch { setProblem("That was not saved. Check the internet and try again."); } finally { setBusy(false); }
+  };
+  return (
+    <Page head={<Head title="Bring everyone in" />} foot={<Btn label="Go to your station" onPress={() => { router.dismissAll(); router.replace("/home"); }} />}>
+      <View style={{ gap: 16, paddingTop: 14 }}>
+        <Come>
+          <Card style={{ alignItems: "center", paddingVertical: 24, gap: 6 }}>
+            <T c={C.grey}>Your family's code</T>
+            {code ? <T selectable s={27} w={700} style={{ textAlign: "center", letterSpacing: 1.5, lineHeight: 36 }}>{code.slice(0, 14)}{"\n"}{code.slice(15)}</T> : <View style={{ height: 72, justifyContent: "center" }}><Dots /></View>}
+            <View style={{ flexDirection: "row", gap: 9, marginTop: 10 }}>
+              <Btn small label={copied ? "Copied" : "Copy it"} icon={copied ? "check" : undefined} onPress={() => void copy()} disabled={!code} />
+              {Platform.OS === "web" ? null : <Btn small tone="pink" label="Send it" disabled={!code} onPress={() => void Share.share({ message: `Join our family's radio station on Ghar FM. Our code is ${code}. Keep it in the family: it unlocks our recordings.` }).catch(() => {})} />}
+            </View>
+            <View style={{ flexDirection: "row", gap: 9, alignItems: "center", marginTop: 14 }}><Icon name="lock" size={18} color={C.deep} /><T s={14} c={C.grey} style={{ flexShrink: 1 }}>This code is the key to your recordings. We don't have it, so keep it safe and share it only with family.</T></View>
+          </Card>
+        </Come>
+        <Come i={1}>
+          <Card style={{ gap: 10 }}>
+            <T s={18} w={600}>Someone without the app?</T>
+            <T c={C.grey}>Add their number. Your show will tell you when to ring them, and Call opens your phone.</T>
+            <Field accessibilityLabel="Their name" value={name} onChangeText={setName} placeholder="What you call them" maxLength={24} />
+            <Field accessibilityLabel="Their phone number" value={phone} onChangeText={setPhone} placeholder="Phone number" keyboardType="phone-pad" maxLength={18} />
+            <Btn tone="pink" label={busy ? "Locking it" : added ? `${added} is in the family` : "Add them"} icon={added ? "check" : undefined} disabled={busy} onPress={() => void add()} />
+          </Card>
+        </Come>
+        {problem ? <Problem>{problem}</Problem> : null}
+      </View>
+    </Page>
+  );
+}
