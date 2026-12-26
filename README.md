@@ -1,50 +1,40 @@
 # Ghar FM
 
-**Your family's own radio show, in everyone's language.**
+A family radio station on a cassette, as one Expo app for web, iPhone and Android. A family's voice notes become this week's show on a cassette. You put the tape in a player, hear everyone in your own language, and call someone.
 
-Built by team Cracked (Vaibhav, Armaan and Anushka) for the Sarvam Year-End Hackathon, track "Call Family More".
+Made for the Sarvam Year-End Hackathon, track "Call Family More", by team Cracked.
 
-![Four phone screens: the front page with a circle for each language, the family room where one person has not spoken yet, a voice note being recorded, and an episode being made](docs/screens.jpg)
+Author and contributor: Armaan Patel ([Armaan1005](https://github.com/Armaan1005)).
 
-Family members each record a short voice note in their own language. Ghar FM turns the notes into one short radio episode with a warm host, and every listener hears it in their own language. The speaker's real voice plays first, then the translation. The episode ends with a reason to call someone and a big Call button.
+| Folder | What it is |
+|---|---|
+| `ghar-fm/` | The app |
+| `ghar-fm-players/` | Where the pictures of the 11 players are drawn |
+| `ghar-fm-ad/` | The short film, 1:57, and how it is made |
+| `ghar-fm-prototype/` | The clickable prototype before the app |
+| `ghar-fm-app/` | The first five designs to choose from |
+| `pictures/` | Screenshots along the way |
 
-Every voice is a circle in its own colour, and yellow is always your language. Where the circles overlap, you understand each other.
+## Run the app
 
-## How Sarvam is used
-
-| Product | What it does here | Code |
-|---|---|---|
-| Saaras | Writes down each voice note and detects its language | [`transcribe.ts`](src/lib/sarvam/transcribe.ts) |
-| Sarvam 105B | Writes the host's script and picks someone to call | [`chat.ts`](src/lib/sarvam/chat.ts) |
-| Mayura | Translates the notes and the script | [`translate.ts`](src/lib/sarvam/translate.ts) |
-| Bulbul | Speaks the host and the translations | [`speak.ts`](src/lib/sarvam/speak.ts) |
-| Sarvam Prism | Notices when a note sounds worrying, so the family is asked to call, and tells the host the mood | [`decide.ts`](src/lib/sarvam/decide.ts) |
-| Token Factory (EmbeddingGemma 2) | Finds an old family story by what it means | [`embed.ts`](src/lib/sarvam/embed.ts) |
-| Document AI | Reads a photo of an old letter or recipe for the show | [`read.ts`](src/lib/sarvam/read.ts) |
-| Dictate | Lets you speak a question instead of typing it | [`dictate.ts`](src/lib/sarvam/dictate.ts) |
-| Dubbing API | Dubs a 15 second video wish into the family's languages, with a preset voice and never a cloned one | [`dub.ts`](src/lib/sarvam/dub.ts) |
-| Voice Agents | Phones family members who have no smartphone | [`client.ts`](src/lib/phone/client.ts) |
-
-## Where it stands (December 25, 2026)
-
-- Runs on a computer in offline mode, with a local database and a stand-in for Sarvam: starting and joining a family, recording, making an episode, listening in another language, letters, video wishes and the call screen.
-- Every Sarvam product above except Voice Agents has answered a real call, tried one at a time with invented test data. A whole episode has not been made with the real services yet.
-- The voice agent is written, but has not phoned anyone yet. Video wishes are off unless `VIDEO_WISHES_ENABLED` is set, because dubbing costs far more than the rest.
-- The app is not online yet.
-
-## Languages
-
-You can listen in Hindi, English, Tamil, Telugu, Kannada, Marathi, Bengali, Gujarati, Punjabi, Malayalam and Odia.
-
-## Try it
-
-You need Node.js 22 or newer. No key or account is needed, and nothing is spent.
+You need Node.js 22 or newer.
 
 ```bash
 git clone https://github.com/Vaibhav1067/Sarvam-hack.git
-cd Sarvam-hack
+cd Sarvam-hack/ghar-fm
 npm ci
-npm run dev:offline
+cp .env.example .env   # then put your own Sarvam key in .env
+npx expo start --port 8092
 ```
 
-Open http://localhost:3000, choose "Join with a code" and enter `MANGO-SAMPLE22`, the code of an invented family. In this mode the voices are test tones and the translations are marked, such as `[ta]`.
+Press `w` for the browser, or scan the code with Expo Go. The sample family and its show work without a key. Writing down, translating and speaking a new note need one.
+
+## Privacy
+
+Saved recordings are locked with the family's own key before they are stored in Supabase, and we cannot open them. While a show is being made, a note passes through our server and Sarvam for a moment to be written down and translated.
+
+## Where it stands (December 26, 2026)
+
+- 11 players to choose from under "Profile and settings". Tested in a browser on phone, small phone and desktop sizes.
+- Used on a real iPhone in Expo Go, except the ten newest players. The Android version builds, but has not been tried on a phone.
+- The film uses temporary computer voices for Meera, Dadi and Dadaji.
