@@ -1,0 +1,3 @@
+import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { extname, join } from 'node:path';
+const T = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.ttf': 'font/ttf', '.wav': 'audio/wav' };
+http.createServer(async (q, r) => { const p = decodeURIComponent(q.url.split('?')[0]); if (p.includes('..')) { r.writeHead(400); return r.end(); } try { const b = await readFile(join('.', p === '/' ? 'comp.html' : p)); r.writeHead(200, { 'content-type': T[extname(p)] ?? 'application/octet-stream', 'cache-control': 'no-store' }); r.end(b); } catch { r.writeHead(404); r.end(); } }).listen(8377, '127.0.0.1', () => console.log('up'));
