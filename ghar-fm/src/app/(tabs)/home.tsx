@@ -1,9 +1,9 @@
-import { router } from "expo-router";
-import { useMemo, useRef, type ComponentRef } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useMemo, useRef, type ComponentRef } from "react";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { clock, lengthOf, piecesOf, type Show } from "../../lib/family";
-import { newestShow, nextNumber, useStore } from "../../lib/store";
+import { newestShow, nextNumber, refresh, useStore } from "../../lib/store";
 import { M, REST } from "../../tape/motion";
 import { flyIn, labelOf } from "../../tape/flight";
 import { useStand } from "../../tape/stand";
@@ -28,6 +28,7 @@ export default function Home() {
   const { w } = useScreen(), { box, gone, play } = usePlay(), now = useNow();
   const voiced = show.voiced[me.lang] ?? Object.values(show.voiced)[0]!;
   const pieces = useMemo(() => piecesOf(show, voiced, me.lang, "A"), [show, voiced, me.lang]), total = lengthOf(pieces);
+  useFocusEffect(useCallback(() => { void refresh(); }, []));
   const fresh = notes.filter((note) => !show.items.some((item) => item.id === note.id) && (show.sample || Date.parse(note.made) > now - 6048e5));
   return (
     <Page tab>
@@ -43,6 +44,14 @@ export default function Home() {
         <Wave pieces={pieces} total={total} pos={total} />
         <T s={14} w={500} style={{ fontVariant: ["tabular-nums"] }}>{clock(total)}</T>
       </View>
+      {me.demo ? (
+        <Come style={{ marginTop: 16 }}>
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <View style={{ flex: 1 }}><T s={17} w={600}>You&apos;re in the demo</T><T c={C.grey}>Sign up to make your own</T></View>
+            <Btn small label="Sign up" onPress={() => router.push("/join")} />
+          </Card>
+        </Come>
+      ) : null}
       {fresh.length ? (
         <Come style={{ marginTop: 16 }}>
           <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>

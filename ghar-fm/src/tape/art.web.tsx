@@ -20,5 +20,6 @@ export function useArt(player: SkinId | null) {
 
 export const Art = memo(function Art({ name, style }: { name: Picture; style: StyleProp<ImageStyle> }) {
   // Without a width of its own a picture is drawn as large as its file, even where it should just fill its box.
-  return <Image source={PICTURES[name]} resizeMode="stretch" style={[{ width: "100%", height: "100%" }, style]} />;
+  // The empty edge of a player reaches over the buttons above it, so clicks go through every picture.
+  return <Image source={PICTURES[name]} resizeMode="stretch" style={[{ width: "100%", height: "100%", pointerEvents: "none" }, style]} />;
 });

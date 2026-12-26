@@ -13,7 +13,7 @@ import { newCode, newId, openFamily, readCode, type Family } from "./vault";
 
 const random = (count: number) => getRandomBytes(count);
 
-export type Me = { id: string; name: string; lang: Lang; gender: Gender; face: FaceId; times: string[]; joined: boolean; /** The player they chose. The pink one without it. */ player?: SkinId };
+export type Me = { id: string; name: string; lang: Lang; gender: Gender; face: FaceId; times: string[]; joined: boolean; /** Looking around in the sample family. Nothing is saved or sent. */ demo?: boolean; /** The player they chose. The pink one without it. */ player?: SkinId };
 /** A voice note as it is locked. */
 export type Note = {
   by: string; name: string; face?: FaceId; gender: Gender; listens: Lang; audio: string; type: string; secs: number;
@@ -23,7 +23,9 @@ export type Kept<T> = T & { id: string; made: string };
 /** Somebody the family added by hand, so that Call can open the dialler. */
 export type Relative = { name: string; phone: string };
 /** "I'm free now", as the rest of the family sees it. */
-export type Presence = { by: string; until: number; name: string; face?: FaceId; times: string[] };
+export type Presence = { by: string; until: number; name: string; face?: FaceId; times: string[]; lang?: Lang; gender?: Gender };
+/** Someone who can sign in to a family. */
+export type Member = Pick<Presence, "by" | "name" | "face" | "lang" | "gender"> & { times?: string[] };
 /** A show as it is locked. The recordings are not stored twice: items point at the notes. */
 type StoredShow = Omit<Show, "items" | "id"> & { items: ({ note: string } | { sample: string })[] };
 
@@ -33,8 +35,9 @@ type State = {
 };
 let state: State = {
   ready: false, family: null, free: 0, notes: [], relatives: [], presence: [], shows: [], bonus: null,
-  me: { id: "", name: "Meera", lang: "en-IN", gender: "female", face: "meera", times: ["Evenings", "Weekends"], joined: false },
+  me: { id: "", name: "", lang: "en-IN", gender: "female", face: "meera", times: ["Evenings", "Weekends"], joined: false },
 };
+const nobody = state.me;
 const watchers = new Set<() => void>();
 export function set(change: Partial<State>) {
   state = { ...state, ...change };
@@ -63,7 +66,8 @@ export function setMe(change: Partial<Me>) {
 
 /** The family this phone belongs to. Makes one the first time something needs it. */
 let starting: Promise<Family> | null = null;
-export function ensureFamily(): Promise<Family> {
+export function ensureFamily(signingUp = false): Promise<Family> {
+  if (state.me.demo && !signingUp) return Promise.reject(new Error("This is only a demo. Sign up to do this with your own family."));
   if (state.family) return Promise.resolve(state.family);
   starting ??= (async () => {
     const family = openFamily(newCode(random));
@@ -74,18 +78,46 @@ export function ensureFamily(): Promise<Family> {
   })().finally(() => { starting = null; });
   return starting;
 }
-export async function joinFamily(typed: string): Promise<void> {
+async function openTyped(typed: string): Promise<Family> {
   const code = readCode(typed);
   if (!code) throw new Error("A family code has 20 letters and numbers.");
   const family = openFamily(code);
   if (!(await bank.isFamily(family))) throw new Error("We don't know that code. Check it with your family.");
-  await keep.write("family", code);
+  return family;
+}
+export async function joinFamily(typed: string): Promise<void> {
+  const family = await openTyped(typed);
+  await keep.write("family", family.code);
   set({ family, notes: [], relatives: [], presence: [], shows: [] });
   await refresh();
 }
+/** Everyone who has signed up in a family, without joining it yet. */
+export async function peopleOf(typed: string): Promise<Member[]> {
+  const family = await openTyped(typed);
+  const [members, notes] = await Promise.all([bank.list<Relative | Presence>(family, "member"), bank.list<Note>(family, "note")]);
+  const people = new Map<string, Member>();
+  for (const m of members) if ("until" in m && !people.has(m.by)) people.set(m.by, m);
+  for (const n of notes) if (!people.has(n.by)) people.set(n.by, { by: n.by, name: n.name, face: n.face, lang: n.listens, gender: n.gender });
+  return [...people.values()];
+}
+export async function signIn(typed: string, { by, name, face, lang, gender, times }: Member) {
+  await joinFamily(typed);
+  setMe({ id: by, name, face: face ?? nobody.face, lang: lang ?? nobody.lang, gender: gender ?? nobody.gender, times: times ?? nobody.times, joined: true, demo: false });
+}
+/** Starts a family, or joins the one with this code, as a new person. */
+export async function signUp(who: Pick<Me, "name" | "lang" | "gender" | "face">, code?: string) {
+  if (code) await joinFamily(code);
+  else await ensureFamily(true);
+  setMe({ ...who, joined: true, demo: false });
+  // Lets the family see them, and lets them sign in elsewhere. Their first note does the same if this fails.
+  try { await announce(0); await refresh(); } catch { /* offline */ }
+}
+export const startDemo = () => setMe({ name: "Meera", face: "meera", lang: "en-IN", gender: "female", joined: true, demo: true });
+
 export async function leaveFamily() {
   await keep.forget("family");
-  setMe({ joined: false });
+  // A new id, so that the next person to sign up here is not taken for this one.
+  setMe({ ...nobody, id: newId(random), demo: false });
   set({ family: null, notes: [], relatives: [], presence: [], shows: [], free: 0, bonus: null });
   try { clearClips(); } catch { /* emptied the next time the app opens */ }
 }
@@ -207,14 +239,24 @@ export async function addRelative(relative: Relative) {
   set({ relatives: [{ ...relative, id, made: new Date().toISOString() }, ...state.relatives] });
 }
 const FREE_FOR = 30 * 60 * 1000;
+/** Tells the family who I am and until when I am free. */
+async function announce(until: number) {
+  const family = await ensureFamily(), { me } = state, old = state.presence.filter((m) => m.by === me.id);
+  await bank.put(family, "member", { by: me.id, until, name: me.name, face: me.face, times: me.times, lang: me.lang, gender: me.gender } satisfies Presence, random);
+  for (const { id } of old) await bank.remove(family, id);
+}
+/** After changes in the profile. */
+export async function updateMe() {
+  if (!state.family || state.me.demo || !state.me.joined || !state.me.name.trim()) return;
+  try { await announce(state.free > Date.now() ? state.free : 0); await refresh(); } catch { /* offline: the next change or note tells them */ }
+}
 /** Tells the family's phones, or takes it back. */
 export async function setFree(on: boolean) {
   const until = on ? Date.now() + FREE_FOR : 0, before = state.free;
   set({ free: until });
   try {
-    const family = await ensureFamily(), { me } = state, old = state.presence.filter((m) => m.by === me.id);
-    await bank.put(family, "member", { by: me.id, until, name: me.name, face: me.face, times: me.times } satisfies Presence, random);
-    for (const { id } of old) await bank.remove(family, id);
+    if (state.me.demo) return;
+    await announce(until);
     await refresh();
   } catch (error) {
     set({ free: before });

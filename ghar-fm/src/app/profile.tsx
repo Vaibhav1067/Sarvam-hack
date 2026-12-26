@@ -1,9 +1,9 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { LANG_CODES, LANGS, type Gender } from "../lib/languages";
-import { leaveFamily, setMe, useStore } from "../lib/store";
+import { get, leaveFamily, setMe, updateMe, useStore } from "../lib/store";
 import { Art } from "../tape/art";
 import { ALL } from "../tape/skins";
 import { useSkin } from "../tape/stand";
@@ -14,6 +14,9 @@ import { C } from "../ui/theme";
 
 export default function Profile() {
   const me = useStore((s) => s.me), free = useStore((s) => s.free), [leaving, setLeaving] = useState(false), now = useNow(), skin = useSkin();
+  // The family hears about changes once, when this page closes.
+  const before = useRef(me);
+  useEffect(() => { const old = before.current; return () => { const now = get().me; if (now !== old && now.id === old.id) void updateMe(); }; }, []);
   const times = ["Mornings", "Evenings", "Weekends"];
   return (
     <Page head={<Head title="Profile and settings" />}>
@@ -45,8 +48,8 @@ export default function Profile() {
         </Press>
         <Swap glass id={leaving ? "sure" : "leave"}>
           {leaving ? (
-            <View style={{ gap: 10 }}><T c={C.grey}>This phone forgets the family's key. To come back you need the family code, so make sure someone has it.</T><View style={{ flexDirection: "row", gap: 10 }}><Btn tone="light" label="Stay" style={{ flex: 1 }} onPress={() => setLeaving(false)} /><Btn tone="red" label="Leave family" style={{ flex: 1.4 }} onPress={() => { void leaveFamily().then(() => { router.dismissAll(); router.replace("/"); }); }} /></View></View>
-          ) : <Btn tone="warn" label="Leave this family" onPress={() => setLeaving(true)} />}
+            <View style={{ gap: 10 }}><T c={C.grey}>{me.demo ? "You can open the demo again at any time." : "To sign in again you need the family code. It is under Family, then Invite, so save it first."}</T><View style={{ flexDirection: "row", gap: 10 }}><Btn tone="light" label="Stay" style={{ flex: 1 }} onPress={() => setLeaving(false)} /><Btn tone="red" label={me.demo ? "Leave the demo" : "Sign out"} style={{ flex: 1.4 }} onPress={() => { void leaveFamily().then(() => { if (router.canDismiss()) router.dismissAll(); router.replace("/"); }); }} /></View></View>
+          ) : <Btn tone="warn" label={me.demo ? "Leave the demo" : "Sign out"} onPress={() => setLeaving(true)} />}
         </Swap>
       </View>
     </Page>

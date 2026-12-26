@@ -2,7 +2,7 @@ import { Redirect, router } from "expo-router";
 import { useEffect } from "react";
 import { View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming } from "react-native-reanimated";
-import { useStore } from "../lib/store";
+import { startDemo, useStore } from "../lib/store";
 import { useReels, useRun } from "../tape/reels";
 import { Tape } from "../tape/tape";
 import { Icon } from "../ui/icons";
@@ -23,7 +23,10 @@ export default function Welcome() {
   const fall = useAnimatedStyle(() => ({ opacity: Math.min(1, drop.value * 2), transform: [{ translateY: (1 - drop.value) * -150 + sway.value * 5 }, { rotateZ: `${(1 - drop.value) * -9 - 1.5 + sway.value * 1.5}deg` }] }));
   if (joined) return <Redirect href="/home" />;
   return (
-    <Page foot={<><Btn label="Start your family's station" onPress={() => router.push("/join")} /><Btn tone="light" label="I have a family code" onPress={() => router.push({ pathname: "/join", params: { code: "1" } })} /></>}>
+    <Page foot={<>
+      <View style={{ flexDirection: "row", gap: 10 }}><Btn label="Sign up" style={{ flex: 1 }} onPress={() => router.push("/join")} /><Btn tone="light" label="Sign in" style={{ flex: 1 }} onPress={() => router.push("/signin")} /></View>
+      <Btn tone="pink" icon="play" label="Try the demo" onPress={startDemo} />
+    </>}>
       <Animated.View style={[{ marginTop: Math.max(18, h * 0.045), alignItems: "center" }, fall]}><Tape width={340 * u} label={LABEL} reels={reels} lying /></Animated.View>
       <Come i={2} style={{ marginTop: 34 }}>
         <T s={35} w={700} style={{ lineHeight: 39 }}>Your family's own radio station</T>

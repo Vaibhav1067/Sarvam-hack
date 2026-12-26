@@ -1,36 +1,52 @@
-import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
-import { View } from "react-native";
+import { router } from "expo-router";
+import { useEffect, useState } from "react";
+import { Platform, View } from "react-native";
 import type { Gender, Lang } from "../lib/languages";
 import { LANG_CODES, LANGS } from "../lib/languages";
-import { ensureFamily, joinFamily, setMe, useStore } from "../lib/store";
+import { invited } from "../lib/pending";
+import { signUp, useStore } from "../lib/store";
+import { readCode } from "../lib/vault";
 import { Btn, Chips, Dots, Field, Head, Page, Problem, T } from "../ui/kit";
 import { Faces } from "../ui/face";
 import { C } from "../ui/theme";
 
+/** The code in an invite link sits behind a #, which browsers never send to a server. */
+const fromLink = () => (Platform.OS === "web" && typeof window !== "undefined" ? readCode(decodeURIComponent(window.location.hash.slice(1))) : null);
+
 export default function Join() {
-  const { code: invited } = useLocalSearchParams<{ code?: string }>(), me = useStore((s) => s.me);
-  const [name, setName] = useState(me.name), [lang, setLang] = useState<Lang>(me.lang), [gender, setGender] = useState<Gender>(me.gender), [face, setFace] = useState(me.face);
-  const [code, setCode] = useState(""), [busy, setBusy] = useState(false), [problem, setProblem] = useState<string | null>(null);
+  const me = useStore((s) => s.me), family = useStore((s) => s.family), mine = me.joined && !me.demo && !!family;
+  const [name, setName] = useState(mine ? me.name : ""), [lang, setLang] = useState<Lang>(me.lang), [gender, setGender] = useState<Gender>(me.gender), [face, setFace] = useState(me.face);
+  const [code, setCode] = useState(() => invited.code || fromLink() || ""), [has, setHas] = useState(!!code), [busy, setBusy] = useState(false), [problem, setProblem] = useState<string | null>(null);
+  // The code is taken out of the address bar, once the router has finished writing its own address there.
+  useEffect(() => {
+    invited.code = "";
+    if (!fromLink()) return;
+    const wipe = setTimeout(() => window.history.replaceState(window.history.state, "", window.location.pathname), 600);
+    return () => clearTimeout(wipe);
+  }, []);
 
   const go = async () => {
     if (!name.trim()) return setProblem("Type the name your family calls you.");
+    // Joining another family would throw away the only key this phone has to its own.
+    if (mine && has && readCode(code) !== family.code) return setProblem("You are already in a family here. Sign out first, under Profile and settings.");
     setBusy(true);
     setProblem(null);
     try {
-      if (invited) await joinFamily(code);
-      else await ensureFamily();
-      setMe({ name: name.trim(), lang, gender, face, joined: true });
-      if (invited) router.replace("/home");
+      await signUp({ name: name.trim(), lang, gender, face }, has ? code : undefined);
+      if (has) { if (router.canDismiss()) router.dismissAll(); router.replace("/home"); }
       else router.push("/invite");
     } catch (error) {
       setProblem(error instanceof Error && error.message.includes("code") ? error.message : "We can't reach Ghar FM. Check the internet and try again.");
     } finally { setBusy(false); }
   };
   return (
-    <Page head={<Head title={invited ? "Join your family" : "About you"} />} foot={<>{problem ? <Problem>{problem}</Problem> : null}{busy ? <View style={{ height: 54, alignItems: "center", justifyContent: "center" }}><Dots /></View> : <Btn label={invited ? "Join the family" : "Continue"} onPress={() => void go()} />}</>}>
+    <Page head={<Head title="Sign up" />} foot={<>{problem ? <Problem>{problem}</Problem> : null}{busy ? <View style={{ height: 54, alignItems: "center", justifyContent: "center" }}><Dots /></View> : <Btn label={has ? "Join the family" : "Start our family"} onPress={() => void go()} />}</>}>
       <View style={{ gap: 28, paddingTop: 14 }}>
-        {invited ? (
+        <View style={{ gap: 9 }}>
+          <T s={23} w={700}>Is your family here already?</T>
+          <Chips options={[{ value: "new", label: "No, start one" }, { value: "code", label: "Yes, I have a code" }]} on={[has ? "code" : "new"]} onPick={(value) => { setHas(value === "code"); setProblem(null); }} />
+        </View>
+        {has ? (
           <View style={{ gap: 9 }}>
             <T s={23} w={700}>Your family's code</T>
             <Field accessibilityLabel="Family code" value={code} onChangeText={setCode} placeholder="ABCD-EFGH-JKMN-PQRS-TVWX" autoCapitalize="characters" maxLength={30} style={{ fontSize: 17 }} />

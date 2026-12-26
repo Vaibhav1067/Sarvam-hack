@@ -48,7 +48,7 @@ export default function Family() {
   ));
   return (
     <Page tab>
-      <View style={{ flexDirection: "row", alignItems: "center" }}><T s={28} w={700} style={{ flex: 1 }} accessibilityRole="header">Family</T><Btn small tone="light" label="Invite" onPress={() => router.push("/invite")} /></View>
+      <View style={{ flexDirection: "row", alignItems: "center" }}><T s={28} w={700} style={{ flex: 1 }} accessibilityRole="header">Family</T><Btn small tone="light" label={me.demo ? "Sign up" : "Invite"} onPress={() => router.push(me.demo ? "/join" : "/invite")} /></View>
       <Press style={{ marginTop: 14 }} accessibilityRole="switch" accessibilityState={{ checked: mine }} aria-checked={mine} accessibilityLabel="Free to talk" onPress={turn}>
         <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <Face id={me.face} size={48} free={mine} />
@@ -58,7 +58,7 @@ export default function Family() {
       </Press>
       {problem ? <View style={{ marginTop: 12 }}><Problem>Your family was not told. Check the internet and try again.</Problem></View> : null}
       {rows.size ? <View style={{ marginTop: 10 }}>{list([...rows.values()], 0)}</View> : null}
-      <T s={rows.size ? 16 : 15} w={rows.size ? 600 : 400} c={rows.size ? C.ink : C.grey} style={{ marginTop: rows.size ? 18 : 16 }}>{rows.size ? "The sample family" : "These four are a sample. Invite your own family to see them here."}</T>
+      <T s={rows.size ? 16 : 15} w={rows.size ? 600 : 400} c={rows.size ? C.ink : C.grey} style={{ marginTop: rows.size ? 18 : 16 }}>{rows.size ? "The sample family" : me.demo ? "This is the demo family. Sign up to start your own." : "These four are a sample. Invite your own family to see them here."}</T>
       {list(samples, rows.size)}
       <Press style={{ marginTop: 14 }} onPress={() => router.push("/privacy")} accessibilityLabel="How your recordings are kept private">
         <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="lock" size={24} color={C.deep} /><T w={600} style={{ flex: 1 }}>How your recordings are kept private</T><Icon name="next" size={18} color={C.grey} /></Card>

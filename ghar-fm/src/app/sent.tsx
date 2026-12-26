@@ -73,7 +73,7 @@ export default function Sent() {
   return (
     <Page foot={
       show ? <><Btn icon="play" label={`Play show ${show.no}`} onPress={play} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></>
-        : problem ? <><Btn label="Try again" onPress={() => void (failedMaking ? build() : send())} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></>
+        : problem ? <>{me.demo ? <Btn label="Sign up" onPress={() => router.replace("/join")} /> : <Btn label="Try again" onPress={() => void (failedMaking ? build() : send())} />}<Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></>
           : at === "saved" ? <><Btn icon="shows" label={`Make show ${no} now`} onPress={() => void build()} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></> : null
     }>
       <Animated.View ref={box} collapsable={false} style={[{ marginTop: 6 }, gone]}><Tape width={w - 40} label={label} reels={reels} lying /></Animated.View>
