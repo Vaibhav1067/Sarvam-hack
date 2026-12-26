@@ -26,4 +26,5 @@ export const ask = {
   speak: (family: Family, line: { text: string; from: Lang; lang: Lang; who: "host" | Gender; gender?: Gender; spell?: boolean }) =>
     post<Spoken>("speak", family, line),
   host: (family: Family, notes: { name: string; text: string; me?: boolean }[], bonus: string | null) => post<Script>("host", family, { notes, bonus }),
+  coworkKey: (family: Family) => post<{ key: string }>("cowork-key", family, {}),
 };
