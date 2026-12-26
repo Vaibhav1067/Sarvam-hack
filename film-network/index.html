@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>It was never the network</title>
+<style>body{margin:0;background:#3b0a45}canvas{display:block;max-width:100%}</style><canvas></canvas>
+<script type="module">
+import { studio } from "./engine.js";
+import { SHOTS, PAGES } from "./shots.js";
+const canvas = document.querySelector("canvas");
+window.render = async ({ shot, times, width, height, samples, shutter, to }) => {
+  const s = studio(canvas, width, height), { gl } = s, pixels = new Uint8Array(width * height * 4);
+  console.log(`${s.renderer}; shaders in ${(s.compile / 1000).toFixed(1)} s`);
+  for (const [name, url] of Object.entries(PAGES)) await s.page(name, url);
+  for (const [i, t] of times.entries()) {
+    s.draw(SHOTS[shot], t, { samples, shutter, seed: Math.round(t * 30) });
+    gl.readPixels(0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+    if (gl.isContextLost()) throw new Error("The graphics card gave up");
+    await fetch(to, { method: "POST", body: pixels });
+  }
+  return gl.getError();
+};
+window.ready = true;
+</script>
