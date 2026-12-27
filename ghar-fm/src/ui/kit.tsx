@@ -8,7 +8,7 @@ import { feel } from "../lib/feel";
 import { tr, useWords } from "../lib/words";
 import { Glass, LOOK, Panes } from "./glass";
 import { Icon, type IconName } from "./icons";
-import { C, FONT, GROUND, useScreen, WIDEST } from "./theme";
+import { C, FONT, GROUND, useScreen, WIDEST, widthOf } from "./theme";
 
 const web = Platform.OS === "web";
 /** Real glass has its own answer to a finger, and it must not be faded, so our own movements leave it alone. */
@@ -128,7 +128,7 @@ function Fade({ at, high }: { at: "top" | "bottom"; high: number }) {
   const top = at === "top";
   return (
     <LinearGradient
-      pointerEvents="none" colors={top ? ["#FFD1E1", "rgba(255,213,227,0.97)", "rgba(255,216,229,0)"] : ["rgba(255,236,242,0)", "rgba(255,234,241,0.8)", "#FFE7EF"]} locations={top ? [0, 0.7, 1] : [0, 0.4, 1]}
+      pointerEvents="none" colors={top ? ["#FFD1E1", "rgba(255,213,227,0.97)", "rgba(255,216,229,0)"] : ["rgba(255,236,242,0)", "rgba(255,234,241,0.96)", "#FFE7EF"]} locations={top ? [0, 0.7, 1] : [0, 0.22, 1]}
       style={[{ position: "absolute", left: 0, right: 0, height: high }, top ? { top: 0 } : { bottom: 0 }]} />
   );
 }
@@ -194,10 +194,13 @@ export function goBack() {
   else router.replace("/home");
 }
 export function Head({ title, right, onBack }: { title: string; right?: ReactNode; onBack?: () => void }) {
+  useWords();
+  // In some languages a title is long: then it is smaller, on two lines.
+  const { w } = useScreen(), long = widthOf(tr(title)) * 19 > w - 110 - (right ? 110 : 0);
   return (
     <View style={{ height: 44, flexDirection: "row", alignItems: "center", gap: 12 }}>
       <Round icon="back" label="Back" onPress={onBack ?? goBack} />
-      <T s={19} w={600} style={{ flex: 1 }} numberOfLines={1} accessibilityRole="header">{title}</T>
+      <T s={long ? 15.5 : 19} w={600} style={{ flex: 1, lineHeight: long ? 21 : 26 }} numberOfLines={long ? 2 : 1} accessibilityRole="header">{title}</T>
       {right}
     </View>
   );
