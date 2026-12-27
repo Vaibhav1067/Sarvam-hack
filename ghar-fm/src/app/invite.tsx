@@ -6,9 +6,9 @@ import { feel } from "../lib/feel";
 import { addRelative, ensureFamily, useStore } from "../lib/store";
 import { Icon } from "../ui/icons";
 import { Btn, Card, Come, Dots, Field, Head, Page, Problem, T } from "../ui/kit";
+import { SITE } from "../lib/site";
 import { C } from "../ui/theme";
 
-const SITE = "https://ghar-fm.vercel.app";
 const message = (code: string) => `Join our family's radio station on Ghar FM: ${SITE}/join#${code}\n\nKeep this link in the family. It unlocks our recordings.`;
 
 export default function Invite() {

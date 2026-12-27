@@ -2,6 +2,7 @@
  * What Sarvam Cowork can ask of Ghar FM. Cowork plans the call: it finds a free time and writes it in the calendar.
  * We give it the words. It never gets the family's code or token, so it cannot reach a recording, locked or not.
  */
+import { SITE } from "../lib/site";
 import { hmac } from "@noble/hashes/hmac.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { fromText, toHex } from "../lib/bytes";
@@ -10,7 +11,7 @@ import { gender, lang, words } from "./door";
 import { hostScript } from "./host";
 import { Refused, spell, translate } from "./sarvam";
 
-const HOME = "https://ghar-fm.vercel.app/home";
+const HOME = `${SITE}/home`;
 
 /** Made from the server's own secret, so nothing has to be stored. It opens the two tools below and nothing else. */
 function sign(family: string): string {
