@@ -2,12 +2,15 @@
 import type { Gender, Lang } from "./languages";
 import type { Family } from "./vault";
 
-async function post<T>(path: string, family: Family, body: Record<string, unknown>): Promise<T> {
+/** Null while someone looks around in the demo: they have no family, so the server treats them as a guest. */
+export type Pass = Family | null;
+
+async function post<T>(path: string, family: Pass, body: Record<string, unknown>): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api/${path}`, {
       method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...body, family: family.id, token: family.token }),
+      body: JSON.stringify({ ...body, ...(family ? { family: family.id, token: family.token } : { guest: true }) }),
     });
   } catch {
     throw new Error("No connection. Check the internet and try again.");
@@ -22,9 +25,9 @@ export type Spoken = { text: string; sounds?: string; audio: string; secs: numbe
 export type Script = { title: string; intro: string; lines: string[]; outro: string; call: string; reason: string; opener: string };
 
 export const ask = {
-  hear: (family: Family, note: { audio: string; type: string; to: Lang[]; gender: Gender }) => post<Heard>("hear", family, note),
-  speak: (family: Family, line: { text: string; from: Lang; lang: Lang; who: "host" | Gender; gender?: Gender; spell?: boolean }) =>
+  hear: (family: Pass, note: { audio: string; type: string; to: Lang[]; gender: Gender }) => post<Heard>("hear", family, note),
+  speak: (family: Pass, line: { text: string; from: Lang; lang: Lang; who: "host" | Gender; gender?: Gender; spell?: boolean }) =>
     post<Spoken>("speak", family, line),
-  host: (family: Family, notes: { name: string; text: string; me?: boolean }[], bonus: string | null) => post<Script>("host", family, { notes, bonus }),
+  host: (family: Pass, notes: { name: string; text: string; me?: boolean }[], bonus: string | null) => post<Script>("host", family, { notes, bonus }),
   coworkKey: (family: Family) => post<{ key: string }>("cowork-key", family, {}),
 };

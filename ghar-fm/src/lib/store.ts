@@ -78,6 +78,8 @@ export function ensureFamily(signingUp = false): Promise<Family> {
   })().finally(() => { starting = null; });
   return starting;
 }
+/** What lets this phone ask the server: its family, or nothing in the demo. Nothing from the demo is stored. */
+export const pass = (): Promise<Family | null> => (state.me.demo ? Promise.resolve(null) : ensureFamily());
 async function openTyped(typed: string): Promise<Family> {
   const code = readCode(typed);
   if (!code) throw new Error("A family code has 20 letters and numbers.");
@@ -106,6 +108,8 @@ export async function signIn(typed: string, { by, name, face, lang, gender, time
 }
 /** Starts a family, or joins the one with this code, as a new person. */
 export async function signUp(who: Pick<Me, "name" | "lang" | "gender" | "face">, code?: string) {
+  // What was made in the demo stays in the demo.
+  if (state.me.demo) set({ notes: [], shows: [], bonus: null });
   if (code) await joinFamily(code);
   else await ensureFamily(true);
   setMe({ ...who, joined: true, demo: false });
@@ -166,7 +170,7 @@ export function voicedFor(show: Show, lang: Lang): Promise<Voiced> {
   let work = voicing.get(id);
   if (!work) {
     work = (async () => {
-      const family = await ensureFamily();
+      const family = await pass();
       const speak = async (text: string, who: "host" | Gender) => {
         const { audio, secs, text: words } = await ask.speak(family, { text, from: "en-IN", lang, who, gender: who === "host" ? undefined : who });
         return { text: words, secs, src: audio, type: "audio/mpeg" };
@@ -191,7 +195,7 @@ export type SendStep = "hearing" | "locking" | "saved";
 /** Writes the note down, locks it on this phone and stores it. */
 export async function sendNote(recording: Recording, onStep: (step: SendStep, note?: Note, stored?: string) => void): Promise<Kept<Note>> {
   onStep("hearing");
-  const family = await ensureFamily(), { me } = state;
+  const family = await pass(), { me } = state;
   const audio = toBase64(recording.bytes);
   const heard = await ask.hear(family, { audio, type: recording.type, to: ["en-IN"], gender: me.gender });
   const note: Note = {
@@ -199,7 +203,7 @@ export async function sendNote(recording: Recording, onStep: (step: SendStep, no
     text: heard.text, spoken: heard.lang, en: heard.said["en-IN"] ?? heard.text, ask: recording.ask, prompt: recording.prompt,
   };
   onStep("locking", note);
-  const { id, body } = await bank.put(family, "note", note, random);
+  const { id, body } = family ? await bank.put(family, "note", note, random) : { id: newId(random), body: undefined };
   const kept = { ...note, id, made: new Date().toISOString() };
   set({ notes: [kept, ...state.notes] });
   onStep("saved", note, body);
@@ -210,7 +214,7 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
 export type ShowStep = "writing" | "speaking" | "locking";
 /** The newest note of each person this week, with the sample family joining in until someone real does. */
 export async function makeShow(onStep: (step: ShowStep) => void): Promise<Show> {
-  const family = await ensureFamily(), { me } = state;
+  const family = await pass(), { me } = state;
   await refresh();
   const newest = new Map<string, Kept<Note>>();
   for (const note of state.notes) if (Date.now() - Date.parse(note.made) < WEEK && !newest.has(note.by)) newest.set(note.by, note);
@@ -227,9 +231,11 @@ export async function makeShow(onStep: (step: ShowStep) => void): Promise<Show> 
   show.id = newId(random);
   await voicedFor(show, me.lang);
   onStep("locking");
-  const { items: all, id: _, ...rest } = show;
-  const stored: StoredShow = { ...rest, items: all.map((item) => (item.sample ? { sample: item.id } : { note: item.id })) };
-  show.id = (await bank.put(family, "show", stored, random)).id;
+  if (family) {
+    const { items: all, id: _, ...rest } = show;
+    const stored: StoredShow = { ...rest, items: all.map((item) => (item.sample ? { sample: item.id } : { note: item.id })) };
+    show.id = (await bank.put(family, "show", stored, random)).id;
+  }
   set({ shows: [show, ...state.shows], bonus: null });
   return show;
 }
