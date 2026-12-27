@@ -25,7 +25,9 @@ export default function VideoWish() {
       const family = await ensureFamily(), { ticket } = await ask.wish(family, { video: film, to, gender: me.gender });
       for (const from = Date.now(); here.current && Date.now() - from < GIVE_UP; ) {
         await new Promise((done) => setTimeout(done, LOOK_EVERY));
-        const now = await ask.wishState(family, ticket);
+        // One slow answer is no reason to give up a video that is already being made, and paid for.
+        const now = await ask.wishState(family, ticket).catch(() => null);
+        if (!now) continue;
         if (now.state === "ready" && now.url) { setUrl(now.url); setAt("ready"); feel.good(); return; }
         if (now.state === "failed") break;
       }
@@ -38,7 +40,7 @@ export default function VideoWish() {
         {at === "ready" ? (
           <><T s={21} w={600}>Your wish, in {LANGS[to].name}</T><Screen uri={url} /><T c={C.grey}>We do not keep it, and this link stops working after a while. Save it, then send it to them.</T></>
         ) : at === "working" ? (
-          <View accessibilityLiveRegion="polite" style={{ gap: 10 }}><T s={21} w={600}>Putting your wish in {LANGS[to].name}</T><T c={C.grey}>This takes a few minutes. Keep this page open.</T><Dots /></View>
+          <View accessibilityLiveRegion="polite" style={{ gap: 10 }}><T s={21} w={600}>Putting your wish in {LANGS[to].name}</T><T c={C.grey}>This takes a minute or two. Keep this page open.</T><Dots /></View>
         ) : (
           <>
             <T s={17} style={{ lineHeight: 25 }}>Say happy new year in your language, in {LONGEST_WISH} seconds or less. They see your face and hear the words in theirs, in a ready-made voice.</T>
