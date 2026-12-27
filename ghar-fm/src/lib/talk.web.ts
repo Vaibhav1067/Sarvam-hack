@@ -10,7 +10,7 @@ import { HZ, keepVoice, type Who } from "./turns";
 
 export const canTalk = true;
 /** How long the host may take to pick up. */
-const RING_MS = 40_000, /** The host breathes between two sentences. Only after this long is it the person's turn. */ BREATH_MS = 900, /** Softer than this is an open line, not a voice. */ VOICE = 0.006;
+const RING_MS = 40_000, /** The host breathes between two sentences, and longest before its first question. Only after this is it the person's turn. */ GREETING_MS = 2600, BREATH_MS = 1300, /** Softer than this is an open line, not a voice. */ VOICE = 0.006;
 const LOST = "The talk broke off. Check the internet and try again.";
 
 /** The SDK puts our server's answer inside its own error. Only our sentence is shown. */
@@ -29,7 +29,7 @@ export function useTalk(): Talk {
   const start = useCallback<Talk["start"]>(async ({ name, lang, question, family }) => {
     if (end.current) return;
     const kept = keepVoice();
-    let agent: ConversationAgent | null = null, over = false, mine = false, ending = false, quiet: ReturnType<typeof setTimeout> | undefined;
+    let agent: ConversationAgent | null = null, over = false, mine = false, asked = false, ending = false, quiet: ReturnType<typeof setTimeout> | undefined;
     const ring = setTimeout(() => end.current?.({ problem: LOST }), RING_MS);
     end.current = (how) => {
       if (over) return;
@@ -52,7 +52,7 @@ export function useTalk(): Talk {
       quiet = undefined;
       if (over) return;
       if (ending) return end.current?.("finish");
-      mine = true;
+      mine = asked = true;
       kept.turn("me", spokeOver);
       setWho("me");
     };
@@ -61,7 +61,7 @@ export function useTalk(): Talk {
       if (over) return;
       clearTimeout(ring);
       clearTimeout(quiet);
-      quiet = setTimeout(listenNow, BREATH_MS);
+      quiet = setTimeout(listenNow, asked ? BREATH_MS : GREETING_MS);
       mine = false;
       kept.turn("host");
       setWho("host");
