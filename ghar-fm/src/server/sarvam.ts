@@ -12,7 +12,8 @@ export class Refused extends Error {
   }
 }
 
-async function ask<T>(path: string, body: FormData | Record<string, unknown>): Promise<T> {
+/** One request. Without a body it only looks something up. */
+export async function ask<T>(path: string, body?: FormData | Record<string, unknown>, { wait = 40_000, headers = {} }: { wait?: number; headers?: Record<string, string> } = {}): Promise<T> {
   const key = process.env.SARVAM_API_KEY?.trim();
   if (!key) throw new Refused("The server has no Sarvam key yet.", 503);
   const isForm = body instanceof FormData;
@@ -20,10 +21,10 @@ async function ask<T>(path: string, body: FormData | Record<string, unknown>): P
     let response: Response;
     try {
       response = await fetch(BASE + path, {
-        method: "POST",
-        headers: { "api-subscription-key": key, ...(isForm ? null : { "content-type": "application/json" }) },
-        body: isForm ? body : JSON.stringify(body),
-        signal: AbortSignal.timeout(40_000),
+        method: body ? "POST" : "GET",
+        headers: { "api-subscription-key": key, ...(isForm || !body ? null : { "content-type": "application/json" }), ...headers },
+        body: isForm ? body : body && JSON.stringify(body),
+        signal: AbortSignal.timeout(wait),
       });
     } catch {
       throw new Refused("Sarvam did not answer in time. Please try again.", 504);
@@ -41,11 +42,15 @@ async function ask<T>(path: string, body: FormData | Record<string, unknown>): P
   }
 }
 
+export function fileForm(bytes: Uint8Array<ArrayBuffer>, type: string): FormData {
+  const form = new FormData(), kind = type.split(";")[0]!;
+  form.append("file", new Blob([bytes], { type: kind }), `note.${kind.split("/")[1] ?? "webm"}`);
+  return form;
+}
+
 /** Saaras: what was said, in the speaker's own language, which it detects. */
 export async function hear(audio: Uint8Array<ArrayBuffer>, type: string): Promise<{ text: string; lang: string | null }> {
-  const form = new FormData();
-  const kind = type.split(";")[0]!;
-  form.append("file", new Blob([audio], { type: kind }), `note.${kind.split("/")[1] ?? "webm"}`);
+  const form = fileForm(audio, type);
   form.append("model", "saaras:v4");
   form.append("mode", "transcribe");
   const { transcript, language_code } = await ask<{ transcript: string; language_code: string | null }>("/speech-to-text", form);

@@ -16,8 +16,10 @@ export const TINT: Record<FaceId, string> = { dadi: "#F0437F", kavin: "#E8791A",
 
 /** A sound: one that ships with the app (a number on phones, something else on the web), or one held in memory as base64. */
 export type Voice = { text: string; secs: number; src: { asset: number } | string; type?: string };
+/** What Sarvam Prism heard in a note: does the speaker need help now, and how do they feel? */
+export type Feeling = { worried: boolean; mood: "happy" | "ordinary" | "serious" };
 /** What one person said. `en` is the English that the host and every translation start from. */
-export type Item = Person & { id: string; own: Voice; spoken: string | null; en: string; me?: boolean; sample?: boolean };
+export type Item = Person & { id: string; own: Voice; spoken: string | null; en: string; me?: boolean; sample?: boolean; feeling?: Feeling; /** Who wrote the old letter that this is. */ letter?: string };
 /** A show in one listener's language: the host's lines (intro, one per item, outro) and everyone's words. */
 export type Voiced = { host: Voice[]; items: Voice[] };
 export type Show = {
