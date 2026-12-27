@@ -4,6 +4,8 @@
  */
 export const HZ = 16_000;
 const FRAME = HZ / 100, /** Softer than this is the room, not a voice. */ LOUD = 0.012 * 32768, EDGE = 25, BREATH = 70, GAP = Math.round(HZ * 0.3);
+/** How much is remembered from the time when the host seemed to be speaking still, and how long its echo can last. */
+const EARLY = HZ * 1.2, ECHO = HZ / 4;
 /** Shorter turns are a yes, a no or a hello. */
 const SHORTEST = 120, /** Saaras listens to 30 seconds at most. */ LONGEST = HZ * 29;
 
@@ -34,16 +36,29 @@ function join(parts: Int16Array[], gap = 0): Int16Array {
 
 export function keepVoice() {
   const turns: Int16Array[][] = [];
-  let who: Who = "host";
+  let who: Who = "host", early: Int16Array[] = [], since = -ECHO;
   return {
-    /** Whose turn it is now. */
-    turn(next: Who) { if (next === "me" && who === "host") turns.push([]); who = next; },
+    /**
+     * Whose turn it is now. Say "host" again for every sound the host makes: whatever the microphone hears after the last one
+     * may already be the answer. When the person spoke over the host, the start of it came before that.
+     */
+    turn(next: Who, spokeOver = false) {
+      if (next === "me" && who === "host") {
+        const heard = join(early), from = spokeOver ? 0 : Math.max(0, Math.min(heard.length, heard.length - since));
+        turns.push([heard.slice(from)]);
+      }
+      if (next === "host") since = -ECHO;
+      if (next !== who) early = [];
+      who = next;
+    },
     /** One piece from the microphone: 16 bits a sample, low byte first. It is copied, because the caller may use its memory again. */
     hear(bytes: Uint8Array) {
-      if (who !== "me") return;
       const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), piece = new Int16Array(bytes.byteLength >> 1);
       for (let i = 0; i < piece.length; i++) piece[i] = view.getInt16(i * 2, true);
-      turns.at(-1)!.push(piece);
+      if (who === "me") { turns.at(-1)!.push(piece); return; }
+      early.push(piece);
+      since += piece.length;
+      for (let kept = early.reduce((sum, part) => sum + part.length, 0); kept - early[0]!.length >= EARLY; ) kept -= early.shift()!.length;
     },
     /** What goes on the show, or null when nothing was said. */
     story(): Int16Array | null {

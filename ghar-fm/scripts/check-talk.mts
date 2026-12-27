@@ -13,8 +13,8 @@ type Part = ["host" | "me" | "quiet", number];
 const talk = (parts: Part[]) => {
   const kept = keepVoice();
   for (const [who, secs] of parts) {
-    kept.turn(who === "host" ? "host" : "me");
-    for (const piece of pieces(secs, who === "me" ? 0.3 : who === "host" ? 0.2 : 0.002)) kept.hear(piece);
+    if (who !== "host") kept.turn("me");
+    for (const piece of pieces(secs, who === "me" ? 0.3 : who === "host" ? 0.2 : 0.002)) { if (who === "host") kept.turn("host"); kept.hear(piece); }
   }
   return kept.story();
 };
@@ -46,6 +46,26 @@ reused.turn("me");
 for (let i = 0; i < 300; i++) reused.hear(one);
 one.fill(0);
 check("keeps its own copy of the sound", (reused.story()?.some((s) => s !== 0)) ?? false);
+// It takes a moment to be sure that the host has stopped. Whoever answers at once must not lose the first word.
+const quick = keepVoice(), hearAll = (kept: ReturnType<typeof keepVoice>, list: Uint8Array[], hostToo = false) => list.forEach((piece) => { if (hostToo) kept.turn("host"); kept.hear(piece); });
+hearAll(quick, pieces(5, 0.002), true);
+hearAll(quick, pieces(0.3, 0.002));
+hearAll(quick, pieces(0.6, 0.3));
+quick.turn("me");
+hearAll(quick, pieces(3, 0.3));
+check("a quick answer keeps its first word", near(secs(quick.story()), 3.65, 0.1), secs(quick.story()));
+const over = keepVoice();
+hearAll(over, pieces(5, 0.002), true);
+hearAll(over, pieces(0.8, 0.3), true);
+over.turn("me", true);
+hearAll(over, pieces(3, 0.3));
+check("speaking over the host keeps the start, too", near(secs(over.story()), 4.05, 0.3), secs(over.story()));
+const echo = keepVoice();
+hearAll(echo, pieces(5, 0.3), true);
+hearAll(echo, pieces(0.9, 0.002));
+echo.turn("me");
+hearAll(echo, pieces(3, 0.3));
+check("the host's own echo stays out", near(secs(echo.story()), 3.25, 0.15), secs(echo.story()));
 
 console.log(failed ? `${failed} failed` : "All good");
 process.exit(failed ? 1 : 0);
