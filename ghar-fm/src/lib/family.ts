@@ -1,6 +1,7 @@
 /** Who is who, and what a show is made of. The Sharma family is invented: nobody here is real. */
 import { CLIPS, type Clip } from "./clips";
 import type { Gender, Lang } from "./languages";
+import { VOICES } from "./voices";
 
 export type FaceId = "dadi" | "kavin" | "rupa" | "ravi" | "meera";
 export type Person = { name: string; face: FaceId; lang: Lang; gender: Gender };
@@ -53,9 +54,15 @@ const SCRIPT = [
   "You're listening to Ghar FM, the Sharma family's own station.", "First, from Dadi's kitchen.", "Next, a brand new cook.", "And now, Rupa Mashi.",
   "That was our show. Dadi has a question for you, and she is free now. Give her a call!",
 ];
+/** The same show in the other languages. Nobody is replaced in a language that they speak themselves. */
+const spoken = Object.fromEntries(Object.entries(VOICES).map(([lang, { host, items }]) => {
+  const voice = ({ src, secs, text }: { src: number; secs: number; text: string }): Voice => ({ text, secs, src: { asset: src }, type: "audio/mpeg" });
+  return [lang, { host: host.map(voice), items: items.map((line, i) => (line ? voice(line) : SAMPLE_ITEMS[i]!.own)) }];
+})) as Partial<Record<Lang, Voiced>>;
 export const SAMPLE_SHOW: Show = {
   id: "sample-12", no: 12, date: "26 Dec", title: "Carrot pickle, salty sambar and tea for one", script: SCRIPT, items: SAMPLE_ITEMS, sample: true,
   voiced: {
+    ...spoken,
     "en-IN": {
       host: (["host-open", "host-dadi", "host-kavin", "host-rupa", "host-close"] as const).map((name, i) => clip(name, SCRIPT[i]!)),
       items: SAMPLE_ITEMS.map((item) => clip(`${item.face as "dadi" | "kavin" | "rupa"}-en`, item.en)),
