@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentRef } from "rea
 import { View } from "react-native";
 import Animated, { FadeInDown, useAnimatedStyle } from "react-native-reanimated";
 import { feel } from "../lib/feel";
-import type { Show } from "../lib/family";
+import type { Feeling, Show } from "../lib/family";
 import { languageName } from "../lib/languages";
 import { pending } from "../lib/pending";
 import { makeShow, nextNumber, sendNote, useStore, type Kept, type Note, type Recording, type SendStep, type ShowStep } from "../lib/store";
@@ -24,6 +24,12 @@ const MAKING: [ShowStep | "ready", string][] = [["writing", "The host is writing
 
 /** Nothing leaves the phone in the demo, so it does not say so. */
 const DEMO_SENDING: [SendStep, string][] = [SENDING[0]!, ["locking", "Putting it on the tape"], ["saved", "Ready. The demo stores nothing"]];
+/** What Sarvam Prism heard in a note, and what the station does about it. */
+const HEARD: Record<Feeling["mood"], [string, string]> = {
+  happy: ["Prism heard good news", "Nothing to worry about, so it plays in its turn."],
+  ordinary: ["Prism heard everyday news", "Nobody needs to hurry. It waits for the next show."],
+  serious: ["Prism heard something serious", "The host will be gentle and make no jokes about it."],
+};
 const DEMO_MAKING = MAKING.map(([id, text]) => [id, id === "locking" ? "Winding the tape" : text] as [ShowStep | "ready", string]);
 
 function Steps<S extends string>({ list, at }: { list: [S, string][]; at: S }) {
@@ -97,8 +103,11 @@ export default function Sent() {
             </Card>
           </Animated.View>
         ) : null}
+        {!making && note?.feeling && !note.feeling.worried ? (
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="heart" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>{HEARD[note.feeling.mood][0]}</T><T c={C.grey}>{HEARD[note.feeling.mood][1]}</T></View></Card>
+        ) : null}
         {!making && note?.feeling?.worried ? (
-          <Card style={{ gap: 4 }}><T s={17} w={600}>It sounds like you may need someone</T><T c={C.grey} style={{ lineHeight: 21 }}>{me.demo ? "In your own family, everyone would now be asked to call you first." : "Your family sees that on their phones and is asked to call you first. In danger, call 112 now."}</T></Card>
+          <Card style={{ gap: 4 }}><T c={C.deep} w={600}>Sarvam Prism noticed this</T><T s={17} w={600}>It sounds like you may need someone</T><T c={C.grey} style={{ lineHeight: 21 }}>{me.demo ? "In your own family, everyone would now be asked to call you first." : "Your family sees that on their phones and is asked to call you first. In danger, call 112 now."}</T></Card>
         ) : null}
         {at === "saved" && !making ? <T c={C.grey}>Everyone hears your real voice first, then your words in their language.</T> : null}
         {show ? <T s={17} c={C.grey}>{show.title}. When it ends, it tells you who to call: {show.call.name}.</T> : null}
