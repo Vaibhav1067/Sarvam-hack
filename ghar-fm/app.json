@@ -50,7 +50,14 @@
           "backgroundColor": "#FFD0E0"
         }
       ],
-      "expo-image"
+      "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Ghar FM opens the photo you choose, to read an old letter aloud.",
+          "cameraPermission": "Ghar FM uses the camera only when you photograph a letter or record a video wish."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
