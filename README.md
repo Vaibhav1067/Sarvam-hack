@@ -6,7 +6,11 @@
 
 ![Recording a note, the words Ghar FM heard, the finished show, the show playing, and learning what to say on a call](pictures/one-show.jpg)
 
-[Watch the film](ghar-fm-ad/ghar-fm-ad-small.mp4) (1:57). Made for the Sarvam Year-End Hackathon, track "Call Family More", by team **Cracked**: Vaibhav, Armaan ([Armaan1005](https://github.com/Armaan1005)) and Anushka.
+[![Dadi on her red telephone, laughing. Watch the film, 1:27](pictures/film.jpg)](ghar-fm-ad/ghar-fm-demo.mp4)
+
+**[Watch the film](ghar-fm-ad/ghar-fm-demo.mp4) (1:27): "Dadi never installed the app".** Every voice in it is Sarvam Bulbul, and every screen is the real app. Our first film is [here](ghar-fm-ad/ghar-fm-ad-small.mp4) (1:57).
+
+Made for the Sarvam Year-End Hackathon, track "Call Family More", by team **Cracked**: Vaibhav, Armaan ([Armaan1005](https://github.com/Armaan1005)) and Anushka.
 
 ## Why
 
@@ -86,7 +90,7 @@ Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls 
 |---|---|
 | `ghar-fm/` | The app |
 | `ghar-fm-players/` | Where the pictures of the 11 players are drawn |
-| `ghar-fm-ad/` | The short film, 1:57, and how it is made |
+| `ghar-fm-ad/` | The films, and how [the demo](ghar-fm-ad/demo) and [the first one](ghar-fm-ad/source) are made |
 | `ghar-fm-prototype/` | The clickable prototype before the app |
 | `ghar-fm-app/` | The first five designs to choose from |
 | `pictures/` | Screenshots along the way |
@@ -129,4 +133,4 @@ No voice is ever cloned. Cowork gets a key of its own, which cannot open, list o
 - On the web, tested in Chrome at phone sizes. An earlier version was used on a real iPhone in Expo Go. The letter and video screens have not been tried on an iPhone or Android phone yet.
 - Sending a show as an audio file and the link for Dadi were tested in Chrome on a computer, as a demo visitor and as a signed-up family. The last step, choosing WhatsApp in a phone's share menu, has not been tried on a real phone yet. Both need the web app, not Expo Go.
 - 11 players to choose from under "Profile and settings".
-- The film uses temporary computer voices for Meera, Dadi and Dadaji.
+- The people in the films are invented. In the demo film all voices are Sarvam Bulbul. The first film uses other computer voices.
