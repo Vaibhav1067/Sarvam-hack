@@ -1,5 +1,6 @@
 /** The same check in front of every route: a known family, a sane size, and not too often. */
 import { isFamily } from "../lib/bank";
+import { fromBase64 } from "../lib/bytes";
 import { LANG_CODES, type Lang } from "../lib/languages";
 import { Refused } from "./sarvam";
 
@@ -69,5 +70,17 @@ export function words(value: unknown, most: number): string {
 export function lang(value: unknown): Lang {
   if (!LANG_CODES.includes(value as Lang)) throw new Refused("That language is not ready yet.", 400);
   return value as Lang;
+}
+/** Any Indian language Sarvam can translate from, not only the ones the app speaks. */
+export function spokenLang(value: unknown): string {
+  if (typeof value !== "string" || !/^[a-z]{2,3}-IN$/.test(value)) throw new Refused("That language is not ready yet.", 400);
+  return value;
+}
+const AUDIO = /^audio\/(webm|ogg|mp4|m4a|x-m4a|mpeg|mp3|wav|aac)(;.*)?$/;
+/** The recording in a request, and its type. */
+export function recording(body: Body): [Uint8Array<ArrayBuffer>, string] {
+  const type = String(body.type);
+  if (!AUDIO.test(type)) throw new Refused("That kind of recording is not supported.", 415);
+  return [Uint8Array.from(fromBase64(words(body.audio, MAX_LETTERS))), type];
 }
 export const gender = (value: unknown) => (value === "male" ? "male" : "female") as "male" | "female";
