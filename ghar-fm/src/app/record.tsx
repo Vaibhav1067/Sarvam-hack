@@ -63,7 +63,7 @@ export default function Record() {
         )}
       </Swap>
       {note.problem ? <View style={{ marginTop: 14 }}><Problem>{note.problem}</Problem></View> : null}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 9, marginTop: 18 }}><Icon name="lock" size={17} color={C.deep} /><T s={14} c={C.grey} style={{ flex: 1 }}>Saved locked. Only your family can open it.</T></View>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 9, marginTop: 18 }}><Icon name="lock" size={17} color={C.deep} /><T s={14} c={C.grey} style={{ flex: 1 }}>{me.demo ? "The demo is live, and stores nothing you say." : "Saved locked. Only your family can open it."}</T></View>
     </Page>
   );
 }
