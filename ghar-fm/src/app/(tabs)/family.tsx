@@ -3,7 +3,7 @@ import { useCallback, useState } from "react";
 import { View } from "react-native";
 import { SAMPLE_SHOW, type FaceId } from "../../lib/family";
 import { languageName } from "../../lib/languages";
-import { refresh, setFree, useStore } from "../../lib/store";
+import { needsCall, refresh, setFree, useStore } from "../../lib/store";
 import { callFrom, faceFor } from "../../ui/askcard";
 import { Face } from "../../ui/face";
 import { Icon } from "../../ui/icons";
@@ -31,6 +31,7 @@ export default function Family() {
   }
   for (const n of notes) if (n.by !== me.id && !rows.has(n.name.toLowerCase())) rows.set(n.name.toLowerCase(), { id: n.by, name: n.name, face: faceFor(n.name), about: `Sent a note in ${languageName(n.spoken)}`, call: call(n.name, faceFor(n.name), "Sent you a voice note", phoneOf(n.name)) });
   for (const r of relatives) if (!rows.has(r.name.toLowerCase())) rows.set(r.name.toLowerCase(), { id: r.id, name: r.name, face: faceFor(r.name), about: "By normal phone call", call: call(r.name, faceFor(r.name), "By normal phone call", r.phone) });
+  for (const n of needsCall(notes, me.id, now)) { const row = rows.get(n.name.toLowerCase()); if (row) row.about = "Their note sounded serious. Call today."; }
   const samples: Row[] = [
     { id: "s1", name: "Dadi", face: "dadi", about: "Free now, having tea", free: true, call: () => callFrom(SAMPLE_SHOW) },
     { id: "s2", name: "Kavin", face: "kavin", about: "Exam on Friday, wish him luck" },
@@ -60,6 +61,9 @@ export default function Family() {
       {rows.size ? <View style={{ marginTop: 10 }}>{list([...rows.values()], 0)}</View> : null}
       <T s={rows.size ? 16 : 15} w={rows.size ? 600 : 400} c={rows.size ? C.ink : C.grey} style={{ marginTop: rows.size ? 18 : 16 }}>{rows.size ? "The sample family" : me.demo ? "This is the demo family. Sign up to start your own." : "These four are a sample. Invite your own family to see them here."}</T>
       {list(samples, rows.size)}
+      <Press style={{ marginTop: 14 }} onPress={() => router.push("/wish")} accessibilityLabel="Send a video wish">
+        <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="video" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>Send a video wish</T><T c={C.grey}>You speak your language, they hear theirs</T></View><Icon name="next" size={18} color={C.grey} /></Card>
+      </Press>
       <Press style={{ marginTop: 14 }} onPress={() => router.push("/privacy")} accessibilityLabel="How your recordings are kept private">
         <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="lock" size={24} color={C.deep} /><T w={600} style={{ flex: 1 }}>How your recordings are kept private</T><Icon name="next" size={18} color={C.grey} /></Card>
       </Press>
