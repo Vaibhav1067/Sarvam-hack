@@ -20,15 +20,16 @@ Dadi speaks Hindi, her grandson in Chennai speaks Tamil, and the family group is
 
 1. Press "Try the demo" and play show 12. Press "Flip" for side B.
 2. Press "Record", say anything in any Indian language, and send it. You see your own words, and what they mean in English. Then try "Don't worry, I just fell in the bathroom", and see Prism notice it.
-3. Press "Make show 13 now". A new host script is written and spoken around your note.
-4. Under "Record", open "Have an old letter?" and try the sample letter, or a photo of your own.
-5. Under "Shows", ask "Who fixed bikes?" in any language, and hear the moment in their voice.
-6. Open "Call Dadi", press the mic and say something. You learn how to say it in Hindi. "Say it on WhatsApp" works on a laptop too.
-7. On Home, press "Send it on WhatsApp". The whole show becomes one audio file in the language you pick.
-8. On Home, press "A link for Dadi", make the link and send it to another phone. It opens a page with one big button: listen, speak, done.
-9. On Home, "Send a video wish" has one that is already dubbed from English to Hindi, and "Plan a call" asks our Cowork tool, live.
+3. Not sure what to say? On Home, press "Talk to the host". It asks, you answer in your own language, and you get a note in your own voice.
+4. Press "Make show 13 now". A new host script is written and spoken around your note.
+5. Under "Record", open "Have an old letter?" and try the sample letter, or a photo of your own.
+6. Under "Shows", ask "Who fixed bikes?" in any language, and hear the moment in their voice.
+7. Open "Call Dadi", press the mic and say something. You learn how to say it in Hindi. "Say it on WhatsApp" works on a laptop too.
+8. On Home, press "Send it on WhatsApp". The whole show becomes one audio file in the language you pick.
+9. On Home, press "A link for Dadi", make the link and send it to another phone. It opens a page with one big button: listen, speak, done.
+10. On Home, "Send a video wish" has one that is already dubbed from English to Hindi, and "Plan a call" asks our Cowork tool, live.
 
-The demo stores nothing.
+The demo stores nothing. Only a talk with the host is kept, by Sarvam, as the page says.
 
 ## For the people who will never install an app
 
@@ -38,6 +39,8 @@ In most families the person we want to hear is the one who won't sign up. So nob
 - **They answer with one button.** A link greets them by name, reads a question aloud in their language, records the answer and sends it. If you asked them something in your last note, they hear it in your real voice. The same link works every week ([`bolo.tsx`](ghar-fm/src/app/bolo.tsx)).
 
 ## What Sarvam does in it
+
+Eleven Sarvam products, and each one has a job:
 
 | Sarvam product | What it does here | Code |
 |---|---|---|
@@ -50,6 +53,7 @@ In most families the person we want to hear is the one who won't sign up. So nob
 | Dictate | Say it instead of typing it | [`dictate.ts`](ghar-fm/src/server/dictate.ts) |
 | Token Factory (embeddings) | Finds a moment by what it means, in any language | [`meaning.ts`](ghar-fm/src/server/meaning.ts) |
 | Content Studio (dubbing) | A video wish of up to 15 seconds, in their language. The demo shows one that is already dubbed, and signed-up families make their own | [`dub.ts`](ghar-fm/src/server/dub.ts) |
+| Voice Agents | Talk to the host. It asks your family's question, listens, asks once more, reads the story back and says goodbye. The host is then cut out, and only your own voice goes on the show | [`talk.ts`](ghar-fm/src/server/talk.ts), [`talk.web.ts`](ghar-fm/src/lib/talk.web.ts) |
 | Cowork | Finds a free time in your calendar, and Ghar FM gives it the words. The demo can ask the same tool, live | [`cowork.ts`](ghar-fm/src/server/cowork.ts) |
 
 You can speak any language that Saaras knows. You can listen in eleven languages: English, Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia. The app itself, down to the handwriting on the cassette, is in your language too. Sarvam 105B translated its words, with the Hindi beside each line to show what it means (`scripts/make-words.mts`).
@@ -133,6 +137,7 @@ No voice is ever cloned. Cowork gets a key of its own, which cannot open, list o
 ## Where it stands (December 27, 2026)
 
 - The features in the table were run against the real Sarvam services: recording, the show, letters, dictation, search and the call helper in a browser as a demo visitor, and a video wish, English to Hindi, as a signed-up family. The same was then repeated on the live link. The Cowork connector was checked with our own script.
+- "Talk to the host" was held for real on the live link: the agent greeted in English, went over to Hindi with its guest, asked once more, got a yes and said goodbye in 54 seconds. The guest was a Bulbul voice played into the browser's microphone. It has not been tried yet with a person in a noisy room, or on a phone. It works in a browser, not in Expo Go.
 - On the web, tested in Chrome at phone sizes. An earlier version was used on a real iPhone in Expo Go. The letter and video screens have not been tried on an iPhone or Android phone yet.
 - Sending a show as an audio file and the link for Dadi were tested in Chrome on a computer, as a demo visitor and as a signed-up family. The last step, choosing WhatsApp in a phone's share menu, has not been tried on a real phone yet. Both need the web app, not Expo Go.
 - 11 players to choose from under "Profile and settings".
