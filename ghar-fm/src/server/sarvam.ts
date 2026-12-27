@@ -60,9 +60,10 @@ export async function hear(audio: Uint8Array<ArrayBuffer>, type: string): Promis
 const MAYURA = new Set(["bn-IN", "en-IN", "gu-IN", "hi-IN", "kn-IN", "ml-IN", "mr-IN", "od-IN", "pa-IN", "ta-IN", "te-IN"]);
 
 /** Mayura: the same words in another language, the way people talk at home. */
-export async function translate(text: string, from: string, to: string, gender?: Gender): Promise<string> {
+export async function translate(text: string, from: string, to: string, gender?: Gender, written = false): Promise<string> {
   if (from === to || !text.trim()) return text;
-  const everyday = MAYURA.has(from) && MAYURA.has(to);
+  // Everyday speech goes to Mayura. A letter keeps its written tone, with Sarvam Translate.
+  const everyday = !written && MAYURA.has(from) && MAYURA.has(to);
   const { translated_text } = await ask<{ translated_text: string }>("/translate", {
     input: text.slice(0, 1000), source_language_code: from, target_language_code: to,
     model: everyday ? "mayura:v1" : "sarvam-translate:v1", mode: everyday ? "modern-colloquial" : "formal",
