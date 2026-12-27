@@ -51,6 +51,7 @@ export default function Invite() {
             <Field accessibilityLabel="Their name" value={name} onChangeText={setName} placeholder="What you call them" maxLength={24} />
             <Field accessibilityLabel="Their phone number" value={phone} onChangeText={setPhone} placeholder="Phone number" keyboardType="phone-pad" maxLength={18} />
             <Btn tone="pink" label={busy ? "Locking it" : added ? `${added} is in the family` : "Add them"} icon={added ? "check" : undefined} disabled={busy} onPress={() => void add()} />
+            {Platform.OS === "web" ? <Btn tone="light" icon="send" label="Or send them a link" onPress={() => router.push("/easy")} /> : null}
           </Card>
         </Come>
         {problem ? <Problem>{problem}</Problem> : null}
