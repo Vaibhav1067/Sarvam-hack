@@ -31,6 +31,7 @@ export const ask = {
   hear: (family: Pass, note: { audio: string; type: string; to: Lang[]; gender: Gender }) => post<Heard>("hear", family, note),
   speak: (family: Pass, line: { text: string; from: string; lang: Lang; who: "host" | Gender; gender?: Gender; spell?: boolean }) =>
     post<Spoken>("speak", family, line),
+  words: (family: Pass, texts: string[], lang: Lang) => post<{ texts: string[] }>("words", family, { texts, lang }),
   host: (family: Pass, notes: { name: string; text: string; me?: boolean; mood?: string; worried?: boolean }[], bonus: string | null) => post<Script>("host", family, { notes, bonus }),
   letter: (family: Pass, letter: { photo: string; reader: Lang; voice: Gender }) => post<Letter>("letter", family, letter),
   dictate: (family: Pass, said: { audio: string; type: string }) => post<{ text: string; lang: string | null }>("dictate", family, said),
