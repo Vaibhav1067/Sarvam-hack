@@ -8,7 +8,7 @@ const read = (name: string) => process.env[name]?.trim() ?? "";
 
 export async function openTalk(): Promise<{ url: string; reference_id: string }> {
   // Voice Agents have a key of their own. The one for speech does not open them.
-  const key = read("SARVAM_VOICE_AGENT_API_KEY"), place = ["SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID", "SARVAM_AGENT_ID"].map(read);
+  const key = read("SARVAM_VOICE_KEY"), place = ["SARVAM_ORG_ID", "SARVAM_WORKSPACE_ID", "SARVAM_AGENT_ID"].map(read);
   if (!key || place.some((id) => !id)) throw new Refused("The host cannot talk yet. You can still record a note.", 503);
   const [org, workspace, agent] = place.map(encodeURIComponent);
   let response: Response;

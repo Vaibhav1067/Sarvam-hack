@@ -71,7 +71,7 @@ Press `w` for the browser, or scan the code with Expo Go. The sample show plays 
 | Setting | What it is |
 |---|---|
 | `SARVAM_API_KEY` | Your Sarvam key. It stays on the server |
-| `SARVAM_VOICE_AGENT_API_KEY`, `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_AGENT_ID` | Only for "Talk to the host". The key comes from the Voice Agents settings and is not the key above. Without these, everything else works |
+| `SARVAM_VOICE_KEY`, `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_AGENT_ID` | Only for "Talk to the host". The key comes from the Voice Agents settings and is not the key above. Without these, everything else works |
 | `VIDEO_WISHES` | Set it to `off` to stop video wishes, which cost the most credits |
 | `EXPO_PUBLIC_SITE` | The address of your copy. On Vercel it fills itself in |
 
