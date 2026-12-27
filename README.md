@@ -157,11 +157,13 @@ A talk with the host is different: Sarvam keeps the sound and the words of it in
 
 No voice is ever cloned. Cowork gets a key of its own, which cannot open, list or change recordings.
 
-## Where it stands (December 27, 2026)
+## Where it stands (December 28, 2026)
 
 - The features in the table were run against the real Sarvam services: recording, the show, letters, dictation, search and the call helper in a browser as a demo visitor, and a video wish, English to Hindi, as a signed-up family. The same was then repeated on the live link. The Cowork connector was checked with our own script.
 - "Talk to the host" was held for real on the live link: the agent greeted in English, went over to Hindi with its guest, asked once more, got a yes and said goodbye in 54 seconds. The guest was a Bulbul voice played into the browser's microphone. It has not been tried yet with a person in a noisy room, or on a phone. It works in a browser, not in Expo Go.
 - On the web, tested in Chrome at phone sizes. An earlier version was used on a real iPhone in Expo Go. The letter and video screens have not been tried on an iPhone or Android phone yet.
 - Sending a show as an audio file and the link for Dadi were tested in Chrome on a computer, as a demo visitor and as a signed-up family. The last step, choosing WhatsApp in a phone's share menu, has not been tried on a real phone yet. Both need the web app, not Expo Go.
+- The first time a link for Dadi is opened, it takes about nine seconds until her question appears, because the question is translated and spoken at that moment. We timed it twice, in Chrome.
+- The steps under "Run the app" were followed on Windows from a fresh copy of this repository, without a key: the app starts, and a new recording gets a clear message that the key is missing.
 - 11 players to choose from under "Profile and settings".
-- The people in the films are invented. In the demo film all voices are Sarvam Bulbul. The first film uses other computer voices.
+- The people in the films are invented. In the demo film and the walkthrough all voices are Sarvam Bulbul. The first film uses other computer voices.
