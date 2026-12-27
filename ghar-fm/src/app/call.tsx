@@ -6,7 +6,7 @@ import { ask, type Spoken } from "../lib/ask";
 import { COACH, SAMPLE, type FaceId } from "../lib/family";
 import { LANG_CODES, LANGS, type Lang } from "../lib/languages";
 import { useSound } from "../lib/player";
-import { ensureFamily, useStore } from "../lib/store";
+import { pass, useStore } from "../lib/store";
 import { Face } from "../ui/face";
 import { LOOK } from "../ui/glass";
 import { Btn, Card, Come, Dots, Field, Head, Page, Pill, Press, Problem, Round, T } from "../ui/kit";
@@ -29,7 +29,7 @@ export default function Call() {
     setBusy(true);
     setProblem(null);
     try {
-      const said = await ask.speak(await ensureFamily(), { text, from: "en-IN", lang: to, who: me.gender, gender: me.gender, spell: true });
+      const said = await ask.speak(await pass(), { text, from: "en-IN", lang: to, who: me.gender, gender: me.gender, spell: true });
       const next = { ...said, en: text, id: `coach-${Date.now()}` };
       setLine(next);
       sound.toggle(next.id, { text: said.text, secs: said.secs, src: said.audio });
