@@ -74,7 +74,10 @@
   "Dadaji": "தாத்தா",
   "Read my words in": "என் வார்த்தைகளை வாசிக்கும் குரல்",
   "Delete {0}": "{0} அழிக்கவும்",
-  "Winding the tape": "டேப் சுற்றப்படுகிறது"
+  "Winding the tape": "டேப் சுற்றப்படுகிறது",
+  "Try a sample call": "சாம்பிள் கால் செய்யுங்கள்",
+  "Teach me to say it in {0}": "{0} சொல்லக் கற்றுக்கொடு",
+  "Say it in {0}": "{0} மொழியில் சொல்லுங்கள்"
  },
  "te-IN": {
   "Dadi": "నానమ్మ",
@@ -126,7 +129,10 @@
   "{0} have answered": "{0} జవాబులు వచ్చాయి",
   "Got {0} seconds. Ask someone something?": "{0} సెకన్లు రికార్డ్ అయ్యాయి. ఎవరినైనా ఏదైనా అడిగారా?",
   "The pickle": "పచ్చడి",
-  "Quiet for two weeks": "రెండు వారాలుగా కబురు లేదు"
+  "Quiet for two weeks": "రెండు వారాలుగా కబురు లేదు",
+  "Try a sample call": "నమూనా కాల్ చేయండి",
+  "Teach me to say it in {0}": "{0}లో చెప్పడం నేర్పండి",
+  "Side A, their voices": "సైడ్ A, వారి గొంతులు"
  },
  "bn-IN": {
   "Dadi": "দাদি",
@@ -512,7 +518,12 @@
   "Have an old letter?": "പഴയ കത്തുണ്ടോ?",
   "{0} have answered": "{0} മറുപടികൾ വന്നു",
   "Got {0} seconds. Ask someone something?": "{0} സെക്കൻഡ് റെക്കോർഡ് ആയി. ആരോടെങ്കിലും എന്തെങ്കിലും ചോദിച്ചോ?",
-  "Exam on Friday, wish him luck": "വെള്ളിയാഴ്ച പരീക്ഷയുണ്ട്, ആശംസ പറയൂ"
+  "Exam on Friday, wish him luck": "വെള്ളിയാഴ്ച പരീക്ഷയുണ്ട്, ആശംസ പറയൂ",
+  "Try a sample call": "സാമ്പിൾ കോൾ ചെയ്യൂ",
+  "Teach me to say it in {0}": "{0} പറയാൻ പഠിപ്പിക്കൂ",
+  "Say it in {0}": "{0} ഭാഷയിൽ പറയൂ",
+  "Next": "അടുത്ത",
+  "Find it": "കണ്ടെത്തൂ"
  },
  "pa-IN": {
   "Show {0}": "ਸ਼ੋਅ {0}",
