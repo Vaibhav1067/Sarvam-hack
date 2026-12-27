@@ -10,4 +10,4 @@ export const POST = route(async (body) => {
     body.spell ? spell(text, to) : undefined,
   ]);
   return { text, sounds, ...voice };
-});
+}, { guests: true });

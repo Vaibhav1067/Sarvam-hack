@@ -15,4 +15,4 @@ export const POST = route(async (body) => {
   const from = heard.lang ?? "en-IN";
   const said = await Promise.all(to.map(async (code) => [code, await translate(heard.text, from, code, gender(body.gender))] as const));
   return { text: heard.text, lang: heard.lang, said: Object.fromEntries(said) };
-});
+}, { guests: true });
