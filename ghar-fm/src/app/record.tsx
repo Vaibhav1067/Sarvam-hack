@@ -15,6 +15,7 @@ import { Icon } from "../ui/icons";
 import { Card, Chips, goBack, Head, Page, Press, Problem, Swap, T } from "../ui/kit";
 import { Mic } from "../ui/mic";
 import { C } from "../ui/theme";
+import { tr } from "../lib/words";
 
 export default function Record() {
   const { prompt } = useLocalSearchParams<{ prompt?: string }>(), { u, deck, top, skin } = useStand(), me = useStore((s) => s.me), no = useStore(nextNumber);
@@ -45,7 +46,7 @@ export default function Record() {
   const label = useMemo(() => ({ lines: [`${me.name}'s track`, ask ? `and one for ${ask}` : ""] as [string, string], show: `Ghar FM, show ${no}`, date: "This week" }), [ask, me.name, no]);
   return (
     <Page head={<View style={{ height: HEAD }}><Head title={prompt ? "Your answer" : "Your voice note"} onBack={() => { void note.stop(); goBack(); }} /></View>}>
-      <View style={{ marginTop: Math.min(24, deck - top - HEAD), alignItems: "center" }}><Deck skin={skin} flights={false} u={u} label={label} side="A" reels={reels} keys={keys} strip={<Strip skin={skin} on={state === "on"} count={note.secs} no={no} title={label.lines.join(" ").trim()} u={u} />} /></View>
+      <View style={{ marginTop: Math.min(24, deck - top - HEAD), alignItems: "center" }}><Deck skin={skin} flights={false} u={u} label={label} side="A" reels={reels} keys={keys} strip={<Strip skin={skin} on={state === "on"} count={note.secs} no={no} title={label.lines.map(tr).join(" ").trim()} u={u} />} /></View>
       <Swap glass id={state === "done" ? "done" : "take"} style={{ marginTop: 26 * u }}>
         {state === "done" ? (
           <View style={{ gap: 12 }}>

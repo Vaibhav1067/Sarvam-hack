@@ -13,6 +13,7 @@ import { LOOK } from "../ui/glass";
 import { Btn, Card, Come, Dots, Head, Page, Pill, Press, Problem, Round, T } from "../ui/kit";
 import { SayField } from "../ui/say";
 import { C } from "../ui/theme";
+import { tr } from "../lib/words";
 
 export default function Call() {
   const { name = "Dadi", face = "dadi", reason = "", question = "", asked, sample, phone } = useLocalSearchParams<Record<string, string>>();
@@ -58,7 +59,7 @@ export default function Call() {
       <Come i={1} style={{ marginTop: 20 }}>
         <Card>
           <T c={C.grey}>{asked ? `${name} asked you` : "Start with this"}</T>
-          <T s={21} w={600} style={{ marginTop: 2, lineHeight: 27 }}>“{question || "How was your day?"}”</T>
+          <T s={21} w={600} style={{ marginTop: 2, lineHeight: 27 }}>“{tr(question || "How was your day?")}”</T>
           <View style={{ height: 1, backgroundColor: "rgba(26,22,38,0.12)", marginVertical: 16 }} />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <T c={C.grey} style={{ flex: 1 }}>Say it in {LANGS[lang].name}</T>
@@ -67,9 +68,9 @@ export default function Call() {
           {line ? (
             <Animated.View key={line.id} entering={LOOK === "native" ? undefined : FadeIn.duration(260)} style={{ flexDirection: "row", gap: 12, marginTop: 8 }}>
               <View style={{ flex: 1 }}>
-                <T s={21} w={600} style={{ lineHeight: 30 }}>{line.text}</T>
-                {line.sounds && line.sounds !== line.text ? <T s={16} c={C.grey}>{line.sounds}</T> : null}
-                {line.en !== line.text ? <T s={16} c={C.grey}>{line.en}</T> : null}
+                <T raw s={21} w={600} style={{ lineHeight: 30 }}>{line.text}</T>
+                {lang !== me.lang && line.sounds && line.sounds !== line.text ? <T s={16} c={C.grey}>{line.sounds}</T> : null}
+                {lang !== me.lang && line.en !== line.text ? <T s={16} c={C.grey}>{line.en}</T> : null}
               </View>
               <Round icon={sound.on === line.id ? "pause" : "speaker"} label={sound.on === line.id ? "Stop" : "Hear how it sounds"} size={48} tint={sound.on === line.id ? C.deep : C.ink} onPress={() => sound.toggle(line.id, line.id === "coach" ? COACH : { text: line.text, secs: line.secs, src: line.audio })} />
             </Animated.View>

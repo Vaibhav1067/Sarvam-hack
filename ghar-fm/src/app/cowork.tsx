@@ -10,6 +10,7 @@ import { ensureFamily, useStore } from "../lib/store";
 import { Icon } from "../ui/icons";
 import { Btn, Card, Come, Head, Page, Problem, T } from "../ui/kit";
 import { C } from "../ui/theme";
+import { tr } from "../lib/words";
 
 const ADDRESS = `${SITE}/api/cowork`, COWORK = "https://indus.sarvam.ai/indus";
 
@@ -24,10 +25,10 @@ export default function Cowork() {
     return () => { alive = false; };
   }, [tries]);
   const copy = async (what: "address" | "key" | "words", value: string) => { await Clipboard.setStringAsync(value); feel.good(); setCopied(what); };
-  const speaks = lang && LANGS[lang] ? ` They speak ${LANGS[lang].name}.` : "", asking = question ? ` I want to ask: “${question}”` : "";
+  const speaks = lang && LANGS[lang] ? `They speak ${LANGS[lang].name}.` : "", asking = question ? `I want to ask: “${question}”` : "";
   const words = name
-    ? `Use Ghar FM to plan a call to ${name}.${speaks}${asking} Find 15 free minutes in my calendar this week, show me the time, and add the call once I say yes.`
-    : "Every Sunday morning, ask me who in my family I want to call this week. Use Ghar FM to plan the call, find 15 free minutes in my calendar, and add it once I say yes.";
+    ? [`Use Ghar FM to plan a call to ${name}.`, speaks, asking, "Find 15 free minutes in my calendar this week, show me the time, and add the call once I say yes."].filter(Boolean).map(tr).join(" ")
+    : tr("Every Sunday morning, ask me who in my family I want to call this week. Use Ghar FM to plan the call, find 15 free minutes in my calendar, and add it once I say yes.");
   return (
     <Page head={<Head title="Plan calls with Cowork" />} foot={<Btn label="Open Sarvam Cowork" onPress={() => void Linking.openURL(COWORK).catch(() => setProblem("We could not open Cowork. Go to indus.sarvam.ai."))} />}>
       <View style={{ gap: 16, paddingTop: 14 }}>
@@ -35,7 +36,7 @@ export default function Cowork() {
         <Come>
           <Card style={{ gap: 12 }}>
             <T s={18} w={600}>{name ? `Ask it to plan your call to ${name}` : "Ask it for a call every week"}</T>
-            <T selectable style={{ lineHeight: 22 }}>{words}</T>
+            <T raw selectable style={{ lineHeight: 22 }}>{words}</T>
             <Btn small tone="pink" label={copied === "words" ? "Copied" : "Copy these words"} icon={copied === "words" ? "check" : undefined} onPress={() => void copy("words", words)} />
           </Card>
         </Come>

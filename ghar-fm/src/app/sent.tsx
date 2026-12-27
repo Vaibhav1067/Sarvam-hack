@@ -16,6 +16,7 @@ import { Icon } from "../ui/icons";
 import { Btn, Card, Dots, Page, Problem, T } from "../ui/kit";
 import { Cipher, Lock } from "../ui/lockup";
 import { C } from "../ui/theme";
+import { textsOf, useOwnWords } from "../lib/own";
 
 type At = SendStep | ShowStep | "ready";
 const SENDING: [SendStep, string][] = [["hearing", "Writing down your words"], ["locking", "Locking it with your family's key"], ["saved", "Saved, and only your family can open it"]];
@@ -70,6 +71,7 @@ export default function Sent() {
     setTimeout(() => void (make ? build() : send()), 0);
   }, [build, make, send]);
 
+  useOwnWords(show ? textsOf(show) : []);
   const label = show ? labelOf(show) : { lines: [making ? "This week at home" : `${me.name}'s track`, note?.ask ? `and one for ${note.ask}` : ""] as [string, string], show: `Ghar FM, show ${show ? no - 1 : no}`, date: "This week" };
   const gone = useAnimatedStyle(() => ({ opacity: M.phase.value === REST ? 1 : 0 }));
   const play = () => { if (show) box.current?.measureInWindow((x, y, width, height) => void flyIn(show, { x, y, width, height }, stand)); };
