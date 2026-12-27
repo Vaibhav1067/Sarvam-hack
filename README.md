@@ -93,7 +93,7 @@ npx tsx scripts/check-sarvam.mts http://localhost:8092 assets/sample/letter.jpg
 
 ## How it is built
 
-Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls its own small server, and only that server knows the Sarvam key. The server keeps nothing. Families are stored in Supabase as sealed rows.
+Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls its own small server, and only that server knows the Sarvam key. The server stores no notes, words or shows. Families are stored in Supabase as sealed rows.
 
 | Folder | What it is |
 |---|---|
@@ -107,7 +107,7 @@ Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls 
 ### Details that took some care
 
 - **Two translators.** What somebody says at home goes through Mayura in everyday words. A written letter goes through Sarvam Translate, which is formal and knows more languages ([`sarvam.ts`](ghar-fm/src/server/sarvam.ts)).
-- **Locked on the phone.** Recordings are encrypted before they leave the phone, and the server that talks to Sarvam keeps nothing.
+- **Locked on the phone.** A note goes to Sarvam once, to be written down. The copy we save is encrypted on the phone first, and goes straight to Supabase without passing through our server ([`vault.ts`](ghar-fm/src/lib/vault.ts)).
 - **A key that opens little.** Cowork's key is signed for one family and opens two tools. It cannot reach a recording ([`cowork.ts`](ghar-fm/src/server/cowork.ts)).
 - **When to worry.** Our first question to Prism, "does the speaker sound unwell?", missed most falls that came with a "don't worry", because they do not sound unwell. So now we ask what happened, not how it sounds, and we give Prism the speaker's own words as well as the English: a translation can turn "I fell" into "she fell". On 45 test sentences in ten languages it gets 43 right ([`check-prism.mts`](ghar-fm/scripts/check-prism.mts)). It still misses "my medicine has run out, but it's alright".
 - **Videos are measured, not trusted.** The server reads the length from the file itself before it pays for dubbing ([`video.ts`](ghar-fm/src/server/video.ts)).
