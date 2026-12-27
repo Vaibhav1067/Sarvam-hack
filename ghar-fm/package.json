@@ -19,6 +19,7 @@
     "@expo/metro-runtime": "~58.0.19",
     "@noble/ciphers": "^2.5.0",
     "@noble/hashes": "^2.5.1",
+    "@sarvam/voice-agents-sdk": "^0.0.42",
     "expo": "~58.1.5",
     "expo-asset": "~58.0.21",
     "expo-audio": "~58.0.12",
@@ -57,5 +58,19 @@
     "eslint-config-expo": "~58.0.4",
     "tsx": "^4.23.16",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "@sarvam/voice-agents-sdk": {
+      "node": "npm:server-only@0.0.1",
+      "speaker": "npm:server-only@0.0.1",
+      "node-record-lpcm16": "npm:server-only@0.0.1"
+    }
+  },
+  "expo": {
+    "autolinking": {
+      "exclude": [
+        "@sarvam/voice-agents-sdk"
+      ]
+    }
   }
 }
