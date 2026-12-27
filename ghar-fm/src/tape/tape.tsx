@@ -5,7 +5,7 @@ import Animated, { useAnimatedStyle, type SharedValue } from "react-native-reani
 import Svg, { G, Text as SvgText } from "react-native-svg";
 import type { Side } from "../lib/family";
 import { tr, useWords } from "../lib/words";
-import { FONT } from "../ui/theme";
+import { fitting, FONT } from "../ui/theme";
 import { Art } from "./art";
 import { FULL, radius, useReels, type Reels } from "./reels";
 
@@ -32,8 +32,8 @@ export const Reel = memo(function Reel({ side, k, reels, pin, from = WIN }: { si
   );
 });
 
-/** Long titles are written smaller, as anyone would. Signs that sit on a letter take no room of their own. */
-const hand = (line: string) => Math.min(18, (18 * 27) / Math.max(1, line.replace(/\p{M}/gu, "").length * (/[^\x00-\u0900]/.test(line) ? 1.2 : 1)));
+/** Long titles are written smaller, as anyone would. */
+const hand = (line: string) => (/[\u0900-\u0D7F]/.test(line) ? fitting(line, 238, 16.5) : Math.min(18, (18 * 27) / Math.max(1, line.length)));
 /** The handwriting knows Latin and Devanagari letters. The other scripts are written in the letters of the app. */
 const pen = (line: string) => (/[\u0980-\u0D7F]/.test(line) ? FONT[600] : FONT.hand);
 
@@ -43,7 +43,7 @@ export const Tape = memo(function Tape({ width, label, side = "A", reels, pin, l
   useWords();
   const lines = label.lines.map(tr) as [string, string];
   // Indian letters carry signs above them, so they are written a little lower and smaller.
-  const low = lines.map((line) => (/[\u0900-\u0D7F]/.test(line) ? { y: 2.5, size: Math.min(16.5, hand(line)) } : { y: 0, size: hand(line) }));
+  const low = lines.map((line) => (/[\u0900-\u0D7F]/.test(line) ? { y: 2.5, size: hand(line) } : { y: 0, size: hand(line) }));
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={tr(`Tape: ${lines.join(" ").trim()}, side ${side}`)} style={[{ width, height }, style]}>
       {/* A little smaller than the shell, so that no gap shows between the tape and its shadow. */}
