@@ -44,7 +44,7 @@ export default function VideoWish() {
         ) : (
           <>
             <T s={17} style={{ lineHeight: 25 }}>Say happy new year in your language, in {LONGEST_WISH} seconds or less. They see your face and hear the words in theirs, in a ready-made voice.</T>
-            <Come><Card style={{ gap: 12 }}><T w={600}>They understand</T><Chips options={LANG_CODES.map((value) => ({ value, label: LANGS[value].own }))} on={[to]} onPick={setTo} /></Card></Come>
+            <Come><Card style={{ gap: 12 }}><T w={600}>They understand</T><Chips raw options={LANG_CODES.map((value) => ({ value, label: LANGS[value].own }))} on={[to]} onPick={setTo} /></Card></Come>
             {me.demo ? <Card style={{ gap: 12 }}><T c={C.grey}>A video costs much more to make than a voice note, so this one needs your own family.</T><Btn label="Sign up" onPress={() => router.push("/join")} /></Card>
               : film ? <View style={{ gap: 10 }}><T s={18} w={600}>Got your wish</T><Btn icon="flip" label={`Put it in ${LANGS[to].name}`} onPress={() => void dub()} /><Btn tone="light" label="Record it again" onPress={() => setFilm(null)} /></View>
                 : <Filmer onFilm={(got) => { setProblem(null); setFilm(got); }} onProblem={setProblem} />}
