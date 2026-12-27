@@ -37,6 +37,7 @@ export type Show = {
 
 const clip = (name: Clip, text: string): Voice => ({ text, secs: CLIPS[name].secs, src: { asset: CLIPS[name].src }, type: "audio/mpeg" });
 export const COACH = clip("coach-hi", "हाँ दादी, मैंने अच्छे से खाया।");
+export const WEEKLY = "What was your first job?";
 export const JOBS = {
   rupa: { ...clip("job-rupa", "আমার প্রথম কাজ ছিল ট্রাম অফিসে টাইপিস্টের।"), en: "Typist at the tram office" },
   kavin: { ...clip("job-kavin", "என் முதல் வேலை, என் மாமாவுக்காக பைக் சரி செய்வது."), en: "Fixing bikes for my uncle" },
