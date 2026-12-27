@@ -68,6 +68,7 @@ export default function Record() {
           <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="photo" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>Have an old letter?</T><T c={C.grey}>Take a photo, and hear it on the show</T></View><Icon name="next" size={18} color={C.grey} /></Card>
         </Press>
       ) : null}
+      {me.demo && state === "idle" && !prompt ? <T s={14} c={C.grey} style={{ marginTop: 16, lineHeight: 20 }}>Try this too: “Don't worry, I just fell in the bathroom.” Sarvam Prism notices, and the family is asked to call you first.</T> : null}
       {note.problem ? <View style={{ marginTop: 14 }}><Problem>{note.problem}</Problem></View> : null}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 9, marginTop: 18 }}><Icon name="lock" size={17} color={C.deep} /><T s={14} c={C.grey} style={{ flex: 1 }}>{me.demo ? "The demo is live, and stores nothing you say." : "Saved locked. Only your family can open it."}</T></View>
     </Page>

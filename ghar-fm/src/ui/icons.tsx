@@ -24,6 +24,8 @@ const ICONS = {
   lock: (c) => line(<><Rect x={4.500} y={10.500} width={15} height={10.500} rx={3} fill={c} /><Path d="M8 10.500V7.500a4 4 0 0 1 8 0v3" {...stroke(c, 2.200)} /></>),
   speaker: (c) => line(<><Path d="M4 9.500v5h3.500l5 4v-13l-5 4z" fill={c} /><Path d="M16 9a4.500 4.500 0 0 1 0 6M18.600 6.400a8 8 0 0 1 0 11.200" {...stroke(c, 2)} /></>),
   photo: (c) => line(<><Rect x={2.500} y={6} width={19} height={14} rx={3} {...stroke(c)} /><Path d="M8 6l1.500-2.500h5L16 6" {...stroke(c)} /><Circle cx={12} cy={13} r={3.600} {...stroke(c)} /></>),
+  heart: (c) => line(<Path d="M12 20C5 15.500 3 12 3 8.800A4.600 4.600 0 0 1 12 7a4.600 4.600 0 0 1 9 1.800C21 12 19 15.500 12 20z" {...stroke(c)} />),
+  clock: (c) => line(<><Circle cx={12} cy={12} r={9} {...stroke(c)} /><Path d="M12 7v5l3.500 2" {...stroke(c)} /></>),
   video: (c) => line(<><Rect x={2} y={6} width={13} height={12} rx={3} {...stroke(c)} /><Path d="m15 11 6.500-3.500v9L15 13" {...stroke(c)} /></>),
   search: (c) => line(<><Circle cx={10.500} cy={10.500} r={6.500} {...stroke(c, 2.200)} /><Path d="m15.500 15.500 5 5" {...stroke(c, 2.200)} /></>),
   send: (c) => <Path d="M3.500 11.200 20.500 3.500 15.500 20.500 11.300 13.200zM11.300 13.200 20.500 3.500" {...stroke(c, 2.200)} />,

@@ -6,11 +6,23 @@ import { feel } from "../lib/feel";
 import { LANG_CODES, LANGS, type Lang } from "../lib/languages";
 import { ensureFamily, useStore } from "../lib/store";
 import { Filmer, LONGEST_WISH, Screen } from "../ui/film";
+import { sampleWish } from "../lib/wishes";
 import { Btn, Card, Chips, Come, Dots, Head, Page, Problem, T } from "../ui/kit";
 import { C } from "../ui/theme";
 
 const LOOK_EVERY = 5000, GIVE_UP = 8 * 60_000;
 
+/** The same few seconds twice: as they were said, and as Content Studio gave them back. */
+function Sample() {
+  const [heard, setHeard] = useState<"hi" | "en">("hi");
+  return (
+    <Card style={{ gap: 12 }}>
+      <View><T s={18} w={600}>Meera said it in English. Dadi hears Hindi.</T><T c={C.grey} style={{ marginTop: 3, lineHeight: 21 }}>Meera is drawn, so no real family is shown. Sarvam Content Studio really did the dubbing.</T></View>
+      <Chips options={[{ value: "hi", label: "What Dadi hears" }, { value: "en", label: "What Meera said" }]} on={[heard]} onPick={setHeard} />
+      <Screen key={heard} uri={sampleWish(heard)} />
+    </Card>
+  );
+}
 /** Fifteen seconds of you, speaking the language of the one you miss. */
 export default function VideoWish() {
   const me = useStore((s) => s.me);
@@ -44,6 +56,7 @@ export default function VideoWish() {
         ) : (
           <>
             <T s={17} style={{ lineHeight: 25 }}>Say happy new year in your language, in {LONGEST_WISH} seconds or less. They see your face and hear the words in theirs, in a ready-made voice.</T>
+            {me.demo ? <Come><Sample /></Come> : null}
             <Come><Card style={{ gap: 12 }}><T w={600}>They understand</T><Chips raw options={LANG_CODES.map((value) => ({ value, label: LANGS[value].own }))} on={[to]} onPick={setTo} /></Card></Come>
             {me.demo ? <Card style={{ gap: 12 }}><T c={C.grey}>A video costs much more to make than a voice note, so this one needs your own family.</T><Btn label="Sign up" onPress={() => router.push("/join")} /></Card>
               : film ? <View style={{ gap: 10 }}><T s={18} w={600}>Got your wish</T><Btn icon="flip" label={`Put it in ${LANGS[to].name}`} onPress={() => void dub()} /><Btn tone="light" label="Record it again" onPress={() => setFilm(null)} /></View>

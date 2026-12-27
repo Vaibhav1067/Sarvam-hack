@@ -43,12 +43,18 @@ export default function Call() {
     if (number) void Linking.openURL(`tel:${number}`).catch(() => setProblem("This device cannot make phone calls. Open Ghar FM on your phone."));
     router.replace({ pathname: "/talked", params: { name, face } });
   };
+  // On WhatsApp with the first sentence already typed. Without a number, WhatsApp asks who it is for.
+  const write = () => {
+    const digits = (number ?? "").replace(/\D/g, "").replace(/^0+/, ""), to = digits.length === 10 ? `91${digits}` : digits;
+    void Linking.openURL(`https://wa.me/${to}?text=${encodeURIComponent(line?.text ?? tr(question || "How are you? I was thinking of you."))}`).catch(() => setProblem("We could not open WhatsApp."));
+  };
   const turn = () => { const next = LANG_CODES[(LANG_CODES.indexOf(lang) + 1) % LANG_CODES.length]!; setLang(next); setLine(null); };
   return (
     <Page head={<Head title={`Call ${name}`} />} foot={
       <>
         <T c={C.grey} style={{ textAlign: "center" }}>{number ? (Platform.OS === "web" ? "This opens your computer's calling app, if it has one." : "This opens your phone.") : sample || known ? `${name} is a sample, so nobody is really called.` : `Add ${name}'s number under Family, Invite.`}</T>
-        {number || sample || known ? <Btn tone="call" icon="call" label={number ? `Call ${name}` : "Try a sample call"} onPress={dial} /> : <Btn label={`Add ${name}'s number`} onPress={() => router.push("/invite")} />}
+        {number || sample || known ? <Btn tone="call" icon="call" label={number ? `Call ${name}` : "Try a sample call"} onPress={dial} /> : null}
+        {number || sample || known ? <Btn tone="light" icon="send" label="Say it on WhatsApp" onPress={write} /> : <Btn label={`Add ${name}'s number`} onPress={() => router.push("/invite")} />}
       </>
     }>
       <View style={{ alignItems: "center", marginTop: 14 }}>

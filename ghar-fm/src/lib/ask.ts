@@ -24,6 +24,8 @@ async function post<T>(path: string, family: Pass, body: Record<string, unknown>
 export type Heard = { text: string; lang: string | null; said: Partial<Record<Lang, string>>; feeling?: Feeling };
 export type Letter = Spoken & { lang: string; written: string; en: string };
 export type Wish = { state: "working" | "ready" | "failed"; url?: string };
+/** What the connector gives to Cowork for one call. */
+export type Plan = { event_title: string; minutes: number; say: string; say_in_english_letters: string; meaning: string };
 export type Spoken = { text: string; sounds?: string; audio: string; secs: number };
 export type Script = { title: string; intro: string; lines: string[]; outro: string; call: string; reason: string; opener: string };
 
@@ -38,5 +40,6 @@ export const ask = {
   find: (family: Pass, question: string, texts: string[]) => post<{ scores: number[] }>("find", family, { question, texts }),
   wish: (family: Family, wish: { video: string; to: Lang; gender: Gender }) => post<{ ticket: string }>("wish", family, wish),
   wishState: (family: Family, ticket: string) => post<Wish>("wish", family, { ticket }),
+  coworkTry: (family: Pass, call: { name: string; language: Lang; speaker_gender: Gender }) => post<Plan>("cowork-try", family, call),
   coworkKey: (family: Family) => post<{ key: string }>("cowork-key", family, {}),
 };
