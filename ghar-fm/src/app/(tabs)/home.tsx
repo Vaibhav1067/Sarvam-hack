@@ -13,6 +13,8 @@ import { Face } from "../../ui/face";
 import { Btn, Card, Come, Page, Pill, Press, Round, T, useNow } from "../../ui/kit";
 import { C, useScreen } from "../../ui/theme";
 import { Wave } from "../../ui/wave";
+import { LangRow } from "../../ui/langrow";
+import { Things } from "../../ui/things";
 
 /** Lifts the tape off this page and flies it into the player. */
 export function usePlay() {
@@ -46,12 +48,14 @@ export default function Home() {
         <T s={14} w={500} style={{ fontVariant: ["tabular-nums"] }}>{clock(total)}</T>
       </View>
       {me.demo ? (
-        <Come style={{ marginTop: 16 }}>
-          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <View style={{ flex: 1 }}><T s={17} w={600}>You&apos;re in the demo</T><T c={C.grey}>Record a note and hear it on air</T></View>
+        <>
+          <Come style={{ marginTop: 18 }}><Card style={{ gap: 11 }}><T s={17} w={600}>Hear it in your language</T><LangRow /></Card></Come>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 20, marginBottom: 10 }}>
+            <View style={{ flex: 1 }}><T s={18} w={600}>Try everything</T><T c={C.grey}>This is a demo family. Nothing is stored.</T></View>
             <Btn small label="Sign up" onPress={() => router.push("/join")} />
-          </Card>
-        </Come>
+          </View>
+          <Things show={show} />
+        </>
       ) : null}
       {fresh.length ? (
         <Come style={{ marginTop: 16 }}>
@@ -79,6 +83,7 @@ export default function Home() {
           </View>
         </Press>
       </Come>
+      {me.demo ? null : <View style={{ marginTop: 22 }}><Things show={show} /></View>}
     </Page>
   );
 }
