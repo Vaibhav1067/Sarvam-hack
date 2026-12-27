@@ -2,7 +2,7 @@
 
 **Your family's own radio station, on a cassette.** Everyone records a short voice note in their own language. Ghar FM turns the notes into one show with a host. Side A plays everybody's real voice. Side B says the same in your language. When the tape ends, it tells you who to call today, and why.
 
-**Try it: https://ghar-fm.vercel.app** and press "Try the demo". No sign up is needed.
+**Try it: https://ghar-fm-cracked.vercel.app** and press "Try the demo". No sign up is needed.
 
 ![Recording a note, the words Ghar FM heard, the finished show, the show playing, and learning what to say on a call](pictures/one-show.jpg)
 
@@ -104,7 +104,7 @@ No voice is ever cloned. Cowork gets a key of its own, which cannot open, list o
 
 ## Where it stands (December 27, 2026)
 
-- The features in the table were run against the real Sarvam services: recording, the show, letters, dictation, search and the call helper in a browser as a demo visitor, and a video wish as a signed-up family. The Cowork connector was checked with our own script.
+- The features in the table were run against the real Sarvam services: recording, the show, letters, dictation, search and the call helper in a browser as a demo visitor, and a video wish, English to Hindi, as a signed-up family. The same was then repeated on the live link. The Cowork connector was checked with our own script.
 - On the web, tested in Chrome at phone sizes. An earlier version was used on a real iPhone in Expo Go. The letter and video screens have not been tried on an iPhone or Android phone yet.
 - 11 players to choose from under "Profile and settings".
 - The film uses temporary computer voices for Meera, Dadi and Dadaji.
