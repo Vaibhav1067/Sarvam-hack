@@ -18,6 +18,8 @@ export function Things({ show }: { show: Show }) {
     { icon: "photo", tint: "#B85A0B", title: "Read an old letter", about: "Heard by everyone", go: () => router.push("/letter") },
     { icon: "search", tint: "#17786C", title: "Find a moment", about: "Ask who said what", go: () => router.push("/shows") },
     { icon: "speaker", tint: TINT.meera, title: "Learn one line", about: "Say it in their language", go: () => callFrom(show) },
+    { icon: "video", tint: "#A81550", title: "Send a video wish", about: "You speak, they hear theirs", go: () => router.push("/wish") },
+    { icon: "clock", tint: "#5B4A8A", title: "Plan a call", about: "Cowork finds the time", go: () => router.push("/cowork") },
   ];
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
