@@ -9,5 +9,5 @@ export const POST = route(async (body) => {
   const to = (Array.isArray(body.to) ? body.to : []).slice(0, 6).map(lang);
   const from = heard.lang ?? "en-IN";
   const said = Object.fromEntries(await Promise.all(to.map(async (code) => [code, await translate(heard.text, from, code, gender(body.gender))] as const)));
-  return { text: heard.text, lang: heard.lang, said, feeling: said["en-IN"] ? await feelingOf(said["en-IN"]) : undefined };
+  return { text: heard.text, lang: heard.lang, said, feeling: said["en-IN"] ? await feelingOf(heard.text, said["en-IN"]) : undefined };
 }, { guests: true });
