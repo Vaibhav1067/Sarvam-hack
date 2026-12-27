@@ -96,7 +96,7 @@ Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls 
 - **Two translators.** What somebody says at home goes through Mayura in everyday words. A written letter goes through Sarvam Translate, which is formal and knows more languages ([`sarvam.ts`](ghar-fm/src/server/sarvam.ts)).
 - **Locked on the phone.** Recordings are encrypted before they leave the phone, and the server that talks to Sarvam keeps nothing.
 - **A key that opens little.** Cowork's key is signed for one family and opens two tools. It cannot reach a recording ([`cowork.ts`](ghar-fm/src/server/cowork.ts)).
-- **When to worry.** Prism's limit was set by trying real sentences. "Don't worry, I just fell in the bathroom" scored 0.62, and a joke about an exam 0.37, so the line is at 0.5 ([`prism.ts`](ghar-fm/src/server/prism.ts)).
+- **When to worry.** Our first question to Prism, "does the speaker sound unwell?", missed most falls that came with a "don't worry", because they do not sound unwell. So now we ask what happened, not how it sounds, and we give Prism the speaker's own words as well as the English: a translation can turn "I fell" into "she fell". On 45 test sentences in ten languages it gets 43 right ([`check-prism.mts`](ghar-fm/scripts/check-prism.mts)). It still misses "my medicine has run out, but it's alright".
 - **Videos are measured, not trusted.** The server reads the length from the file itself before it pays for dubbing ([`video.ts`](ghar-fm/src/server/video.ts)).
 - **Letters are paid for once.** A repeated request to Document AI carries the same key, so it is not charged twice ([`letter.ts`](ghar-fm/src/server/letter.ts)).
 
