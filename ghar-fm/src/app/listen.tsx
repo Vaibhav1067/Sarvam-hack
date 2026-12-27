@@ -159,8 +159,8 @@ function Said({ piece, into, side, order, of }: { piece: ReturnType<typeof useTa
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         {who ? <Face id={who.face} size={46} /> : <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.pink, alignItems: "center", justifyContent: "center" }}><Icon name="mic" size={22} color="#FFFFFF" /></View>}
         <View style={{ flex: 1 }}>
-          <T s={17} w={600}>{who ? (who.me ? "You" : who.name) : "Your host"}</T>
-          <T c={C.grey}>{!who ? "Ghar FM" : side === "A" || piece.spoken === who.spoken ? `Speaking ${languageName(who.spoken)}${who.sample ? ", a sample voice" : ""}` : `The same words, in ${languageName(piece.spoken ?? null)}`}</T>
+          <T s={17} w={600}>{who ? (who.letter ? `A letter from ${who.letter}` : who.me ? "You" : who.name) : "Your host"}</T>
+          <T c={C.grey}>{!who ? "Ghar FM" : side === "A" || piece.spoken === who.spoken ? `${who.letter ? "Read aloud in" : "Speaking"} ${languageName(who.spoken)}${who.sample ? ", a sample voice" : ""}` : `The same words, in ${languageName(piece.spoken ?? null)}`}</T>
         </View>
         {who ? <T c={C.grey}>{order} of {of}</T> : null}
       </View>
