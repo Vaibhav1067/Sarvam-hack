@@ -1,3 +1,4 @@
+import { SITE } from "../lib/site";
 import * as Clipboard from "expo-clipboard";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -10,7 +11,7 @@ import { Icon } from "../ui/icons";
 import { Btn, Card, Come, Head, Page, Problem, T } from "../ui/kit";
 import { C } from "../ui/theme";
 
-const ADDRESS = "https://ghar-fm.vercel.app/api/cowork", COWORK = "https://indus.sarvam.ai/indus";
+const ADDRESS = `${SITE}/api/cowork`, COWORK = "https://indus.sarvam.ai/indus";
 
 /** Connects Sarvam Cowork to Ghar FM, so that a call home gets a place in the calendar. */
 export default function Cowork() {

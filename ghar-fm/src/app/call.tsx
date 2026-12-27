@@ -4,12 +4,14 @@ import { Linking, Platform, View } from "react-native";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { ask, type Spoken } from "../lib/ask";
 import { COACH, SAMPLE, type FaceId } from "../lib/family";
-import { LANG_CODES, LANGS, type Lang } from "../lib/languages";
+import { LANG_CODES, languageOf, LANGS, type Lang } from "../lib/languages";
 import { useSound } from "../lib/player";
-import { ensureFamily, useStore } from "../lib/store";
+import { useSay } from "../lib/say";
+import { pass, useStore } from "../lib/store";
 import { Face } from "../ui/face";
 import { LOOK } from "../ui/glass";
-import { Btn, Card, Come, Dots, Field, Head, Page, Pill, Press, Problem, Round, T } from "../ui/kit";
+import { Btn, Card, Come, Dots, Head, Page, Pill, Press, Problem, Round, T } from "../ui/kit";
+import { SayField } from "../ui/say";
 import { C } from "../ui/theme";
 
 export default function Call() {
@@ -24,17 +26,18 @@ export default function Call() {
 
   const beat = useSharedValue(0);
   useEffect(() => { beat.value = withRepeat(withTiming(1, { duration: 2400 }), -1); }, [beat]);
-  const coach = async (to = lang) => {
-    const text = typed.trim() || question || "How are you? I was thinking of you.";
+  const coach = async (said = typed, heard: string | null = null) => {
+    const text = said.trim() || question || "How are you? I was thinking of you.", to = lang;
     setBusy(true);
     setProblem(null);
     try {
-      const said = await ask.speak(await ensureFamily(), { text, from: "en-IN", lang: to, who: me.gender, gender: me.gender, spell: true });
+      const said = await ask.speak(await pass(), { text, from: heard ?? languageOf(text, me.lang), lang: to, who: me.gender, gender: me.gender, spell: true });
       const next = { ...said, en: text, id: `coach-${Date.now()}` };
       setLine(next);
       sound.toggle(next.id, { text: said.text, secs: said.secs, src: said.audio });
     } catch (error) { setProblem(error instanceof Error ? error.message : "That did not work. Please try again."); } finally { setBusy(false); }
   };
+  const say = useSay((text, heard) => { setTyped(text); void coach(text, heard); });
   const dial = () => {
     if (number) void Linking.openURL(`tel:${number}`).catch(() => setProblem("This device cannot make phone calls. Open Ghar FM on your phone."));
     router.replace({ pathname: "/talked", params: { name, face } });
@@ -66,16 +69,16 @@ export default function Call() {
               <View style={{ flex: 1 }}>
                 <T s={21} w={600} style={{ lineHeight: 30 }}>{line.text}</T>
                 {line.sounds && line.sounds !== line.text ? <T s={16} c={C.grey}>{line.sounds}</T> : null}
-                <T s={16} c={C.grey}>{line.en}</T>
+                {line.en !== line.text ? <T s={16} c={C.grey}>{line.en}</T> : null}
               </View>
               <Round icon={sound.on === line.id ? "pause" : "speaker"} label={sound.on === line.id ? "Stop" : "Hear how it sounds"} size={48} tint={sound.on === line.id ? C.deep : C.ink} onPress={() => sound.toggle(line.id, line.id === "coach" ? COACH : { text: line.text, secs: line.secs, src: line.audio })} />
             </Animated.View>
           ) : null}
-          <Field accessibilityLabel="What do you want to say?" value={typed} onChangeText={setTyped} placeholder="Type something in English" maxLength={160} style={{ marginTop: 14, height: 50, fontSize: 16.5 }} returnKeyType="go" onSubmitEditing={() => void coach()} />
+          <View style={{ marginTop: 14 }}><SayField say={say} accessibilityLabel="What do you want to say?" value={typed} onChangeText={setTyped} placeholder="Type or say it, any language" maxLength={160} returnKeyType="go" onSubmitEditing={() => void coach()} /></View>
           <View style={{ marginTop: 10, minHeight: 44, justifyContent: "center" }}>{busy ? <View style={{ alignItems: "center" }}><Dots /></View> : <Btn small tone="pink" icon="speaker" label={`Teach me to say it in ${LANGS[lang].name}`} onPress={() => void coach()} />}</View>
         </Card>
       </Come>
-      {problem ? <View style={{ marginTop: 12 }}><Problem>{problem}</Problem></View> : null}
+      {problem ?? say.problem ? <View style={{ marginTop: 12 }}><Problem>{problem ?? say.problem}</Problem></View> : null}
       <Come i={2} style={{ marginTop: 12 }}><Btn small tone="light" label="Can't call now? Plan it with Cowork" onPress={() => router.push({ pathname: "/cowork", params: { name, question, lang } })} /></Come>
     </Page>
   );

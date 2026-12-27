@@ -21,6 +21,10 @@ type At = SendStep | ShowStep | "ready";
 const SENDING: [SendStep, string][] = [["hearing", "Writing down your words"], ["locking", "Locking it with your family's key"], ["saved", "Saved, and only your family can open it"]];
 const MAKING: [ShowStep | "ready", string][] = [["writing", "The host is writing the show"], ["speaking", "Putting it in your language"], ["locking", "Locking the show"], ["ready", "Your show is on tape"]];
 
+/** Nothing leaves the phone in the demo, so it does not say so. */
+const DEMO_SENDING: [SendStep, string][] = [SENDING[0]!, ["locking", "Putting it on the tape"], ["saved", "Ready. The demo stores nothing"]];
+const DEMO_MAKING = MAKING.map(([id, text]) => [id, id === "locking" ? "Winding the tape" : text] as [ShowStep | "ready", string]);
+
 function Steps<S extends string>({ list, at }: { list: [S, string][]; at: S }) {
   const now = list.findIndex(([id]) => id === at), last = list.length - 1;
   return (
@@ -73,23 +77,26 @@ export default function Sent() {
   return (
     <Page foot={
       show ? <><Btn icon="play" label={`Play show ${show.no}`} onPress={play} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></>
-        : problem ? <>{me.demo ? <Btn label="Sign up" onPress={() => router.replace("/join")} /> : <Btn label="Try again" onPress={() => void (failedMaking ? build() : send())} />}<Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></>
+        : problem ? <><Btn label="Try again" onPress={() => void (failedMaking ? build() : send())} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></>
           : at === "saved" ? <><Btn icon="shows" label={`Make show ${no} now`} onPress={() => void build()} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></> : null
     }>
       <Animated.View ref={box} collapsable={false} style={[{ marginTop: 6 }, gone]}><Tape width={w - 40} label={label} reels={reels} lying /></Animated.View>
       <T s={28} w={700} style={{ marginTop: 24 }} accessibilityRole="header">{show ? "Your show is ready" : making ? `Making show ${no}` : at === "saved" ? "You're on the next show" : "Sending your note"}</T>
       <View style={{ marginTop: 14, gap: 16 }}>
-        {problem ? <Problem>{problem}</Problem> : making ? <Steps list={MAKING} at={at as ShowStep | "ready"} /> : <Steps list={SENDING} at={at as SendStep} />}
+        {problem ? <Problem>{problem}</Problem> : making ? <Steps list={me.demo ? DEMO_MAKING : MAKING} at={at as ShowStep | "ready"} /> : <Steps list={me.demo ? DEMO_SENDING : SENDING} at={at as SendStep} />}
         {!making && note ? (
           <Animated.View entering={FadeInDown.duration(320)}>
             <Card style={{ gap: 8 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                <View style={{ flex: 1 }}><T c={C.grey}>{at === "saved" ? "What we store" : `You spoke ${languageName(note.spoken)}`}</T></View><Lock shut={at === "saved"} size={40} />
+                <View style={{ flex: 1 }}><T c={C.grey}>{at === "saved" && !me.demo ? "What we store" : `You spoke ${languageName(note.spoken)}`}</T></View>{me.demo ? null : <Lock shut={at === "saved"} size={40} />}
               </View>
-              <Cipher plain={note.text} locked={stored} shut={at === "saved"} lines={3} />
+              <Cipher plain={note.text} locked={stored} shut={at === "saved" && !me.demo} lines={3} />
               {note.en !== note.text ? <T c={C.grey}>In English: {note.en}</T> : null}
             </Card>
           </Animated.View>
+        ) : null}
+        {!making && note?.feeling?.worried ? (
+          <Card style={{ gap: 4 }}><T s={17} w={600}>It sounds like you may need someone</T><T c={C.grey} style={{ lineHeight: 21 }}>{me.demo ? "In your own family, everyone would now be asked to call you first." : "Your family sees that on their phones and is asked to call you first. In danger, call 112 now."}</T></Card>
         ) : null}
         {at === "saved" && !making ? <T c={C.grey}>Everyone hears your real voice first, then your words in their language.</T> : null}
         {show ? <T s={17} c={C.grey}>{show.title}. When it ends, it tells you who to call: {show.call.name}.</T> : null}

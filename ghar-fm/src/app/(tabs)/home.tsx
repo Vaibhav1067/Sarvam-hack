@@ -3,12 +3,12 @@ import { useCallback, useMemo, useRef, type ComponentRef } from "react";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { clock, lengthOf, piecesOf, type Show } from "../../lib/family";
-import { newestShow, nextNumber, refresh, useStore } from "../../lib/store";
+import { needsCall, newestShow, nextNumber, refresh, useStore } from "../../lib/store";
 import { M, REST } from "../../tape/motion";
 import { flyIn, labelOf } from "../../tape/flight";
 import { useStand } from "../../tape/stand";
 import { Tape } from "../../tape/tape";
-import { AskCard } from "../../ui/askcard";
+import { AskCard, faceFor } from "../../ui/askcard";
 import { Face } from "../../ui/face";
 import { Btn, Card, Come, Page, Pill, Press, Round, T, useNow } from "../../ui/kit";
 import { C, useScreen } from "../../ui/theme";
@@ -30,10 +30,11 @@ export default function Home() {
   const pieces = useMemo(() => piecesOf(show, voiced, me.lang, "A"), [show, voiced, me.lang]), total = lengthOf(pieces);
   useFocusEffect(useCallback(() => { void refresh(); }, []));
   const fresh = notes.filter((note) => !show.items.some((item) => item.id === note.id) && (show.sample || Date.parse(note.made) > now - 6048e5));
+  const worried = needsCall(notes, me.id, now)[0];
   return (
     <Page tab>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <View style={{ flex: 1 }}><T s={28} w={700} accessibilityRole="header">This week's show</T><T c="#5E3F50">{show.sample ? "The Sharma family, a sample" : "Your family"}</T></View>
+        <View style={{ flex: 1 }}><T s={28} w={700} accessibilityRole="header">This week's show</T><T c="#5E3F50">{show.sample || me.demo ? "The Sharma family, a sample" : "Your family"}</T></View>
         <Press accessibilityLabel="Your profile" onPress={() => router.push("/profile")}><Face id={me.face} size={46} free={free > now} /></Press>
       </View>
       <Press accessibilityLabel={`Play show ${show.no}: ${show.title}`} onPress={() => play(show)} style={{ marginTop: 12 }}>
@@ -47,7 +48,7 @@ export default function Home() {
       {me.demo ? (
         <Come style={{ marginTop: 16 }}>
           <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <View style={{ flex: 1 }}><T s={17} w={600}>You&apos;re in the demo</T><T c={C.grey}>Sign up to make your own</T></View>
+            <View style={{ flex: 1 }}><T s={17} w={600}>You&apos;re in the demo</T><T c={C.grey}>Record a note and hear it on air</T></View>
             <Btn small label="Sign up" onPress={() => router.push("/join")} />
           </Card>
         </Come>
@@ -57,6 +58,15 @@ export default function Home() {
           <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <View style={{ flex: 1 }}><T s={17} w={600}>{fresh.length === 1 ? "1 new voice note" : `${fresh.length} new voice notes`}</T><T c={C.grey}>Enough for show {next}</T></View>
             <Btn small label={`Make show ${next}`} onPress={() => router.push({ pathname: "/sent", params: { make: "1" } })} />
+          </Card>
+        </Come>
+      ) : null}
+      {worried ? (
+        <Come style={{ marginTop: 16 }}>
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <Face id={faceFor(worried.name)} size={50} />
+            <View style={{ flex: 1 }}><T s={17} w={600}>{worried.name} may need you</T><T c={C.grey}>Their note sounded serious. Call today.</T></View>
+            <Btn small tone="call" icon="call" label="Call" accessibilityLabel={`Call ${worried.name}`} onPress={() => router.push({ pathname: "/call", params: { name: worried.name, face: faceFor(worried.name), reason: "Their note sounded serious", question: "How are you feeling now?" } })} />
           </Card>
         </Come>
       ) : null}

@@ -1,25 +1,48 @@
 # Ghar FM
 
-A family radio station on a cassette, as one Expo app for web, iPhone and Android. A family's voice notes become this week's show on a cassette. You put the tape in a player, hear everyone in your own language, and call someone.
+**Your family's own radio station, on a cassette.** Everyone records a short voice note in their own language. Ghar FM turns the notes into one show with a host. Side A plays everybody's real voice. Side B says the same in your language. When the tape ends, it tells you who to call today, and why.
 
-Made for the Sarvam Year-End Hackathon, track "Call Family More", by team Cracked.
+**Try it: https://ghar-fm.vercel.app** and press "Try the demo". No sign up is needed.
 
-Author and contributor: Armaan Patel ([Armaan1005](https://github.com/Armaan1005)).
+![Recording a note, the words Ghar FM heard, the finished show, the show playing, and learning what to say on a call](pictures/one-show.jpg)
 
-| Folder | What it is |
-|---|---|
-| `ghar-fm/` | The app |
-| `ghar-fm-players/` | Where the pictures of the 11 players are drawn |
-| `ghar-fm-ad/` | The short film, 1:57, and how it is made |
-| `ghar-fm-prototype/` | The clickable prototype before the app |
-| `ghar-fm-app/` | The first five designs to choose from |
-| `pictures/` | Screenshots along the way |
+[Watch the film](ghar-fm-ad/ghar-fm-ad-small.mp4) (1:57). Made for the Sarvam Year-End Hackathon, track "Call Family More", by team **Cracked**: Vaibhav, Armaan ([Armaan1005](https://github.com/Armaan1005)) and Anushka.
 
-Try it: https://ghar-fm.vercel.app
+## Why
+
+Dadi speaks Hindi, her grandson in Chennai speaks Tamil, and the family group is full of forwards. People don't call because they don't know what to say, or in which language. A show of 30 to 60 seconds gives everyone the news, and one good reason to phone.
+
+## Five minutes with the demo
+
+1. Press "Try the demo" and play show 12. Press "Flip" for side B.
+2. Press "Record", say anything in any Indian language, and send it. You see your own words, and what they mean in English.
+3. Press "Make show 13 now". A new host script is written and spoken around your note.
+4. Under "Record", open "Have an old letter?" and try the sample letter, or a photo of your own.
+5. Under "Shows", ask "Who fixed bikes?" in any language, and hear the moment in their voice.
+6. Open "Call Dadi", press the mic and say something. You learn how to say it in Hindi.
+
+The demo stores nothing.
+
+## What Sarvam does in it
+
+| Sarvam product | What it does here | Code |
+|---|---|---|
+| Saaras (speech to text) | Writes down every voice note and finds its language | [`sarvam.ts`](ghar-fm/src/server/sarvam.ts) |
+| Mayura (translation) and Transliterate | Puts notes in each listener's language, and spells a sentence so that you can say it | [`sarvam.ts`](ghar-fm/src/server/sarvam.ts) |
+| Sarvam 105B | Writes the show: title, host lines, who to call and why | [`host.ts`](ghar-fm/src/server/host.ts) |
+| Bulbul (text to speech) | The host, side B, letters and call practice | [`sarvam.ts`](ghar-fm/src/server/sarvam.ts) |
+| Prism | Hears when somebody may need help. That person is called first, and the host makes no jokes about it | [`prism.ts`](ghar-fm/src/server/prism.ts) |
+| Document AI | Reads a photo of an old letter, which then becomes a track on the show | [`letter.ts`](ghar-fm/src/server/letter.ts) |
+| Dictate | Say it instead of typing it | [`dictate.ts`](ghar-fm/src/server/dictate.ts) |
+| Token Factory (embeddings) | Finds a moment by what it means, in any language | [`meaning.ts`](ghar-fm/src/server/meaning.ts) |
+| Content Studio (dubbing) | A video wish of up to 15 seconds, in their language. For signed-up families | [`dub.ts`](ghar-fm/src/server/dub.ts) |
+| Cowork | Finds a free time in your calendar, and Ghar FM gives it the words | [`cowork.ts`](ghar-fm/src/server/cowork.ts) |
+
+You can speak any language that Saaras knows. You can listen in English, Hindi, Tamil, Bengali, Telugu and Marathi.
 
 ## Run the app
 
-You need Node.js 22 or newer.
+You need Node.js 22 or newer, and a free key from the [Sarvam dashboard](https://dashboard.sarvam.ai).
 
 ```bash
 git clone https://github.com/Vaibhav1067/Sarvam-hack.git
@@ -29,7 +52,34 @@ cp .env.example .env   # then put your own Sarvam key in .env
 npx expo start --port 8092
 ```
 
-Press `w` for the browser, or scan the code with Expo Go. The sample family and its show work without a key. Writing down, translating and speaking a new note need one.
+Press `w` for the browser, or scan the code with Expo Go. The sample show plays without a key. Everything new needs one.
+
+| Setting | What it is |
+|---|---|
+| `SARVAM_API_KEY` | Your Sarvam key. It stays on the server |
+| `VIDEO_WISHES` | Set it to `off` to stop video wishes, which cost the most credits |
+| `EXPO_PUBLIC_SITE` | The address of your copy. On Vercel it fills itself in |
+
+To put it on Vercel, import the repository, choose `ghar-fm` as the root directory, and add `SARVAM_API_KEY`.
+
+To check every Sarvam feature against a running server, for about 6 credits:
+
+```bash
+npx tsx scripts/check-sarvam.mts http://localhost:8092 assets/sample/letter.jpg
+```
+
+## How it is built
+
+Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls its own small server, and only that server knows the Sarvam key. The server keeps nothing. Families are stored in Supabase as sealed rows.
+
+| Folder | What it is |
+|---|---|
+| `ghar-fm/` | The app |
+| `ghar-fm-players/` | Where the pictures of the 11 players are drawn |
+| `ghar-fm-ad/` | The short film, 1:57, and how it is made |
+| `ghar-fm-prototype/` | The clickable prototype before the app |
+| `ghar-fm-app/` | The first five designs to choose from |
+| `pictures/` | Screenshots along the way |
 
 ## Plan a call with Sarvam Cowork
 
@@ -48,12 +98,13 @@ The code is in [`cowork.ts`](ghar-fm/src/server/cowork.ts) and [`cowork+api.ts`]
 
 ## Privacy
 
-Saved recordings are locked with the family's own key before they are stored in Supabase, and we cannot open them. While a show is being made, a note passes through our server and Sarvam for a moment to be written down and translated.
+Saved recordings are locked with the family's own key before they are stored in Supabase, and we cannot open them. While a show is being made, a note passes through our server and Sarvam for a moment to be written down and translated. Photos of letters and video wishes pass through in the same way, and we do not store them.
 
-Cowork gets a key of its own. That key cannot open, list or change recordings.
+No voice is ever cloned. Cowork gets a key of its own, which cannot open, list or change recordings.
 
-## Where it stands (December 26, 2026)
+## Where it stands (December 27, 2026)
 
-- 11 players to choose from under "Profile and settings". Tested in a browser on phone, small phone and desktop sizes.
-- Used on a real iPhone in Expo Go, except the ten newest players. The Android version builds, but has not been tried on a phone.
+- The features in the table were run against the real Sarvam services: recording, the show, letters, dictation, search and the call helper in a browser as a demo visitor, and a video wish as a signed-up family. The Cowork connector was checked with our own script.
+- On the web, tested in Chrome at phone sizes. An earlier version was used on a real iPhone in Expo Go. The letter and video screens have not been tried on an iPhone or Android phone yet.
+- 11 players to choose from under "Profile and settings".
 - The film uses temporary computer voices for Meera, Dadi and Dadaji.

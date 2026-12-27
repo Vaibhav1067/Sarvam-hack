@@ -12,7 +12,8 @@ export class Refused extends Error {
   }
 }
 
-async function ask<T>(path: string, body: FormData | Record<string, unknown>): Promise<T> {
+/** One request. Without a body it only looks something up. */
+export async function ask<T>(path: string, body?: FormData | Record<string, unknown>, { wait = 40_000, headers = {} }: { wait?: number; headers?: Record<string, string> } = {}): Promise<T> {
   const key = process.env.SARVAM_API_KEY?.trim();
   if (!key) throw new Refused("The server has no Sarvam key yet.", 503);
   const isForm = body instanceof FormData;
@@ -20,10 +21,10 @@ async function ask<T>(path: string, body: FormData | Record<string, unknown>): P
     let response: Response;
     try {
       response = await fetch(BASE + path, {
-        method: "POST",
-        headers: { "api-subscription-key": key, ...(isForm ? null : { "content-type": "application/json" }) },
-        body: isForm ? body : JSON.stringify(body),
-        signal: AbortSignal.timeout(40_000),
+        method: body ? "POST" : "GET",
+        headers: { "api-subscription-key": key, ...(isForm || !body ? null : { "content-type": "application/json" }), ...headers },
+        body: isForm ? body : body && JSON.stringify(body),
+        signal: AbortSignal.timeout(wait),
       });
     } catch {
       throw new Refused("Sarvam did not answer in time. Please try again.", 504);
@@ -41,11 +42,15 @@ async function ask<T>(path: string, body: FormData | Record<string, unknown>): P
   }
 }
 
+export function fileForm(bytes: Uint8Array<ArrayBuffer>, type: string): FormData {
+  const form = new FormData(), kind = type.split(";")[0]!;
+  form.append("file", new Blob([bytes], { type: kind }), `note.${kind.split("/")[1] ?? "webm"}`);
+  return form;
+}
+
 /** Saaras: what was said, in the speaker's own language, which it detects. */
 export async function hear(audio: Uint8Array<ArrayBuffer>, type: string): Promise<{ text: string; lang: string | null }> {
-  const form = new FormData();
-  const kind = type.split(";")[0]!;
-  form.append("file", new Blob([audio], { type: kind }), `note.${kind.split("/")[1] ?? "webm"}`);
+  const form = fileForm(audio, type);
   form.append("model", "saaras:v4");
   form.append("mode", "transcribe");
   const { transcript, language_code } = await ask<{ transcript: string; language_code: string | null }>("/speech-to-text", form);
@@ -55,9 +60,10 @@ export async function hear(audio: Uint8Array<ArrayBuffer>, type: string): Promis
 const MAYURA = new Set(["bn-IN", "en-IN", "gu-IN", "hi-IN", "kn-IN", "ml-IN", "mr-IN", "od-IN", "pa-IN", "ta-IN", "te-IN"]);
 
 /** Mayura: the same words in another language, the way people talk at home. */
-export async function translate(text: string, from: string, to: string, gender?: Gender): Promise<string> {
+export async function translate(text: string, from: string, to: string, gender?: Gender, written = false): Promise<string> {
   if (from === to || !text.trim()) return text;
-  const everyday = MAYURA.has(from) && MAYURA.has(to);
+  // Everyday speech goes to Mayura. A letter keeps its written tone, with Sarvam Translate.
+  const everyday = !written && MAYURA.has(from) && MAYURA.has(to);
   const { translated_text } = await ask<{ translated_text: string }>("/translate", {
     input: text.slice(0, 1000), source_language_code: from, target_language_code: to,
     model: everyday ? "mayura:v1" : "sarvam-translate:v1", mode: everyday ? "modern-colloquial" : "formal",

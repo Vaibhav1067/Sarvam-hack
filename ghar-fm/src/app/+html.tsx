@@ -1,8 +1,9 @@
 /** The page around the web app. WhatsApp and others read a link's name, words and picture from here, without running the app. */
+import { SITE } from "../lib/site";
 import { ScrollViewStyleReset, useServerDocumentContext } from "expo-router/html";
 import type { PropsWithChildren } from "react";
 
-const SITE = "https://ghar-fm.vercel.app", NAME = "Ghar FM", LINE = "Your family's own radio station";
+const NAME = "Ghar FM", LINE = "Your family's own radio station";
 const ABOUT = "Everyone sends a short voice note. You all get one show, each in your own language, and a good reason to call home.";
 
 export default function Html({ children }: PropsWithChildren) {

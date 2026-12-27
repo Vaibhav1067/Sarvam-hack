@@ -1,11 +1,11 @@
 /** Everything the app remembers. What belongs to the family is stored locked; the rest stays on this phone. */
 import { getRandomBytes } from "expo-crypto";
 import { useSyncExternalStore } from "react";
-import { ask } from "./ask";
+import { ask, type Letter } from "./ask";
 import * as bank from "./bank";
 import { toBase64 } from "./bytes";
 import { clearClips } from "./clip";
-import { SAMPLE_ITEMS, SAMPLE_SHOW, type FaceId, type Item, type Show, type Voiced } from "./family";
+import { SAMPLE_ITEMS, SAMPLE_SHOW, type FaceId, type Feeling, type Item, type Show, type Voiced } from "./family";
 import { keep } from "./keep";
 import type { Gender, Lang } from "./languages";
 import type { SkinId } from "../tape/skins";
@@ -18,6 +18,8 @@ export type Me = { id: string; name: string; lang: Lang; gender: Gender; face: F
 export type Note = {
   by: string; name: string; face?: FaceId; gender: Gender; listens: Lang; audio: string; type: string; secs: number;
   text: string; spoken: string | null; en: string; ask?: string; prompt?: string;
+  /** What Sarvam Prism heard in it. */ feeling?: Feeling;
+  /** Set when this is an old letter that was read aloud: who wrote it. */ letter?: string;
 };
 export type Kept<T> = T & { id: string; made: string };
 /** Somebody the family added by hand, so that Call can open the dialler. */
@@ -78,6 +80,8 @@ export function ensureFamily(signingUp = false): Promise<Family> {
   })().finally(() => { starting = null; });
   return starting;
 }
+/** What lets this phone ask the server: its family, or nothing in the demo. Nothing from the demo is stored. */
+export const pass = (): Promise<Family | null> => (state.me.demo ? Promise.resolve(null) : ensureFamily());
 async function openTyped(typed: string): Promise<Family> {
   const code = readCode(typed);
   if (!code) throw new Error("A family code has 20 letters and numbers.");
@@ -106,6 +110,8 @@ export async function signIn(typed: string, { by, name, face, lang, gender, time
 }
 /** Starts a family, or joins the one with this code, as a new person. */
 export async function signUp(who: Pick<Me, "name" | "lang" | "gender" | "face">, code?: string) {
+  // What was made in the demo stays in the demo.
+  if (state.me.demo) set({ notes: [], shows: [], bonus: null });
   if (code) await joinFamily(code);
   else await ensureFamily(true);
   setMe({ ...who, joined: true, demo: false });
@@ -127,7 +133,7 @@ const FACES: FaceId[] = ["kavin", "rupa", "ravi", "dadi"];
 const faceOf = (note: Note): FaceId => (note.by === state.me.id ? state.me.face : note.face ?? FACES[parseInt(note.by.slice(0, 2), 16) % FACES.length]!);
 const toItem = (note: Kept<Note>): Item => ({
   id: note.id, name: note.name, face: faceOf(note), lang: note.listens, gender: note.gender, spoken: note.spoken, en: note.en,
-  own: { text: note.text, secs: note.secs, src: note.audio, type: note.type }, me: note.by === state.me.id,
+  own: { text: note.text, secs: note.secs, src: note.audio, type: note.type }, me: note.by === state.me.id, feeling: note.feeling, letter: note.letter,
 });
 
 /** Fetches and unlocks what the family has. Quietly keeps what we had when there is no connection. */
@@ -166,7 +172,7 @@ export function voicedFor(show: Show, lang: Lang): Promise<Voiced> {
   let work = voicing.get(id);
   if (!work) {
     work = (async () => {
-      const family = await ensureFamily();
+      const family = await pass();
       const speak = async (text: string, who: "host" | Gender) => {
         const { audio, secs, text: words } = await ask.speak(family, { text, from: "en-IN", lang, who, gender: who === "host" ? undefined : who });
         return { text: words, secs, src: audio, type: "audio/mpeg" };
@@ -191,33 +197,50 @@ export type SendStep = "hearing" | "locking" | "saved";
 /** Writes the note down, locks it on this phone and stores it. */
 export async function sendNote(recording: Recording, onStep: (step: SendStep, note?: Note, stored?: string) => void): Promise<Kept<Note>> {
   onStep("hearing");
-  const family = await ensureFamily(), { me } = state;
+  const family = await pass(), { me } = state;
   const audio = toBase64(recording.bytes);
   const heard = await ask.hear(family, { audio, type: recording.type, to: ["en-IN"], gender: me.gender });
   const note: Note = {
     by: me.id, name: me.name.trim() || "Someone", face: me.face, gender: me.gender, listens: me.lang, audio, type: recording.type, secs: recording.secs,
-    text: heard.text, spoken: heard.lang, en: heard.said["en-IN"] ?? heard.text, ask: recording.ask, prompt: recording.prompt,
+    text: heard.text, spoken: heard.lang, en: heard.said["en-IN"] ?? heard.text, ask: recording.ask, prompt: recording.prompt, feeling: heard.feeling,
   };
   onStep("locking", note);
-  const { id, body } = await bank.put(family, "note", note, random);
+  const { id, body } = family ? await bank.put(family, "note", note, random) : { id: newId(random), body: undefined };
   const kept = { ...note, id, made: new Date().toISOString() };
   set({ notes: [kept, ...state.notes] });
   onStep("saved", note, body);
   return kept;
 }
 
+/** Puts an old letter in the next show, read aloud. It is locked and stored like any other note. */
+export async function addLetter(letter: Letter, from: string): Promise<Kept<Note>> {
+  const family = await pass(), { me } = state;
+  const note: Note = {
+    by: me.id, name: me.name.trim() || "Someone", face: me.face, gender: me.gender, listens: me.lang, audio: letter.audio, type: "audio/mpeg", secs: letter.secs,
+    text: letter.text, spoken: letter.lang, en: letter.en, letter: from.trim().slice(0, 24) || "the family",
+  };
+  const id = family ? (await bank.put(family, "note", note, random)).id : newId(random);
+  const kept = { ...note, id, made: new Date().toISOString() };
+  set({ notes: [kept, ...state.notes] });
+  return kept;
+}
+/** People whose newest note sounded as if they need somebody. Three days later it is old news. */
+export const needsCall = (notes: Kept<Note>[], me: string, now: number) =>
+  notes.filter((note, i) => note.by !== me && !note.letter && notes.findIndex((other) => other.by === note.by && !other.letter) === i && note.feeling?.worried && now - Date.parse(note.made) < 3 * 864e5);
+
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 export type ShowStep = "writing" | "speaking" | "locking";
 /** The newest note of each person this week, with the sample family joining in until someone real does. */
 export async function makeShow(onStep: (step: ShowStep) => void): Promise<Show> {
-  const family = await ensureFamily(), { me } = state;
+  const family = await pass(), { me } = state;
   await refresh();
   const newest = new Map<string, Kept<Note>>();
-  for (const note of state.notes) if (Date.now() - Date.parse(note.made) < WEEK && !newest.has(note.by)) newest.set(note.by, note);
+  // Everyone's newest note, and the newest old letter that each has added.
+  for (const note of state.notes) { const id = `${note.by}/${!!note.letter}`; if (Date.now() - Date.parse(note.made) < WEEK && !newest.has(id)) newest.set(id, note); }
   const real = [...newest.values()].slice(0, 6).map(toItem);
   const items = real.some((item) => !item.me) ? real.reverse() : [...SAMPLE_ITEMS.slice(0, 2), ...real, SAMPLE_ITEMS[2]!];
   onStep("writing");
-  const script = await ask.host(family, items.map((item) => ({ name: item.name, text: item.en, me: item.me })), state.bonus);
+  const script = await ask.host(family, items.map((item) => ({ name: item.name, text: item.letter ? `Here is an old letter from ${item.letter}, read aloud: ${item.en}` : item.en, me: item.me, mood: item.feeling?.mood, worried: item.feeling?.worried })), state.bonus);
   const show: Show = {
     id: "", no: nextNumber(), date: new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short" }),
     title: script.title, script: [script.intro, ...script.lines, script.outro], items, voiced: {},
@@ -227,9 +250,11 @@ export async function makeShow(onStep: (step: ShowStep) => void): Promise<Show> 
   show.id = newId(random);
   await voicedFor(show, me.lang);
   onStep("locking");
-  const { items: all, id: _, ...rest } = show;
-  const stored: StoredShow = { ...rest, items: all.map((item) => (item.sample ? { sample: item.id } : { note: item.id })) };
-  show.id = (await bank.put(family, "show", stored, random)).id;
+  if (family) {
+    const { items: all, id: _, ...rest } = show;
+    const stored: StoredShow = { ...rest, items: all.map((item) => (item.sample ? { sample: item.id } : { note: item.id })) };
+    show.id = (await bank.put(family, "show", stored, random)).id;
+  }
   set({ shows: [show, ...state.shows], bonus: null });
   return show;
 }
