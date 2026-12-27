@@ -95,6 +95,9 @@ export default function Sent() {
             </Card>
           </Animated.View>
         ) : null}
+        {!making && note?.feeling?.worried ? (
+          <Card style={{ gap: 4 }}><T s={17} w={600}>It sounds like you may need someone</T><T c={C.grey} style={{ lineHeight: 21 }}>{me.demo ? "In your own family, everyone would now be asked to call you first." : "Your family sees that on their phones and is asked to call you first. In danger, call 112 now."}</T></Card>
+        ) : null}
         {at === "saved" && !making ? <T c={C.grey}>Everyone hears your real voice first, then your words in their language.</T> : null}
         {show ? <T s={17} c={C.grey}>{show.title}. When it ends, it tells you who to call: {show.call.name}.</T> : null}
       </View>
