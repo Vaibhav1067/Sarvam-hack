@@ -12,7 +12,7 @@ import { useReels, useRun } from "../tape/reels";
 import { HEAD, useStand } from "../tape/stand";
 import { Strip } from "../tape/strip";
 import { Icon } from "../ui/icons";
-import { Chips, goBack, Head, Page, Problem, Swap, T } from "../ui/kit";
+import { Card, Chips, goBack, Head, Page, Press, Problem, Swap, T } from "../ui/kit";
 import { Mic } from "../ui/mic";
 import { C } from "../ui/theme";
 
@@ -62,6 +62,11 @@ export default function Record() {
           </View>
         )}
       </Swap>
+      {state === "idle" && !prompt ? (
+        <Press style={{ marginTop: 18 }} onPress={() => router.push("/letter")} accessibilityLabel="Add an old letter">
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="photo" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>Have an old letter?</T><T c={C.grey}>Take a photo, and hear it on the show</T></View><Icon name="next" size={18} color={C.grey} /></Card>
+        </Press>
+      ) : null}
       {note.problem ? <View style={{ marginTop: 14 }}><Problem>{note.problem}</Problem></View> : null}
       <View style={{ flexDirection: "row", alignItems: "center", gap: 9, marginTop: 18 }}><Icon name="lock" size={17} color={C.deep} /><T s={14} c={C.grey} style={{ flex: 1 }}>{me.demo ? "The demo is live, and stores nothing you say." : "Saved locked. Only your family can open it."}</T></View>
     </Page>
