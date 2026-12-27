@@ -26,20 +26,9 @@ export function level(sound: Float32Array): Float32Array {
   return sound.map((s) => s * gain);
 }
 
-export async function mix(voices: Voice[]): Promise<Mixed> {
-  const [{ Mp3Encoder }, sounds] = await Promise.all([
-    import("@breezystack/lamejs"),
-    // Opening a sound also brings it to our sample rate and to one channel.
-    Promise.all(voices.map(async (voice) => {
-      const opened = await new OfflineAudioContext(1, 1, HZ).decodeAudioData(await bytesOf(voice)), one = new Float32Array(opened.length);
-      for (let c = 0; c < opened.numberOfChannels; c++) opened.getChannelData(c).forEach((s, i) => { one[i]! += s / opened.numberOfChannels; });
-      return level(one);
-    })),
-  ]);
-  const gap = Math.round(GAP * HZ), whole = new Int16Array(sounds.reduce((sum, sound) => sum + sound.length + gap, 0));
-  let at = 0;
-  for (const sound of sounds) { sound.forEach((s, i) => { whole[at + i] = Math.max(-1, Math.min(1, s)) * 32767; }); at += sound.length + gap; }
-  const encoder = new Mp3Encoder(1, HZ, KBPS), parts: Uint8Array[] = [];
+/** Sound as one MP3. */
+export async function pack(whole: Int16Array, hz: number, kbps: number): Promise<Uint8Array<ArrayBuffer>> {
+  const { Mp3Encoder } = await import("@breezystack/lamejs"), encoder = new Mp3Encoder(1, hz, kbps), parts: Uint8Array[] = [];
   for (let i = 0; i < whole.length; i += FRAME) {
     parts.push(Uint8Array.from(encoder.encodeBuffer(whole.subarray(i, i + FRAME))));
     // Lets the screen breathe on a slow phone.
@@ -47,8 +36,22 @@ export async function mix(voices: Voice[]): Promise<Mixed> {
   }
   parts.push(Uint8Array.from(encoder.flush()));
   const bytes = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
-  at = 0;
+  let at = 0;
   for (const part of parts) { bytes.set(part, at); at += part.length; }
+  return bytes;
+}
+
+export async function mix(voices: Voice[]): Promise<Mixed> {
+  // Opening a sound also brings it to our sample rate and to one channel.
+  const sounds = await Promise.all(voices.map(async (voice) => {
+    const opened = await new OfflineAudioContext(1, 1, HZ).decodeAudioData(await bytesOf(voice)), one = new Float32Array(opened.length);
+    for (let c = 0; c < opened.numberOfChannels; c++) opened.getChannelData(c).forEach((s, i) => { one[i]! += s / opened.numberOfChannels; });
+    return level(one);
+  }));
+  const gap = Math.round(GAP * HZ), whole = new Int16Array(sounds.reduce((sum, sound) => sum + sound.length + gap, 0));
+  let at = 0;
+  for (const sound of sounds) { sound.forEach((s, i) => { whole[at + i] = Math.max(-1, Math.min(1, s)) * 32767; }); at += sound.length + gap; }
+  const bytes = await pack(whole, HZ, KBPS);
   const secs = whole.length / HZ;
   return { bytes, secs, voice: { text: "", secs, src: toBase64(bytes), type: "audio/mpeg" } };
 }
