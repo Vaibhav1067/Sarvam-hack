@@ -15,6 +15,15 @@ export const LANG_CODES = Object.keys(LANGS) as Lang[];
 const OTHERS: Record<string, string> = {
   "gu-IN": "Gujarati", "kn-IN": "Kannada", "ml-IN": "Malayalam", "od-IN": "Odia", "pa-IN": "Punjabi", "ur-IN": "Urdu", "as-IN": "Assamese",
 };
+const SCRIPTS: [RegExp, string][] = [
+  [/[\u0900-\u097F]/, "hi-IN"], [/[\u0B80-\u0BFF]/, "ta-IN"], [/[\u0C00-\u0C7F]/, "te-IN"], [/[\u0C80-\u0CFF]/, "kn-IN"], [/[\u0980-\u09FF]/, "bn-IN"],
+  [/[\u0A80-\u0AFF]/, "gu-IN"], [/[\u0A00-\u0A7F]/, "pa-IN"], [/[\u0D00-\u0D7F]/, "ml-IN"], [/[\u0B00-\u0B7F]/, "od-IN"], [/[a-z]/i, "en-IN"],
+];
+/** The language something is written in, told from its letters. Hindi and Marathi share theirs, so the reader's own language settles it. */
+export function languageOf(text: string, reader?: Lang): string {
+  const found = SCRIPTS.find(([letters]) => letters.test(text))?.[1] ?? "en-IN";
+  return found === "hi-IN" && reader === "mr-IN" ? "mr-IN" : found;
+}
 export const languageName = (code: string | null) => (code ? LANGS[code as Lang]?.name ?? OTHERS[code] ?? "another language" : "another language");
 
 /**
