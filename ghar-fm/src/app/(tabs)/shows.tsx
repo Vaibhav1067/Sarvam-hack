@@ -5,6 +5,7 @@ import { OLD_TAPES, SAMPLE_SHOW } from "../../lib/family";
 import { useStore } from "../../lib/store";
 import { labelOf } from "../../tape/flight";
 import { Tape } from "../../tape/tape";
+import { Find } from "../../ui/find";
 import { Btn, Come, Page, Press, T } from "../../ui/kit";
 import { C, FONT, useScreen } from "../../ui/theme";
 import { usePlay } from "./home";
@@ -24,6 +25,7 @@ export default function Shows() {
       <View style={{ marginTop: 18 }}>
         {show ? <Btn icon="play" label={`Play show ${show.no}`} onPress={() => play(show)} /> : <View style={{ height: 54, borderRadius: 27, backgroundColor: C.mist, alignItems: "center", justifyContent: "center" }}><T w={500} c={C.grey}>A sample tape, only show 12 plays</T></View>}
       </View>
+      <Come i={1} style={{ marginTop: 18 }}><Find /></Come>
       <View style={{ gap: 7, marginTop: 18 }}>
         {all.map((tape, i) => (
           <Come key={`${tape.no}-${i}`} i={i}>
