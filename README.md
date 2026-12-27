@@ -38,7 +38,7 @@ The demo stores nothing.
 | Content Studio (dubbing) | A video wish of up to 15 seconds, in their language. For signed-up families | [`dub.ts`](ghar-fm/src/server/dub.ts) |
 | Cowork | Finds a free time in your calendar, and Ghar FM gives it the words | [`cowork.ts`](ghar-fm/src/server/cowork.ts) |
 
-You can speak any language that Saaras knows. You can listen in English, Hindi, Tamil, Bengali, Telugu and Marathi.
+You can speak any language that Saaras knows. You can listen in eleven languages: English, Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia. The app itself, down to the handwriting on the cassette, is in your language too. Sarvam 105B translated its words, with the Hindi beside each line to show what it means (`scripts/make-words.mts`).
 
 ## Run the app
 

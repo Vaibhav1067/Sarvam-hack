@@ -8,6 +8,8 @@ import { feel } from "../lib/feel";
 import { Icon, type IconName } from "../ui/icons";
 import { T } from "../ui/kit";
 import { CALL, RED, type Look, type Skin } from "./skins";
+import { tr } from "../lib/words";
+import { fitting } from "../ui/theme";
 
 export type KeyDef = { id: string; icon: IconName; label: string; tone?: "call" | "red"; /** Stays down by itself, like Record. */ down?: boolean; lit?: boolean; off?: boolean; onPress: () => void };
 
@@ -33,11 +35,11 @@ export const Key = memo(function Key({ def, skin, i, u }: { def: KeyDef; skin: S
   const edge = useAnimatedStyle(() => ({ height: HIGH * u * (1 - held.value * 0.85) }));
   const dark = useAnimatedStyle(() => ({ opacity: held.value }));
   const halo = useAnimatedStyle(() => ({ opacity: glow.value }));
-  const w = slot.w * u, h = slot.h * u, r = slot.r * u, ink = def.off ? look.dim : look.ink, text = (slot.text ?? 13) * u;
+  const w = slot.w * u, h = slot.h * u, r = slot.r * u, ink = def.off ? look.dim : look.ink, name = tr(def.label), text = fitting(name, w - 6 * u, (slot.text ?? 13) * u), under = fitting(name, w + 18 * u, 13 * u);
   const face = (
     <>
       <Icon name={def.icon} size={(slot.icon ?? 21) * u} color={ink} />
-      {slot.under ? null : <T s={text} w={600} c={ink} numberOfLines={1} style={{ lineHeight: text * 1.23 }}>{def.label}</T>}
+      {slot.under ? null : <T s={text} w={600} c={ink} numberOfLines={1} style={{ lineHeight: (slot.text ?? 13) * u * 1.23 }}>{def.label}</T>}
     </>
   );
   const middle = { flex: 1, alignItems: "center" as const, justifyContent: "center" as const, gap: (slot.r > 18 ? 1 : 3) * u };
@@ -88,13 +90,13 @@ export const Key = memo(function Key({ def, skin, i, u }: { def: KeyDef; skin: S
   }
   return (
     <Pressable
-      accessibilityRole="button" accessibilityLabel={def.label} accessibilityState={{ disabled: def.off }} disabled={def.off}
+      accessibilityRole="button" accessibilityLabel={tr(def.label)} accessibilityState={{ disabled: def.off }} disabled={def.off}
       style={{ position: "absolute", left: slot.x * u, top: slot.y * u, width: w, height: h + (slot.under ? 28 : HIGH) * u }}
       onPressIn={() => { held.value = withTiming(1, { duration: 60 }); feel.key(); }} onPressOut={() => { held.value = withTiming(def.down ? 1 : 0, { duration: 120 }); }} onPress={def.onPress}
     >
       <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 0, right: 0, top: 0, height: h + HIGH * u, borderRadius: slot.r > 18 ? r : 10 * u, boxShadow: "0 0 20px 6px #6DFFB0" }, halo]} />
       {body}
-      {slot.under ? <T s={13 * u} w={600} c={slot.under} numberOfLines={1} style={{ position: "absolute", left: -10 * u, width: w + 20 * u, maxWidth: "none", top: h + 8 * u, textAlign: "center", lineHeight: 16 * u, opacity: def.off ? 0.6 : 1 }}>{def.label}</T> : null}
+      {slot.under ? <T s={under} w={600} c={slot.under} numberOfLines={1} style={{ position: "absolute", left: -10 * u, width: w + 20 * u, maxWidth: "none", top: h + 8 * u, textAlign: "center", lineHeight: 16 * u, opacity: def.off ? 0.6 : 1 }}>{def.label}</T> : null}
     </Pressable>
   );
 });

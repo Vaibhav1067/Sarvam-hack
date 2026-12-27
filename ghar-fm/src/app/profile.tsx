@@ -37,7 +37,7 @@ export default function Profile() {
             <Card style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 12 }}><Art name={`${skin.id}-thumb`} style={{ width: 66, height: 66 * (410 / 378) }} /><View style={{ flex: 1 }}><T w={600}>{skin.name}</T><T c={C.grey}>Choose from {ALL.length} players</T></View><Icon name="next" size={18} color={C.grey} /></Card>
           </Press>
         </View>
-        <View style={{ gap: 7 }}><T w={600}>You listen in</T><Chips options={LANG_CODES.map((value) => ({ value, label: LANGS[value].own }))} on={[me.lang]} onPick={(lang) => setMe({ lang })} /></View>
+        <View style={{ gap: 7 }}><T w={600}>You listen in</T><Chips raw options={LANG_CODES.map((value) => ({ value, label: LANGS[value].own }))} on={[me.lang]} onPick={(lang) => setMe({ lang })} /></View>
         <View style={{ gap: 7 }}><T w={600}>Read my words in</T><Chips options={[{ value: "female" as Gender, label: "A woman's voice" }, { value: "male" as Gender, label: "A man's voice" }]} on={[me.gender]} onPick={(gender) => setMe({ gender })} /></View>
         <View style={{ gap: 7 }}>
           <T w={600}>Good times to call you</T><T c={C.grey}>Your family sees this when you say you're free.</T>

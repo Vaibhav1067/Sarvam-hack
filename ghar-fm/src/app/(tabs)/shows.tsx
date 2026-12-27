@@ -9,6 +9,7 @@ import { Find } from "../../ui/find";
 import { Btn, Come, Page, Press, T } from "../../ui/kit";
 import { C, FONT, useScreen } from "../../ui/theme";
 import { usePlay } from "./home";
+import { useOwnWords } from "../../lib/own";
 
 const TINTS = ["#C92A63", "#A84B00", "#1F746A", "#2F5FC4", "#8457B8"];
 
@@ -16,6 +17,7 @@ export default function Shows() {
   const mine = useStore((s) => s.shows), { w } = useScreen(), { box, gone, play } = usePlay();
   const playable = [...mine, SAMPLE_SHOW], all = [...playable, ...OLD_TAPES], [pick, setPick] = useState(0);
   const at = Math.min(pick, all.length - 1), chosen = all[at]!, show = playable[at];
+  useOwnWords(mine.slice(0, 6).map((one) => one.title));
   return (
     <Page tab>
       <T s={28} w={700} accessibilityRole="header">Your shows</T>

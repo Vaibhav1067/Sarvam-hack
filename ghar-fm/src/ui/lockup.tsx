@@ -4,6 +4,7 @@ import { View } from "react-native";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import Svg, { Path, Rect } from "react-native-svg";
 import { FONT, C } from "./theme";
+import { tr } from "../lib/words";
 
 export function Lock({ shut, size = 74, color = C.deep }: { shut: boolean; size?: number; color?: string }) {
   const k = useSharedValue(shut ? 1 : 0), hop = useSharedValue(0);
@@ -38,7 +39,7 @@ export function Cipher({ plain, locked, shut, lines = 4 }: { plain: string; lock
   const chars = [...plain], far = Math.round(k * (chars.length + 1));
   const text = far === 0 ? plain : locked.slice(0, far) + chars.slice(far).join("") + (k === 1 ? locked.slice(far, 150) : "");
   return (
-    <View accessible accessibilityLabel={shut ? "Unreadable locked letters" : plain} style={{ height: lines * 26 }}>
+    <View accessible accessibilityLabel={shut ? tr("Unreadable locked letters") : plain} style={{ height: lines * 26 }}>
       <Animated.Text numberOfLines={lines} style={{ fontFamily: FONT[500], fontSize: 18, lineHeight: 26, color: k > 0.5 ? "#8A3B5A" : C.ink }}>{text}</Animated.Text>
     </View>
   );

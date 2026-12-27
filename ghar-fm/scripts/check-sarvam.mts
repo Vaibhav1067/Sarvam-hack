@@ -1,5 +1,5 @@
 /**
- * Asks a running server for every Sarvam product the app uses, as a guest of the demo. About 6 credits.
+ * Asks a running server for every Sarvam product the app uses, as a guest of the demo. About 8 credits.
  * Run: npx tsx scripts/check-sarvam.mts http://localhost:8092 [photo of a letter]
  */
 import { readFileSync } from "node:fs";
@@ -21,6 +21,18 @@ await Promise.all([
     check("Mayura, Transliterate and Bulbul answer a guest", said.status === 200 && /[\u0900-\u097F]/.test(said.text) && /[a-z]/i.test(said.sounds) && said.secs > 1, said.text);
     const fall = await ask("hear", { audio: said.audio, type: "audio/mpeg", to: ["en-IN"], gender: "female" });
     check("Saaras writes it down and Prism hears the worry", fall.feeling?.worried === true, `${fall.said?.["en-IN"]} ${JSON.stringify(fall.feeling)}`);
+  })(),
+  (async () => {
+    // Every listening language has a voice of its own, and answers in its own letters.
+    const letters: Record<string, RegExp> = { "gu-IN": /[\u0A80-\u0AFF]/, "kn-IN": /[\u0C80-\u0CFF]/, "ml-IN": /[\u0D00-\u0D7F]/, "pa-IN": /[\u0A00-\u0A7F]/, "od-IN": /[\u0B00-\u0B7F]/ };
+    for (const [lang, script] of Object.entries(letters)) {
+      const said = await ask("speak", { text: "Call home today.", from: "en-IN", lang, who: "female" }), host = await ask("speak", { text: said.text, from: lang, lang, who: "host" });
+      check(`${lang} is translated and spoken, also by the host`, said.status === 200 && script.test(said.text) && said.secs > 0.4 && host.secs > 0.4, `${said.text ?? said.message} ${said.secs}s ${host.secs}s`);
+    }
+  })(),
+  (async () => {
+    const own = await ask("words", { texts: ["Carrot pickle and a new job", "How is your knee now?"], lang: "ta-IN" });
+    check("The title and the question of a show change language", own.texts?.length === 2 && own.texts.every((text: string) => /[\u0B80-\u0BFF]/.test(text)), own.texts?.join(" / ") ?? own.message);
   })(),
   (async () => {
     const pickle = await ask("hear", { audio: clip("dadi-own"), type: "audio/mpeg", to: ["en-IN"], gender: "female" });

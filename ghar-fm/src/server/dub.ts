@@ -18,7 +18,7 @@ function open(ticket: string, family: string): string {
 /** Creates the job, uploads the video and starts it. Starting is what costs credits: 40 for each minute. */
 export async function startDub(video: Uint8Array<ArrayBuffer>, type: string, to: Lang, voice: Gender, family: string): Promise<string> {
   const { data } = await ask<{ data: { job_id: string; upload_url?: string } }>("/dubbing/jobs", {
-    src_lang: "auto", target_langs: [to], export_options: ["video"], voice_cloning: false, voice_id: VOICES[voice],
+    src_lang: "auto", target_langs: [to === "od-IN" ? "or-IN" : to], export_options: ["video"], voice_cloning: false, voice_id: VOICES[voice],
     num_speakers: 1, register: "modern-colloquial", editor_flow: false, job_name: "family-wish",
   });
   // The address is a signed link to file storage, so our key is never sent to it.

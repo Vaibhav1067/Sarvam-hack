@@ -9,6 +9,7 @@ import { Face } from "../../ui/face";
 import { Icon } from "../../ui/icons";
 import { Btn, Card, Come, Page, Press, Problem, Switch, T } from "../../ui/kit";
 import { C } from "../../ui/theme";
+import { tr } from "../../lib/words";
 
 type Row = { id: string; name: string; face: FaceId; about: string; free?: boolean; call?: () => void };
 
@@ -26,7 +27,7 @@ export default function Family() {
 
   const rows = new Map<string, Row>();
   for (const p of presence) if (p.by !== me.id) {
-    const on = p.until > now, about = on ? "Free now" : p.times.length ? `Good times: ${p.times.join(", ").toLowerCase()}` : "On your station";
+    const on = p.until > now, about = on ? "Free now" : p.times.length ? `Good times: ${me.lang === "en-IN" ? p.times.join(", ").toLowerCase() : p.times.map(tr).join(", ")}` : "On your station";
     rows.set(p.name.toLowerCase(), { id: p.by, name: p.name, face: faceFor(p.name), about, free: on, call: call(p.name, faceFor(p.name), about, phoneOf(p.name)) });
   }
   for (const n of notes) if (n.by !== me.id && !rows.has(n.name.toLowerCase())) rows.set(n.name.toLowerCase(), { id: n.by, name: n.name, face: faceFor(n.name), about: `Sent a note in ${languageName(n.spoken)}`, call: call(n.name, faceFor(n.name), "Sent you a voice note", phoneOf(n.name)) });

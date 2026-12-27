@@ -10,6 +10,11 @@ export const GROUND = { colors: ["#FFD0E0", "#FFEDF3", "#FFF8FA", "#FFE7EF"] as 
 export const FONT = { 400: "GoogleSans_400Regular", 500: "GoogleSans_500Medium", 600: "GoogleSans_600SemiBold", 700: "GoogleSans_700Bold", hand: "Kalam_700Bold" } as const;
 export const WIDEST = 440;
 
+/** About how wide a text is at size 1. The letters of the south are broader, and signs above or below a letter take no room. */
+export const widthOf = (text: string) => [...text.replace(/\p{Mn}/gu, "")].reduce((sum, letter) => sum + (/[\u0B80-\u0BFF\u0D00-\u0D7F]/.test(letter) ? 0.92 : /[\u0B00-\u0CFF]/.test(letter) ? 0.8 : /[\s.,]/.test(letter) ? 0.27 : 0.58), 0);
+/** The size at which a text fits on one line of this width, but never larger than `most`. */
+export const fitting = (text: string, width: number, most: number) => Math.min(most, width / Math.max(1, widthOf(text)));
+
 /** The phone we are on, or the phone-shaped column on a computer. */
 export function useScreen() {
   const { width, height } = useWindowDimensions(), safe = useSafeAreaInsets();

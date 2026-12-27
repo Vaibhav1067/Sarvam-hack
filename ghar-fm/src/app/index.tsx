@@ -8,12 +8,17 @@ import { Tape } from "../tape/tape";
 import { Icon } from "../ui/icons";
 import { Btn, Come, Page, T } from "../ui/kit";
 import { C, useScreen } from "../ui/theme";
+import { tr, useWords } from "../lib/words";
+import { LangRow } from "../ui/langrow";
 
 const LABEL = { lines: ["Everyone at home,", "one show a week"] as [string, string], show: "Ghar FM, show 1", date: "Your family" };
 
 export default function Welcome() {
   const joined = useStore((s) => s.me.joined), { u, h } = useScreen(), reels = useReels(0.12);
   useRun(reels);
+  // Some languages need more letters for the same words.
+  useWords();
+  const long = tr("Your family's own radio station").length > 32;
   const drop = useSharedValue(0), sway = useSharedValue(0);
   useEffect(() => {
     reels.speed.value = withDelay(700, withTiming(1, { duration: 900 }));
@@ -24,14 +29,15 @@ export default function Welcome() {
   if (joined) return <Redirect href="/home" />;
   return (
     <Page foot={<>
-      <View style={{ flexDirection: "row", gap: 10 }}><Btn label="Sign up" style={{ flex: 1 }} onPress={() => router.push("/join")} /><Btn tone="light" label="Sign in" style={{ flex: 1 }} onPress={() => router.push("/signin")} /></View>
-      <Btn tone="pink" icon="play" label="Try the demo" onPress={startDemo} />
+      <Btn icon="play" label="Try the demo" onPress={startDemo} />
+      <View style={{ flexDirection: "row", gap: 10 }}><Btn tone="pink" label="Sign up" style={{ flex: 1 }} onPress={() => router.push("/join")} /><Btn tone="light" label="Sign in" style={{ flex: 1 }} onPress={() => router.push("/signin")} /></View>
     </>}>
       <Animated.View style={[{ marginTop: Math.max(18, h * 0.045), alignItems: "center" }, fall]}><Tape width={340 * u} label={LABEL} reels={reels} lying /></Animated.View>
       <Come i={2} style={{ marginTop: 34 }}>
-        <T s={35} w={700} style={{ lineHeight: 39 }}>Your family's own radio station</T>
+        <T s={long ? 28 : 35} w={700} style={{ lineHeight: long ? 34 : 39 }}>Your family's own radio station</T>
         <T s={18} c={C.grey} style={{ marginTop: 10 }}>Everyone sends a short voice note. You all get one show, each in your own language, and a good reason to call home.</T>
       </Come>
+      <Come i={3} style={{ marginTop: 20 }}><LangRow /></Come>
       <Come i={4} style={{ marginTop: 18 }}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><Icon name="lock" size={20} color={C.deep} /><T w={500} style={{ flex: 1 }}>Saved recordings are locked. Only your family holds the key.</T></View>
       </Come>

@@ -21,6 +21,8 @@ import { Icon } from "../ui/icons";
 import { Btn, Dots, goBack, Ground, Head, Problem, Swap, T } from "../ui/kit";
 import { C } from "../ui/theme";
 import { Wave } from "../ui/wave";
+import { useOwnWords } from "../lib/own";
+import { tr } from "../lib/words";
 
 export default function Listen() {
   const { show: id, fly } = useLocalSearchParams<{ show?: string; fly?: string }>();
@@ -28,6 +30,7 @@ export default function Listen() {
   const show = shows.find((one) => one.id === id) ?? SAMPLE_SHOW, lang = me.lang;
   const [voiced, setVoiced] = useState<Voiced | null>(show.voiced[lang] ?? null), [problem, setProblem] = useState<string | null>(null);
   const [side, setSide] = useState<Side>("A"), [ended, setEnded] = useState(false), [landed, setLanded] = useState(!fly);
+  useOwnWords(show.sample ? [] : [show.title, show.call.reason, show.call.question]);
   // Until the show is ready in this language, the player shows it in the one it was made in.
   const using = voiced ?? Object.values(show.voiced)[0]!;
   const pieces = useMemo(() => piecesOf(show, using, lang, side), [show, using, lang, side]);
@@ -116,8 +119,8 @@ export default function Listen() {
     { id: "next", icon: "ff", label: "Next", off: !ready || ended, onPress: () => live.current.toNext() },
     { id: "call", icon: "call", label: "Call", tone: "call", lit: ended, onPress: () => { stopFlight(); callFrom(show); } },
   ], [ended, ready, show, tape.playing]);
-  const label = useMemo(() => labelOf(show), [show]);
-  const words = useAnimatedStyle(() => {
+  const title = tr(show.title), label = useMemo(() => labelOf({ no: show.no, date: show.date, title }), [show.no, show.date, title]);
+  const rising = useAnimatedStyle(() => {
     // They come up with the player, so that they never show through it.
     const on = M.phase.value === LOAD;
     return { opacity: on ? wordsAt(M.load.value) : 1, transform: [{ translateY: on ? playerAt(M.load.value, M.far.value, u) : 0 }] };
@@ -131,7 +134,7 @@ export default function Listen() {
           <Head title={side === "A" ? "Side A, their voices" : `Side B, in ${LANGS[lang].name}`} onBack={leave} right={<Btn small tone="light" icon="flip" label="Flip" accessibilityLabel="Flip the tape" disabled={!ready} onPress={() => void flip()} />} />
         </View>
         <View style={{ marginTop: deck - top - HEAD, alignItems: "center", zIndex: 2 }}><Deck skin={skin} flips={flips} u={u} label={label} side={side} reels={reels} keys={keys} strip={<Strip skin={skin} on={tape.playing} count={count} no={show.no} title={show.title} u={u} />} /></View>
-        <Animated.View style={[{ flex: 1, paddingTop: 26 * u, paddingBottom: bottom + 4 }, words]}>
+        <Animated.View style={[{ flex: 1, paddingTop: 26 * u, paddingBottom: bottom + 4 }, rising]}>
           {ended ? <Animated.View entering={LOOK === "native" ? undefined : FadeIn.duration(350)}><AskCard show={show} me={me.name} /></Animated.View>
             : problem ? <View style={{ gap: 12 }}><Problem>{problem}</Problem><Btn label="Try again" onPress={() => { setProblem(null); setTries(tries + 1); }} /></View>
               : !voiced ? <View style={{ gap: 14 }}><T s={21} w={600}>Putting your show in {LANGS[lang].name}</T><T c={C.grey}>Sarvam is translating the host and everyone's words. It takes a few seconds, once.</T><Dots /></View>
@@ -160,12 +163,12 @@ function Said({ piece, into, side, order, of }: { piece: ReturnType<typeof useTa
         {who ? <Face id={who.face} size={46} /> : <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.pink, alignItems: "center", justifyContent: "center" }}><Icon name="mic" size={22} color="#FFFFFF" /></View>}
         <View style={{ flex: 1 }}>
           <T s={17} w={600}>{who ? (who.letter ? `A letter from ${who.letter}` : who.me ? "You" : who.name) : "Your host"}</T>
-          <T c={C.grey}>{!who ? "Ghar FM" : side === "A" || piece.spoken === who.spoken ? `${who.letter ? "Read aloud in" : "Speaking"} ${languageName(who.spoken)}${who.sample ? ", a sample voice" : ""}` : `The same words, in ${languageName(piece.spoken ?? null)}`}</T>
+          <T c={C.grey}>{!who ? "Ghar FM" : side === "A" || piece.spoken === who.spoken ? who.letter ? `Read aloud in ${languageName(who.spoken)}` : who.sample ? `Speaking ${languageName(who.spoken)}, a sample voice` : `Speaking ${languageName(who.spoken)}` : `The same words, in ${languageName(piece.spoken ?? null)}`}</T>
         </View>
         {who ? <T c={C.grey}>{order} of {of}</T> : null}
       </View>
-      <T s={long ? 17 : 21} w={600} c="#827C91" numberOfLines={5} style={{ marginTop: 10, lineHeight: long ? 24 : 30 }}><T s={long ? 17 : 21} w={600} style={{ lineHeight: long ? 24 : 30 }}>{words.slice(0, said).join(" ")}</T>{said ? " " : ""}{words.slice(said).join(" ")}</T>
-      {piece.sub ? <T s={16} c={C.grey} numberOfLines={3} style={{ marginTop: 6 }}>{piece.sub}</T> : null}
+      <T s={long ? 17 : 21} w={600} raw c="#827C91" numberOfLines={5} style={{ marginTop: 10, lineHeight: long ? 24 : 30 }}><T raw s={long ? 17 : 21} w={600} style={{ lineHeight: long ? 24 : 30 }}>{words.slice(0, said).join(" ")}</T>{said ? " " : ""}{words.slice(said).join(" ")}</T>
+      {piece.sub ? <T raw s={16} c={C.grey} numberOfLines={3} style={{ marginTop: 6 }}>{piece.sub}</T> : null}
     </View>
   );
 }

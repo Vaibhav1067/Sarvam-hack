@@ -4,7 +4,7 @@ import { Platform, View } from "react-native";
 import type { Gender, Lang } from "../lib/languages";
 import { LANG_CODES, LANGS } from "../lib/languages";
 import { invited } from "../lib/pending";
-import { signUp, useStore } from "../lib/store";
+import { setMe, signUp, useStore } from "../lib/store";
 import { readCode } from "../lib/vault";
 import { Btn, Chips, Dots, Field, Head, Page, Problem, T } from "../ui/kit";
 import { Faces } from "../ui/face";
@@ -57,7 +57,7 @@ export default function Join() {
         <View style={{ gap: 9 }}>
           <T s={23} w={700}>Which language do you want to hear?</T>
           <T c={C.grey}>You can speak in any language.</T>
-          <Chips options={LANG_CODES.map((value) => ({ value, label: LANGS[value].own }))} on={[lang]} onPick={setLang} />
+          <Chips raw options={LANG_CODES.map((value) => ({ value, label: LANGS[value].own }))} on={[lang]} onPick={(next) => { setLang(next); if (!mine) setMe({ lang: next }); }} />
         </View>
         <View style={{ gap: 9 }}>
           <T s={23} w={700}>Who should read your words?</T>

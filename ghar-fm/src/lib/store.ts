@@ -9,6 +9,7 @@ import { SAMPLE_ITEMS, SAMPLE_SHOW, type FaceId, type Feeling, type Item, type S
 import { keep } from "./keep";
 import type { Gender, Lang } from "./languages";
 import type { SkinId } from "../tape/skins";
+import { deviceLang, speakTo } from "./words";
 import { newCode, newId, openFamily, readCode, type Family } from "./vault";
 
 const random = (count: number) => getRandomBytes(count);
@@ -57,12 +58,15 @@ export async function wake() {
   let mine = state.me;
   try { if (me) mine = { ...mine, ...(JSON.parse(me) as Me) }; } catch { /* start again */ }
   if (!mine.id) mine = { ...mine, id: newId(random) };
+  if (!me) mine = { ...mine, lang: deviceLang() };
+  await speakTo(mine.lang);
   const known = code && readCode(code);
   set({ me: mine, family: known ? openFamily(known) : null, ready: true });
   void refresh();
 }
 export function setMe(change: Partial<Me>) {
   set({ me: { ...state.me, ...change } });
+  if (change.lang) void speakTo(change.lang);
   void keep.write("me", JSON.stringify(state.me)).catch(() => {});
 }
 
@@ -118,12 +122,12 @@ export async function signUp(who: Pick<Me, "name" | "lang" | "gender" | "face">,
   // Lets the family see them, and lets them sign in elsewhere. Their first note does the same if this fails.
   try { await announce(0); await refresh(); } catch { /* offline */ }
 }
-export const startDemo = () => setMe({ name: "Meera", face: "meera", lang: "en-IN", gender: "female", joined: true, demo: true });
+export const startDemo = () => setMe({ name: "Meera", face: "meera", gender: "female", joined: true, demo: true });
 
 export async function leaveFamily() {
   await keep.forget("family");
   // A new id, so that the next person to sign up here is not taken for this one.
-  setMe({ ...nobody, id: newId(random), demo: false });
+  setMe({ ...nobody, lang: state.me.lang, id: newId(random), demo: false });
   set({ family: null, notes: [], relatives: [], presence: [], shows: [], free: 0, bonus: null });
   try { clearClips(); } catch { /* emptied the next time the app opens */ }
 }

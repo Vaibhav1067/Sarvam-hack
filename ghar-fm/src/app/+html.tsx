@@ -18,6 +18,8 @@ export default function Html({ children }: PropsWithChildren) {
         <meta name="description" content={ABOUT} />
         <meta name="theme-color" content="#FFD0E0" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <meta name="apple-mobile-web-app-title" content={NAME} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content={NAME} />
         <meta property="og:title" content={`${NAME}: ${LINE}`} />

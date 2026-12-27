@@ -7,13 +7,15 @@ import { useStore } from "../../lib/store";
 import { Face } from "../../ui/face";
 import { Btn, Come, Page, Round, T } from "../../ui/kit";
 import { C } from "../../ui/theme";
+import { useOwnWords } from "../../lib/own";
 
 export const WEEKLY = "What was your first job?";
 
 export default function Question() {
   const notes = useStore((s) => s.notes), me = useStore((s) => s.me), sound = useSound();
-  const real = notes.filter((note) => note.prompt === WEEKLY).map((note) => ({ id: note.id, name: note.by === me.id ? "You" : note.name, face: (note.by === me.id ? me.face : note.face ?? "ravi") as FaceId, text: note.en, voice: { text: note.text, secs: note.secs, src: note.audio, type: note.type } as Voice }));
+  const real = notes.filter((note) => note.prompt === WEEKLY).map((note) => ({ id: note.id, name: note.by === me.id ? "You" : note.name, face: (note.by === me.id ? me.face : note.face ?? "ravi") as FaceId, text: note.spoken === me.lang ? note.text : note.en, voice: { text: note.text, secs: note.secs, src: note.audio, type: note.type } as Voice }));
   const all = [...real, { id: "job-rupa", name: SAMPLE.rupa.name, face: "rupa" as FaceId, text: JOBS.rupa.en, voice: JOBS.rupa as Voice }, { id: "job-kavin", name: SAMPLE.kavin.name, face: "kavin" as FaceId, text: JOBS.kavin.en, voice: JOBS.kavin as Voice }];
+  useOwnWords(real.map((one) => one.text).filter((text) => notes.some((note) => note.en === text && note.spoken !== me.lang)));
   return (
     <Page tab>
       <T s={28} w={700} accessibilityRole="header">Question of the week</T>

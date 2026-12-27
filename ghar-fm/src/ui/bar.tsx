@@ -9,6 +9,7 @@ import { Glass, LOOK } from "./glass";
 import { Icon, type IconName } from "./icons";
 import { Press, T, way } from "./kit";
 import { C, useScreen } from "./theme";
+import { tr } from "../lib/words";
 
 const TABS: { name: string; href: Href; icon: IconName; at: number }[] = [
   { name: "Home", href: "/home", icon: "home", at: 0 }, { name: "Shows", href: "/shows", icon: "shows", at: 1 },
@@ -23,8 +24,8 @@ function Tab({ tab, on, cell, onPress }: { tab: (typeof TABS)[number]; on: boole
   const lift = useAnimatedStyle(() => ({ transform: [{ scale: 1 + k.value * 0.07 }] }));
   const color = on ? C.deep : C.grey;
   return (
-    <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={tab.name} onPress={onPress} style={{ position: "absolute", left: PAD + tab.at * cell, width: cell, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" }}>
-      <Animated.View style={[{ alignItems: "center", gap: 2 }, lift]}><Icon name={tab.icon} size={24} color={color} /><T s={11.5} w={on ? 600 : 500} c={color} style={{ lineHeight: 15 }}>{tab.name}</T></Animated.View>
+    <Pressable accessibilityRole="tab" accessibilityState={{ selected: on }} aria-selected={on} accessibilityLabel={tr(tab.name)} onPress={onPress} style={{ position: "absolute", left: PAD + tab.at * cell, width: cell, top: 0, bottom: 0, alignItems: "center", justifyContent: "center" }}>
+      <Animated.View style={[{ alignItems: "center", gap: 2 }, lift]}><Icon name={tab.icon} size={24} color={color} /><T s={11.5} w={on ? 600 : 500} c={color} numberOfLines={1} style={{ lineHeight: 15 }}>{tab.name}</T></Animated.View>
     </Pressable>
   );
 }
