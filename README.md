@@ -71,6 +71,7 @@ Press `w` for the browser, or scan the code with Expo Go. The sample show plays 
 | Setting | What it is |
 |---|---|
 | `SARVAM_API_KEY` | Your Sarvam key. It stays on the server |
+| `SARVAM_VOICE_AGENT_API_KEY`, `SARVAM_ORG_ID`, `SARVAM_WORKSPACE_ID`, `SARVAM_AGENT_ID` | Only for "Talk to the host". The key comes from the Voice Agents settings and is not the key above. Without these, everything else works |
 | `VIDEO_WISHES` | Set it to `off` to stop video wishes, which cost the most credits |
 | `EXPO_PUBLIC_SITE` | The address of your copy. On Vercel it fills itself in |
 
@@ -124,6 +125,8 @@ The code is in [`cowork.ts`](ghar-fm/src/server/cowork.ts) and [`cowork+api.ts`]
 Saved recordings are locked with the family's own key before they are stored in Supabase, and we cannot open them. While a show is being made, a note passes through our server and Sarvam for a moment to be written down and translated. Photos of letters and video wishes pass through in the same way, and we do not store them.
 
 A link for Dadi holds the family's code behind the `#`, which browsers do not send to any server. Whoever has the link can open the family's recordings, so it is as private as the code itself. A show sent as an audio file is not locked any more, and the app says so before you send it.
+
+A talk with the host is different: Sarvam keeps the sound and the words of it in the account that runs Ghar FM. The page says so before you start, and a note that you record yourself is not kept there.
 
 No voice is ever cloned. Cowork gets a key of its own, which cannot open, list or change recordings.
 
