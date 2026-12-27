@@ -197,6 +197,9 @@
  "Sarvam is translating the host and everyone's words. It takes a few seconds, once.": "Sarvam होस्ट और सबकी बातों का अनुवाद कर रहा है। बस एक बार, कुछ सेकंड लगेंगे।",
  "A letter from {0}": "{0} की चिट्ठी",
  "Your host": "आपके होस्ट",
+ "Read aloud in {0}": "{0} में पढ़ी गई",
+ "Speaking {0}, a sample voice": "{0} में, नमूना आवाज़",
+ "Speaking {0}": "{0} में बोल रहे हैं",
  "The same words, in {0}": "वही शब्द, {0} में",
  "{0} of {1}": "{1} में से {0}",
  "Your player": "आपका प्लेयर",
@@ -440,8 +443,5 @@
  "{0} Sept": "{0} सितंबर",
  "{0} Oct": "{0} अक्टूबर",
  "{0} Nov": "{0} नवंबर",
- "{0} Dec": "{0} दिसंबर",
- "Speaking {0}, a sample voice": "{0} में, नमूना आवाज़",
- "Speaking {0}": "{0} में बोल रहे हैं",
- "Read aloud in {0}": "{0} में पढ़ी गई"
+ "{0} Dec": "{0} दिसंबर"
 }
