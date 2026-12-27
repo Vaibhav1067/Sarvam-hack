@@ -16,7 +16,7 @@ const EXTRA = ["The pickle", "My exams", "Food, obviously", "Nothing much", "ano
 const found = new Map<string, string>();
 const add = (raw: string, file: string) => {
   const text = raw.replace(/&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(), bare = text.replace(/\{\d\}/g, "").trim();
-  if (!/[A-Za-z]{2}/.test(bare) || !/^[A-Z“{0-9]/.test(text) || /px |rgba|:\/\/|_|=|[a-z]\/|\/[a-z]|^[A-Z-]+$|^-|deg$|^[A-Z][a-zA-Z]+-|^\{0\}(-\w+| and \{1\})$|^\d+ [A-Z]|^(Female|Male|That was|This is only|Someone)$|side \{|^Here is an old|^Haan Dadi|^Ghar FM$|show 1$|^M\{|^BlockBlob|ABCD/.test(text)) return;
+  if (!/[A-Za-z]{2}/.test(bare) || !/^[A-Z“{0-9]/.test(text) || /px |rgba|:\/\/|_|=|[a-z]\/|\/[a-z]|^[A-Z-]+$|^-|deg$|^[A-Z][a-zA-Z]+-|^\{0\}(-\w+| and \{1\})$|^\d+ [A-Z]|^(Female|Male|That was|This is only|Someone)$|side \{|^Here is an old|^Haan Dadi|^Ghar FM$|show 1$|^M\{|^M\d|^(Storage|AbortError)$|^BlockBlob|ABCD/.test(text)) return;
   if (!found.has(text)) found.set(text, basename(file));
 };
 const whole = (node: ts.StringLiteralLike | ts.TemplateExpression) => (ts.isStringLiteralLike(node) ? node.text : node.head.text + node.templateSpans.map((span, i) => `{${i}}${span.literal.text}`).join(""));
