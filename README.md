@@ -64,7 +64,7 @@ You can speak any language that Saaras knows. You can listen in eleven languages
 
 ## Run the app
 
-You need Node.js 22 or newer, and a free key from the [Sarvam dashboard](https://dashboard.sarvam.ai).
+You need Node.js 22 (22.13 or newer), 24 (24.3 or newer) or 26, and a free key from the [Sarvam dashboard](https://dashboard.sarvam.ai).
 
 ```bash
 git clone https://github.com/Vaibhav1067/Sarvam-hack.git
