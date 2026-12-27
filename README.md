@@ -18,7 +18,7 @@ Made for the Sarvam Year-End Hackathon, track "Call Family More", by team **Crac
 
 ## Why
 
-Dadi speaks Hindi, her grandson in Chennai speaks Tamil, and the family group is full of forwards. People don't call because they don't know what to say, or in which language. A show of 30 to 60 seconds gives everyone the news, and one good reason to phone.
+Dadi speaks Hindi, her grandson in Chennai speaks Tamil, and the family group is full of forwards. People don't call because they don't know what to say, or in which language. One short show gives everyone the news, and one good reason to phone.
 
 ## Five minutes with the demo
 
@@ -52,7 +52,7 @@ Eleven Sarvam products, and each one has a job:
 | Mayura (translation) and Transliterate | Puts notes in each listener's language, and spells a sentence so that you can say it | [`sarvam.ts`](ghar-fm/src/server/sarvam.ts) |
 | Sarvam 105B | Writes the show: title, host lines, who to call and why | [`host.ts`](ghar-fm/src/server/host.ts) |
 | Bulbul (text to speech) | The host, side B, letters and call practice | [`sarvam.ts`](ghar-fm/src/server/sarvam.ts) |
-| Prism | Hears when somebody may need help. That person is called first, and the host makes no jokes about it. Every note shows what Prism heard | [`prism.ts`](ghar-fm/src/server/prism.ts) |
+| Prism | Hears when somebody may need help. That person is called first, and the host makes no jokes about it. After you send a note, the app shows what Prism heard | [`prism.ts`](ghar-fm/src/server/prism.ts) |
 | Document AI | Reads a photo of an old letter, which then becomes a track on the show | [`letter.ts`](ghar-fm/src/server/letter.ts) |
 | Dictate | Say it instead of typing it | [`dictate.ts`](ghar-fm/src/server/dictate.ts) |
 | Token Factory (embeddings) | Finds a moment by what it means, in any language | [`meaning.ts`](ghar-fm/src/server/meaning.ts) |
@@ -85,7 +85,7 @@ Press `w` for the browser, or scan the code with Expo Go. The sample show plays 
 
 To put it on Vercel, import the repository, choose `ghar-fm` as the root directory, and add `SARVAM_API_KEY`.
 
-To check every Sarvam feature against a running server, for about 6 credits:
+To check the Sarvam features that a demo visitor can use against a running server, for about 8 credits:
 
 ```bash
 npx tsx scripts/check-sarvam.mts http://localhost:8092 assets/sample/letter.jpg
@@ -111,7 +111,7 @@ Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls 
 - **A key that opens little.** Cowork's key is signed for one family and opens two tools. It cannot reach a recording ([`cowork.ts`](ghar-fm/src/server/cowork.ts)).
 - **When to worry.** Our first question to Prism, "does the speaker sound unwell?", missed most falls that came with a "don't worry", because they do not sound unwell. So now we ask what happened, not how it sounds, and we give Prism the speaker's own words as well as the English: a translation can turn "I fell" into "she fell". On 45 test sentences in ten languages it gets 43 right ([`check-prism.mts`](ghar-fm/scripts/check-prism.mts)). It still misses "my medicine has run out, but it's alright".
 - **Videos are measured, not trusted.** The server reads the length from the file itself before it pays for dubbing ([`video.ts`](ghar-fm/src/server/video.ts)).
-- **Letters are paid for once.** A repeated request to Document AI carries the same key, so it is not charged twice ([`letter.ts`](ghar-fm/src/server/letter.ts)).
+- **A retry is not a second bill.** If the network drops while a letter is being sent, the automatic retry carries the same key, so Document AI does not start a second job ([`letter.ts`](ghar-fm/src/server/letter.ts)).
 
 ## Plan a call with Sarvam Cowork
 
