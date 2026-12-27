@@ -9,8 +9,9 @@ import { Face } from "./face";
 import { Btn, Card, Dots, Problem, Round, T } from "./kit";
 import { SayField } from "./say";
 import { C } from "./theme";
+import { useOwnWords } from "../lib/own";
 
-type Moment = { id: string; name: string; face: FaceId; en: string; voice: Voice };
+type Moment = { id: string; name: string; face: FaceId; en: string; /** What is shown, when the listener speaks that language too. */ text?: string; voice: Voice };
 /** Measured with real questions: what fits scores above this, what nobody ever said stays below. */
 const CLOSE = 0.655, NEXT_TO_BEST = 0.03;
 
@@ -19,10 +20,10 @@ export function Find() {
   const notes = useStore((s) => s.notes), me = useStore((s) => s.me), sound = useSound();
   const [asked, setAsked] = useState(""), [found, setFound] = useState<Moment[] | null>(null), [busy, setBusy] = useState(false), [problem, setProblem] = useState<string | null>(null);
   const moments = useMemo<Moment[]>(() => [
-    ...notes.map((n) => ({ id: n.id, name: n.letter ? `A letter from ${n.letter}` : n.by === me.id ? "You" : n.name, face: n.face ?? "ravi", en: n.en, voice: { text: n.text, secs: n.secs, src: n.audio, type: n.type } })),
-    ...SAMPLE_ITEMS.map((item) => ({ id: item.id, name: item.name, face: item.face, en: item.en, voice: item.own })),
+    ...notes.map((n) => ({ id: n.id, name: n.letter ? `A letter from ${n.letter}` : n.by === me.id ? "You" : n.name, face: n.face ?? "ravi", en: n.en, text: n.spoken === me.lang ? n.text : n.en, voice: { text: n.text, secs: n.secs, src: n.audio, type: n.type } })),
+    ...SAMPLE_ITEMS.map((item) => ({ id: item.id, name: item.name, face: item.face, en: item.en, text: item.spoken === me.lang ? item.own.text : item.en, voice: item.own })),
     { id: "job-rupa", name: "Rupa Mashi", face: "rupa", en: `My first job: ${JOBS.rupa.en}`, voice: JOBS.rupa }, { id: "job-kavin", name: "Kavin", face: "kavin", en: `My first job: ${JOBS.kavin.en}`, voice: JOBS.kavin },
-  ], [me.id, notes]);
+  ], [me.id, me.lang, notes]);
   const look = async (question = asked) => {
     if (!question.trim() || busy) return;
     setBusy(true);
@@ -33,6 +34,7 @@ export function Find() {
       setFound(close.sort((a, b) => b.score - a.score).slice(0, 3).map(({ one }) => one));
     } catch (error) { setProblem(error instanceof Error ? error.message : "That did not work. Please try again."); } finally { setBusy(false); }
   };
+  useOwnWords((found ?? []).filter((one) => !one.text || one.text === one.en).map((one) => one.en));
   const say = useSay((text) => { setAsked(text); void look(text); });
   return (
     <Card style={{ gap: 12 }}>
@@ -45,7 +47,7 @@ export function Find() {
           {found.length ? found.map((one) => (
             <View key={one.id} style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 68 }}>
               <Face id={one.face} size={44} />
-              <View style={{ flex: 1 }}><T s={16.5} w={600}>{one.name}</T><T c={C.grey} numberOfLines={3}>{one.en}</T></View>
+              <View style={{ flex: 1 }}><T s={16.5} w={600}>{one.name}</T><T c={C.grey} numberOfLines={3}>{one.text ?? one.en}</T></View>
               <Round icon={sound.on === one.id ? "pause" : "play"} label={sound.on === one.id ? "Stop" : `Play ${one.name}`} size={46} tint={sound.on === one.id ? C.ink : undefined} onPress={() => sound.toggle(one.id, one.voice)} />
             </View>
           )) : <T c={C.grey}>Nobody has said anything like that yet. It would make a good question.</T>}

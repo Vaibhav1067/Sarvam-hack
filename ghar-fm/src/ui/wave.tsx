@@ -4,6 +4,7 @@ import { View } from "react-native";
 import Animated, { useAnimatedStyle, useDerivedValue, withTiming } from "react-native-reanimated";
 import Svg, { Rect } from "react-native-svg";
 import { clock, pieceAt, TINT, type Piece } from "../lib/family";
+import { tr } from "../lib/words";
 
 const BARS = 58;
 const Bars = memo(function Bars({ pieces, total, dim }: { pieces: Piece[]; total: number; dim?: boolean }) {
@@ -25,7 +26,7 @@ export function Wave({ pieces, total, pos, onSeek }: { pieces: Piece[]; total: n
   return (
     <View
       onLayout={(event) => setWide(event.nativeEvent.layout.width)} style={{ height: 40, flex: 1, justifyContent: "center", cursor: onSeek ? "pointer" : undefined }}
-      accessible accessibilityRole={onSeek ? "adjustable" : "image"} accessibilityLabel="Place in the show" accessibilityValue={{ text: `${clock(pos)} of ${clock(total)}` }}
+      accessible accessibilityRole={onSeek ? "adjustable" : "image"} accessibilityLabel={tr("Place in the show")} accessibilityValue={{ text: `${clock(pos)} of ${clock(total)}` }}
       accessibilityActions={onSeek ? [{ name: "increment" }, { name: "decrement" }] : undefined}
       onAccessibilityAction={({ nativeEvent }) => onSeek?.(Math.max(0, Math.min(total - 0.1, pos + (nativeEvent.actionName === "increment" ? 5 : -5))))}
       onStartShouldSetResponder={() => !!onSeek} onMoveShouldSetResponder={() => !!onSeek} onResponderRelease={({ nativeEvent }) => to(nativeEvent.locationX)}

@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch as SystemSwitch, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import Animated, { Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, LinearTransition } from "react-native-reanimated";
 import { feel } from "../lib/feel";
+import { tr, useWords } from "../lib/words";
 import { Glass, LOOK, Panes } from "./glass";
 import { Icon, type IconName } from "./icons";
 import { C, FONT, GROUND, useScreen, WIDEST } from "./theme";
@@ -13,18 +14,25 @@ const web = Platform.OS === "web";
 /** Real glass has its own answer to a finger, and it must not be faded, so our own movements leave it alone. */
 const real = LOOK === "native";
 
-export function T({ s = 15, w = 400, c = C.ink, style, ...rest }: TextProps & { s?: number; w?: 400 | 500 | 600 | 700; c?: string; style?: StyleProp<TextStyle> }) {
-  return <Text {...rest} style={[{ fontFamily: FONT[w], fontSize: s, lineHeight: Math.round(s * (s > 24 ? 1.16 : 1.38)), color: c, letterSpacing: s > 24 ? -0.5 : s > 18 ? -0.25 : 0 }, style]} />;
+/** What stands between two tags, as one text, so that it can be found in the other language. */
+const oneText = (children: ReactNode): ReactNode => (typeof children === "string" ? tr(children) : Array.isArray(children) && children.every((part) => typeof part === "string" || typeof part === "number" || part === null || part === false) ? tr(children.filter((part) => part !== null && part !== false).join("")) : children);
+/** All text in the app, in the language of the person who reads it. `raw` is for what people said themselves. */
+export function T({ s = 15, w = 400, c = C.ink, raw, style, children, ...rest }: TextProps & { s?: number; w?: 400 | 500 | 600 | 700; c?: string; raw?: boolean; style?: StyleProp<TextStyle> }) {
+  const indian = useWords() !== "en-IN", line = Math.round(s * (s > 24 ? 1.16 : 1.38)), given = StyleSheet.flatten(style)?.lineHeight;
+  // Signs above and below the letters need taller lines, and letters that hang together can't be moved closer.
+  const tall = indian ? { lineHeight: Math.max(given ?? 0, Math.round(s * (s > 24 ? 1.34 : 1.45))), letterSpacing: 0 } : null;
+  return <Text {...rest} style={[{ fontFamily: FONT[w], fontSize: s, lineHeight: line, color: c, letterSpacing: s > 24 ? -0.5 : s > 18 ? -0.25 : 0 }, style, tall]}>{raw ? children : oneText(children)}</Text>;
 }
 
 /** Gives under the finger and springs back. Real glass does that by itself, so there it is `still`. */
 export function Press({ children, style, onPress, quiet, still, ...rest }: Omit<PressableProps, "style" | "children"> & { style?: StyleProp<ViewStyle>; children?: ReactNode; quiet?: boolean; still?: boolean }) {
   const down = useSharedValue(0);
+  useWords();
   const give = useAnimatedStyle(() => ({ transform: [{ scale: 1 - down.value * 0.035 }] }));
   return (
     <Animated.View style={[give, style, rest.disabled && !still ? { opacity: 0.55 } : null]}>
       <Pressable
-        accessibilityRole="button" {...rest}
+        accessibilityRole="button" {...rest} accessibilityLabel={rest.accessibilityLabel && tr(rest.accessibilityLabel)}
         onPressIn={() => { if (!still) down.value = withTiming(1, { duration: 90 }); }}
         onPressOut={() => { if (!still) down.value = withSpring(0, { stiffness: 420, damping: 17, mass: 0.7 }); }}
         onPress={(event) => { if (!quiet) feel.tap(); onPress?.(event); }}
@@ -48,7 +56,7 @@ export function Btn({ label, tone = "dark", icon, small, onPress, disabled, styl
       <Glass radius={high / 2} tint={tint} interactive={!disabled} style={tone === "pink" ? FLAT : null}>
         <View style={{ minHeight: high, paddingHorizontal: small ? 17 : 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 }}>
           {icon ? <Icon name={icon} size={small ? 18 : 20} color={fg} /> : null}
-          <T s={small ? 15 : 16.5} w={600} c={fg} numberOfLines={1}>{label}</T>
+          <T s={small ? 15 : 16.5} w={600} c={fg} numberOfLines={2} style={{ textAlign: "center", flexShrink: 1 }}>{label}</T>
         </View>
       </Glass>
     </Press>
@@ -72,15 +80,16 @@ export const Card = ({ children, style }: { children: ReactNode; style?: StylePr
   <View style={[{ borderRadius: 26, padding: 17, backgroundColor: LOOK === "solid" ? "#FFFFFF" : "rgba(255,255,255,0.88)", boxShadow: "0 4px 16px rgba(138,31,74,0.12)" }, style]}>{children}</View>
 );
 
-export function Chips<V extends string>({ options, on, onPick, many }: { options: { value: V; label: string }[]; on: readonly V[]; onPick: (value: V) => void; many?: boolean }) {
+export function Chips<V extends string>({ options, on, onPick, many, raw }: { options: { value: V; label: string }[]; on: readonly V[]; onPick: (value: V) => void; many?: boolean; /** Names of languages stay in their own letters. */ raw?: boolean }) {
   return (
     <Panes accessibilityRole={many ? undefined : "radiogroup"} style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-      {options.map(({ value, label }) => <Chip key={value} label={label} on={on.includes(value)} many={many} onPress={() => onPick(value)} />)}
+      {options.map(({ value, label }) => <Chip key={value} label={label} on={on.includes(value)} many={many} raw={raw} onPress={() => onPick(value)} />)}
     </Panes>
   );
 }
-function Chip({ label, on, many, onPress }: { label: string; on: boolean; many?: boolean; onPress: () => void }) {
+function Chip({ label, on, many, raw, onPress }: { label: string; on: boolean; many?: boolean; raw?: boolean; onPress: () => void }) {
   const k = useSharedValue(on ? 1 : 0);
+  useWords();
   useEffect(() => { k.value = withTiming(on ? 1 : 0, { duration: 180 }); }, [k, on]);
   const dark = useAnimatedStyle(() => ({ opacity: k.value }));
   const ink = useAnimatedStyle(() => ({ color: interpolateColor(k.value, [0, 1], [C.ink, "#FFFFFF"]) }));
@@ -89,7 +98,7 @@ function Chip({ label, on, many, onPress }: { label: string; on: boolean; many?:
       <Glass radius={22} interactive tint={real && on ? C.ink : undefined} style={[{ minHeight: 44, paddingHorizontal: 17, justifyContent: "center" }, LOOK === "solid" ? { boxShadow: "0 0 0 1px rgba(26,22,38,0.10)" } : null]}>
         {/* Real glass changes its own colour. Elsewhere a dark pane fades in on the clear one. */}
         {real ? null : <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, dark]}><Glass radius={22} tint={C.ink} style={{ flex: 1 }} /></Animated.View>}
-        <Animated.Text style={[{ fontFamily: FONT[500], fontSize: 15.5, zIndex: 1 }, ink]}>{label}</Animated.Text>
+        <Animated.Text style={[{ fontFamily: FONT[500], fontSize: 15.5, zIndex: 1 }, ink]}>{raw ? label : tr(label)}</Animated.Text>
       </Glass>
     </Press>
   );
@@ -97,9 +106,10 @@ function Chip({ label, on, many, onPress }: { label: string; on: boolean; many?:
 
 export function Field({ style, ...rest }: TextInputProps) {
   const [on, setOn] = useState(false);
+  useWords();
   return (
     <TextInput
-      placeholderTextColor="#726C81" autoCorrect={false} {...rest}
+      placeholderTextColor="#726C81" autoCorrect={false} {...rest} placeholder={rest.placeholder && tr(rest.placeholder)} accessibilityLabel={rest.accessibilityLabel && tr(rest.accessibilityLabel)}
       onFocus={() => setOn(true)} onBlur={() => setOn(false)}
       style={[{ height: 54, borderRadius: 17, backgroundColor: "#FFFFFF", borderWidth: 2, borderColor: on ? C.pink : "#DDD8E6", paddingHorizontal: 16, fontSize: 18, fontFamily: FONT[500], color: C.ink }, web ? ({ outlineStyle: "none" } as object) : null, style]}
     />
@@ -208,7 +218,7 @@ export function Swap({ id, glass, children, style }: { id: string; glass?: boole
 
 /** An iPhone brings its own, which turns to glass while you hold it. */
 export function Switch({ on, label, onChange }: { on: boolean; label: string; onChange: () => void }) {
-  if (Platform.OS === "ios") return <SystemSwitch accessibilityLabel={label} value={on} onValueChange={onChange} trackColor={{ true: C.call }} />;
+  if (Platform.OS === "ios") return <SystemSwitch accessibilityLabel={tr(label)} value={on} onValueChange={onChange} trackColor={{ true: C.call }} />;
   return <OwnSwitch on={on} />;
 }
 function OwnSwitch({ on }: { on: boolean }) {
@@ -234,7 +244,7 @@ export function Dots({ color = C.pink }: { color?: string }) {
     const timer = setInterval(() => alive && go(), 1080);
     return () => { alive = false; clearInterval(timer); };
   }, [k]);
-  return <View accessibilityLabel="Working" style={{ flexDirection: "row", gap: 5 }}>{[0, 1, 2].map((i) => <Dot key={i} i={i} k={k} color={color} />)}</View>;
+  return <View accessibilityLabel={tr("Working")} style={{ flexDirection: "row", gap: 5 }}>{[0, 1, 2].map((i) => <Dot key={i} i={i} k={k} color={color} />)}</View>;
 }
 function Dot({ i, k, color }: { i: number; k: { value: number }; color: string }) {
   const style = useAnimatedStyle(() => { const lift = Math.max(0, 1 - Math.abs(k.value - i - 0.5) * 1.3); return { opacity: 0.35 + 0.65 * lift, transform: [{ translateY: -4 * lift }] }; });
