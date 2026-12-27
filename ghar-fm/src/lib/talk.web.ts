@@ -10,7 +10,8 @@ import { HZ, keepVoice, type Who } from "./turns";
 
 export const canTalk = true;
 /** How long the host may take to pick up. */
-const RING_MS = 20_000, LOST = "The talk broke off. Check the internet and try again.";
+const RING_MS = 40_000, /** The host breathes between two sentences. Only after this long is it the person's turn. */ BREATH_MS = 900, /** Softer than this is an open line, not a voice. */ VOICE = 0.006;
+const LOST = "The talk broke off. Check the internet and try again.";
 
 /** The SDK puts our server's answer inside its own error. Only our sentence is shown. */
 function reasonOf(error: unknown): string {
@@ -28,13 +29,14 @@ export function useTalk(): Talk {
   const start = useCallback<Talk["start"]>(async ({ name, lang, question, family }) => {
     if (end.current) return;
     const kept = keepVoice();
-    let agent: ConversationAgent | null = null, over = false, greeted = false;
+    let agent: ConversationAgent | null = null, over = false, mine = false, ending = false, quiet: ReturnType<typeof setTimeout> | undefined;
     const ring = setTimeout(() => end.current?.({ problem: LOST }), RING_MS);
     end.current = (how) => {
       if (over) return;
       over = true;
       end.current = null;
       clearTimeout(ring);
+      clearTimeout(quiet);
       level.value = withTiming(0, { duration: 250 });
       void agent?.stop().catch(() => {});
       if (how === "drop") return;
@@ -45,6 +47,28 @@ export function useTalk(): Talk {
       // The way a recorded note is made: small enough for a slow connection.
       pack(story, HZ, 48).then((bytes) => { setTake({ bytes, type: "audio/mpeg", secs: story.length / HZ }); setState("done"); }, () => { setProblem(LOST); setState("idle"); });
     };
+    const listenNow = (spokeOver = false) => {
+      clearTimeout(quiet);
+      quiet = undefined;
+      if (over) return;
+      if (ending) return end.current?.("finish");
+      mine = true;
+      kept.turn("me", spokeOver);
+      setWho("me");
+    };
+    // Sarvam's line is never closed between two sentences, and nothing says that the host has finished. So we listen to it.
+    const hostSounds = () => {
+      if (over) return;
+      clearTimeout(ring);
+      clearTimeout(quiet);
+      quiet = setTimeout(listenNow, BREATH_MS);
+      mine = false;
+      kept.turn("host");
+      setWho("host");
+      setState("live");
+    };
+    /** The host hangs up right after its goodbye. That is played to the end first. */
+    const hangUp = () => { if (over) return; ending = true; if (!quiet) end.current?.("finish"); };
     setProblem(null); setTake(null); setLines([]); setWho("host"); setState("ringing");
 
     try {
@@ -58,8 +82,7 @@ export function useTalk(): Talk {
       const { ConversationAgent, BrowserAudioInterface, InteractionType } = await import("@sarvam/voice-agents-sdk/browser");
       if (over) return;
       const show = (rms: number) => { level.value = withTiming(Math.min(1, rms * 6), { duration: 110 }); };
-      const sound = new BrowserAudioInterface(HZ, { outputLevelCallback: ({ rms }) => show(rms) }), listen = sound.start.bind(sound), close = sound.stop.bind(sound);
-      let mine = false;
+      const sound = new BrowserAudioInterface(HZ, { outputLevelCallback: ({ rms }) => { if (rms > VOICE) hostSounds(); if (!mine) show(rms); } }), listen = sound.start.bind(sound), close = sound.stop.bind(sound);
       // Everything the microphone hears passes here on its way to Sarvam, so the person's own voice can be kept for the show.
       sound.start = async (send) => {
         await listen(async (bytes, count) => {
@@ -84,25 +107,15 @@ export function useTalk(): Talk {
           const line: Line = { who: (role as string) === "user" ? "me" : "host", text: content.trim() };
           if (!over && line.text) setLines((all) => [...all, line]);
         },
-        stateCallback: (now) => {
-          if (over) return;
-          const at = now as string;
-          if (at === "error") return end.current?.({ problem: LOST });
-          // It says "listening" as soon as it is connected, but the host always speaks first.
-          if (at === "speaking") greeted = true;
-          else if (at !== "listening" || !greeted) return;
-          clearTimeout(ring);
-          mine = at === "listening";
-          kept.turn(mine ? "me" : "host");
-          setWho(mine ? "me" : "host");
-          setState("live");
-        },
-        endCallback: async () => { if (!over) end.current?.("finish"); },
+        stateCallback: (now) => { if ((now as string) === "error" && !over) end.current?.({ problem: LOST }); },
+        // Somebody who speaks over the host is listened to at once.
+        eventCallback: async ({ type }) => { if ((type as string) === "server.event.user_interrupt" && !mine) listenNow(true); },
+        endCallback: async () => hangUp(),
       });
       await agent.start();
       if (over) { await agent.stop().catch(() => {}); return; }
       await agent.waitForDisconnect();
-      if (!over) end.current?.("finish");
+      hangUp();
     } catch (error) {
       if (!over) end.current?.({ problem: reasonOf(error) });
     }
