@@ -15,14 +15,14 @@ Dadi speaks Hindi, her grandson in Chennai speaks Tamil, and the family group is
 ## Five minutes with the demo
 
 1. Press "Try the demo" and play show 12. Press "Flip" for side B.
-2. Press "Record", say anything in any Indian language, and send it. You see your own words, and what they mean in English.
+2. Press "Record", say anything in any Indian language, and send it. You see your own words, and what they mean in English. Then try "Don't worry, I just fell in the bathroom", and see Prism notice it.
 3. Press "Make show 13 now". A new host script is written and spoken around your note.
 4. Under "Record", open "Have an old letter?" and try the sample letter, or a photo of your own.
 5. Under "Shows", ask "Who fixed bikes?" in any language, and hear the moment in their voice.
-6. Open "Call Dadi", press the mic and say something. You learn how to say it in Hindi.
-
+6. Open "Call Dadi", press the mic and say something. You learn how to say it in Hindi. "Say it on WhatsApp" works on a laptop too.
 7. On Home, press "Send it on WhatsApp". The whole show becomes one audio file in the language you pick.
 8. On Home, press "A link for Dadi", make the link and send it to another phone. It opens a page with one big button: listen, speak, done.
+9. On Home, "Send a video wish" has one that is already dubbed from English to Hindi, and "Plan a call" asks our Cowork tool, live.
 
 The demo stores nothing.
 
@@ -41,12 +41,12 @@ In most families the person we want to hear is the one who won't sign up. So nob
 | Mayura (translation) and Transliterate | Puts notes in each listener's language, and spells a sentence so that you can say it | [`sarvam.ts`](ghar-fm/src/server/sarvam.ts) |
 | Sarvam 105B | Writes the show: title, host lines, who to call and why | [`host.ts`](ghar-fm/src/server/host.ts) |
 | Bulbul (text to speech) | The host, side B, letters and call practice | [`sarvam.ts`](ghar-fm/src/server/sarvam.ts) |
-| Prism | Hears when somebody may need help. That person is called first, and the host makes no jokes about it | [`prism.ts`](ghar-fm/src/server/prism.ts) |
+| Prism | Hears when somebody may need help. That person is called first, and the host makes no jokes about it. Every note shows what Prism heard | [`prism.ts`](ghar-fm/src/server/prism.ts) |
 | Document AI | Reads a photo of an old letter, which then becomes a track on the show | [`letter.ts`](ghar-fm/src/server/letter.ts) |
 | Dictate | Say it instead of typing it | [`dictate.ts`](ghar-fm/src/server/dictate.ts) |
 | Token Factory (embeddings) | Finds a moment by what it means, in any language | [`meaning.ts`](ghar-fm/src/server/meaning.ts) |
-| Content Studio (dubbing) | A video wish of up to 15 seconds, in their language. For signed-up families | [`dub.ts`](ghar-fm/src/server/dub.ts) |
-| Cowork | Finds a free time in your calendar, and Ghar FM gives it the words | [`cowork.ts`](ghar-fm/src/server/cowork.ts) |
+| Content Studio (dubbing) | A video wish of up to 15 seconds, in their language. The demo shows one that is already dubbed, and signed-up families make their own | [`dub.ts`](ghar-fm/src/server/dub.ts) |
+| Cowork | Finds a free time in your calendar, and Ghar FM gives it the words. The demo can ask the same tool, live | [`cowork.ts`](ghar-fm/src/server/cowork.ts) |
 
 You can speak any language that Saaras knows. You can listen in eleven languages: English, Hindi, Tamil, Bengali, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia. The app itself, down to the handwriting on the cassette, is in your language too. Sarvam 105B translated its words, with the Hindi beside each line to show what it means (`scripts/make-words.mts`).
 
@@ -90,6 +90,15 @@ Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls 
 | `ghar-fm-prototype/` | The clickable prototype before the app |
 | `ghar-fm-app/` | The first five designs to choose from |
 | `pictures/` | Screenshots along the way |
+
+### Details that took some care
+
+- **Two translators.** What somebody says at home goes through Mayura in everyday words. A written letter goes through Sarvam Translate, which is formal and knows more languages ([`sarvam.ts`](ghar-fm/src/server/sarvam.ts)).
+- **Locked on the phone.** Recordings are encrypted before they leave the phone, and the server that talks to Sarvam keeps nothing.
+- **A key that opens little.** Cowork's key is signed for one family and opens two tools. It cannot reach a recording ([`cowork.ts`](ghar-fm/src/server/cowork.ts)).
+- **When to worry.** Prism's limit was set by trying real sentences. "Don't worry, I just fell in the bathroom" scored 0.62, and a joke about an exam 0.37, so the line is at 0.5 ([`prism.ts`](ghar-fm/src/server/prism.ts)).
+- **Videos are measured, not trusted.** The server reads the length from the file itself before it pays for dubbing ([`video.ts`](ghar-fm/src/server/video.ts)).
+- **Letters are paid for once.** A repeated request to Document AI carries the same key, so it is not charged twice ([`letter.ts`](ghar-fm/src/server/letter.ts)).
 
 ## Plan a call with Sarvam Cowork
 
