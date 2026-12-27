@@ -1,6 +1,6 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { BackHandler, View } from "react-native";
+import { BackHandler, Platform, View } from "react-native";
 import Animated, { Easing, FadeIn, useAnimatedStyle } from "react-native-reanimated";
 import { clock, piecesOf, SAMPLE_SHOW, type Side, type Voiced } from "../lib/family";
 import { feel } from "../lib/feel";
@@ -135,7 +135,7 @@ export default function Listen() {
         </View>
         <View style={{ marginTop: deck - top - HEAD, alignItems: "center", zIndex: 2 }}><Deck skin={skin} flips={flips} u={u} label={label} side={side} reels={reels} keys={keys} strip={<Strip skin={skin} on={tape.playing} count={count} no={show.no} title={show.title} u={u} />} /></View>
         <Animated.View style={[{ flex: 1, paddingTop: 26 * u, paddingBottom: bottom + 4 }, rising]}>
-          {ended ? <Animated.View entering={LOOK === "native" ? undefined : FadeIn.duration(350)}><AskCard show={show} me={me.name} /></Animated.View>
+          {ended ? <Animated.View entering={LOOK === "native" ? undefined : FadeIn.duration(350)}><AskCard show={show} me={me.name} />{Platform.OS === "web" ? <Btn tone="light" icon="send" label="Send it on WhatsApp" style={{ marginTop: 12 }} onPress={() => { stopFlight(); router.push({ pathname: "/send", params: { show: show.id } }); }} /> : null}</Animated.View>
             : problem ? <View style={{ gap: 12 }}><Problem>{problem}</Problem><Btn label="Try again" onPress={() => { setProblem(null); setTries(tries + 1); }} /></View>
               : !voiced ? <View style={{ gap: 14 }}><T s={21} w={600}>Putting your show in {LANGS[lang].name}</T><T c={C.grey}>Sarvam is translating the host and everyone's words. It takes a few seconds, once.</T><Dots /></View>
                 : (
