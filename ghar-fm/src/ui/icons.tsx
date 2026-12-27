@@ -23,6 +23,9 @@ const ICONS = {
   family: (c) => line(<><Circle cx={9} cy={8} r={4} {...stroke(c)} /><Path d="M2 21c0-9 14-9 14 0M16.500 4.500a4 4 0 0 1 0 7M19 15c2 1 3 3 3 6" {...stroke(c)} /></>),
   lock: (c) => line(<><Rect x={4.500} y={10.500} width={15} height={10.500} rx={3} fill={c} /><Path d="M8 10.500V7.500a4 4 0 0 1 8 0v3" {...stroke(c, 2.200)} /></>),
   speaker: (c) => line(<><Path d="M4 9.500v5h3.500l5 4v-13l-5 4z" fill={c} /><Path d="M16 9a4.500 4.500 0 0 1 0 6M18.600 6.400a8 8 0 0 1 0 11.200" {...stroke(c, 2)} /></>),
+  photo: (c) => line(<><Rect x={2.500} y={6} width={19} height={14} rx={3} {...stroke(c)} /><Path d="M8 6l1.500-2.500h5L16 6" {...stroke(c)} /><Circle cx={12} cy={13} r={3.600} {...stroke(c)} /></>),
+  video: (c) => line(<><Rect x={2} y={6} width={13} height={12} rx={3} {...stroke(c)} /><Path d="m15 11 6.500-3.500v9L15 13" {...stroke(c)} /></>),
+  search: (c) => line(<><Circle cx={10.500} cy={10.500} r={6.500} {...stroke(c, 2.200)} /><Path d="m15.500 15.500 5 5" {...stroke(c, 2.200)} /></>),
   next: (c) => <Path d="m9 5 7 7-7 7" {...stroke(c, 2.4)} />,
 } satisfies Record<string, Draw>;
 
