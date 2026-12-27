@@ -12,8 +12,9 @@ import { useReels } from "./reels";
 import { Solid } from "./solid";
 import { useStand, type Stand } from "./stand";
 import { RATIO, type Label } from "./tape";
+import { tr } from "../lib/words";
 
-export const labelOf = (show: Pick<Show, "no" | "date" | "title">): Label => ({ lines: onTwoLines(show.title), show: `Ghar FM, show ${show.no}`, date: show.date });
+export const labelOf = (show: Pick<Show, "no" | "date" | "title">): Label => ({ lines: onTwoLines(tr(show.title)), show: `Ghar FM, show ${show.no}`, date: show.date });
 /** The middle of the tape once it is in the player. The flight has to know it before that screen exists. */
 const middleOf = ({ left, w, deck, u, skin }: Stand) => ({ x: left + w / 2 + (skin.seat.x - 175) * u, y: deck + skin.seat.y * u });
 

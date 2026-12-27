@@ -8,6 +8,7 @@ import { feel } from "../lib/feel";
 import { Icon, type IconName } from "../ui/icons";
 import { T } from "../ui/kit";
 import { CALL, RED, type Look, type Skin } from "./skins";
+import { tr } from "../lib/words";
 
 export type KeyDef = { id: string; icon: IconName; label: string; tone?: "call" | "red"; /** Stays down by itself, like Record. */ down?: boolean; lit?: boolean; off?: boolean; onPress: () => void };
 
@@ -88,7 +89,7 @@ export const Key = memo(function Key({ def, skin, i, u }: { def: KeyDef; skin: S
   }
   return (
     <Pressable
-      accessibilityRole="button" accessibilityLabel={def.label} accessibilityState={{ disabled: def.off }} disabled={def.off}
+      accessibilityRole="button" accessibilityLabel={tr(def.label)} accessibilityState={{ disabled: def.off }} disabled={def.off}
       style={{ position: "absolute", left: slot.x * u, top: slot.y * u, width: w, height: h + (slot.under ? 28 : HIGH) * u }}
       onPressIn={() => { held.value = withTiming(1, { duration: 60 }); feel.key(); }} onPressOut={() => { held.value = withTiming(def.down ? 1 : 0, { duration: 120 }); }} onPress={def.onPress}
     >

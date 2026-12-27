@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useDerivedValue, withTiming } from "react-n
 import { T } from "../ui/kit";
 import { FONT } from "../ui/theme";
 import type { Skin } from "./skins";
+import { tr } from "../lib/words";
 
 /** One wheel of the counter. It rolls to its number. */
 const Digit = memo(function Digit({ n, u }: { n: number; u: number }) {
@@ -39,7 +40,7 @@ export const Strip = memo(function Strip({ skin, on, count, no, title, u }: Prop
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {skin.id === "dial" ? <Dial no={no} u={u} /> : null}
       {skin.id === "long" ? <T s={14 * u} w={600} c="#4B4030" numberOfLines={1} style={{ position: "absolute", left: 20 * u, right: 20 * u, top: 264 * u, lineHeight: 20 * u, textAlign: "center" }}>{title}</T> : null}
-      <View accessibilityLabel={on ? "On air" : "Off air"} style={{ position: "absolute", left: lamp.x * u, top: lamp.y * u, width: (lamp.w ?? 58) * k, height: 24 * k, borderRadius: 7 * k, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#FFF1D6" : glass, boxShadow: on ? "0 0 15px rgba(255,241,214,0.85), inset 0 0 5px #FFB347" : `inset 0 2px 3px rgba(0,0,0,0.5), 0 1px 0 ${lip ?? "rgba(255,255,255,0.35)"}` }}>
+      <View accessibilityLabel={tr(on ? "On air" : "Off air")} style={{ position: "absolute", left: lamp.x * u, top: lamp.y * u, width: (lamp.w ?? 58) * k, height: 24 * k, borderRadius: 7 * k, alignItems: "center", justifyContent: "center", backgroundColor: on ? "#FFF1D6" : glass, boxShadow: on ? "0 0 15px rgba(255,241,214,0.85), inset 0 0 5px #FFB347" : `inset 0 2px 3px rgba(0,0,0,0.5), 0 1px 0 ${lip ?? "rgba(255,255,255,0.35)"}` }}>
         <T s={13 * k} w={700} c={on ? "#B80F2E" : word} numberOfLines={1} style={{ lineHeight: 17 * k }}>On air</T>
       </View>
       {counter ? (
