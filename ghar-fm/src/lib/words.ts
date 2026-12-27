@@ -42,6 +42,10 @@ export async function speakTo(lang: Lang): Promise<void> {
   if (typeof document !== "undefined") document.documentElement.lang = lang.slice(0, 2);
   redraw();
 }
+/** One text in a language that is not on the screen, such as a message for somebody else. */
+export async function textIn(lang: Lang, text: string): Promise<string> {
+  try { return (await BOOKS[lang]?.())?.default[text] ?? text; } catch { return text; }
+}
 /** Adds texts that no book can have, such as the title of a family's own show. */
 export function learn(lang: Lang, words: Words) {
   learned.set(lang, { ...learned.get(lang), ...words });
