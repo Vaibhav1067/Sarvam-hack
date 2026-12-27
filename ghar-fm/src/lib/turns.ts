@@ -5,7 +5,7 @@
 export const HZ = 16_000;
 const FRAME = HZ / 100, /** Softer than this is the room, not a voice. */ LOUD = 0.012 * 32768, EDGE = 25, BREATH = 70, GAP = Math.round(HZ * 0.3);
 /** How much is remembered from the time when the host seemed to be speaking still, and how long its echo can last. */
-const EARLY = HZ * 1.2, ECHO = HZ / 4;
+const EARLY = HZ * 3, ECHO = HZ / 4, /** The host stops about this long after somebody speaks over it. */ OVER = HZ * 1.2;
 /** Shorter turns are a yes, a no or a hello. */
 const SHORTEST = 120, /** Saaras listens to 30 seconds at most. */ LONGEST = HZ * 29;
 
@@ -44,7 +44,7 @@ export function keepVoice() {
      */
     turn(next: Who, spokeOver = false) {
       if (next === "me" && who === "host") {
-        const heard = join(early), from = spokeOver ? 0 : Math.max(0, Math.min(heard.length, heard.length - since));
+        const heard = join(early), from = Math.max(0, heard.length - (spokeOver ? OVER : Math.max(0, since)));
         turns.push([heard.slice(from)]);
       }
       if (next === "host") since = -ECHO;
