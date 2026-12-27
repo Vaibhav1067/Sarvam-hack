@@ -10,6 +10,10 @@
 
 **[Watch the film](ghar-fm-ad/ghar-fm-demo.mp4) (1:26): "Dadi never installed the app".** Every voice in it is Sarvam Bulbul, and every screen is the real app. Our first film is [here](ghar-fm-ad/ghar-fm-ad-small.mp4) (1:57).
 
+[![Five screens from the walkthrough: the show, recording a note, sending it, Dadi's one button, and calling her](pictures/walkthrough.jpg)](ghar-fm-ad/ghar-fm-walkthrough.mp4)
+
+**[Watch the walkthrough](ghar-fm-ad/ghar-fm-walkthrough.mp4) (0:58).** Our team going through the live demo, from pressing play to calling Dadi. Loading time is cut, and the voices are samples.
+
 Made for the Sarvam Year-End Hackathon, track "Call Family More", by team **Cracked**: Vaibhav, Armaan ([Armaan1005](https://github.com/Armaan1005)) and Anushka.
 
 ## Why
