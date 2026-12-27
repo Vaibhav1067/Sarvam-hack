@@ -49,7 +49,7 @@ const rules = (lang: Lang) => `You translate the words of a phone app into ${LAN
 The app is Ghar FM. Everyone in a family records a short voice note. The app makes one radio show from them, on a cassette tape. Side A has their real voices, side B the same words in the listener's language. After the show it says who to phone, and why.
 
 - Write the way people in a warm family speak today: short, simple, respectful (the polite "you"). Everyday English loanwords such as phone, app, photo, video, show, demo, radio are fine, in ${LANGS[lang].name} script.
-- Write everything in ${LANGS[lang].name} script. Only these stay in Latin letters: Ghar FM, Sarvam, Cowork, MCP, API.
+- Write everything in ${LANGS[lang].name} script. Only these stay in Latin letters: Ghar FM, Sarvam, Sarvam Voice Agents, Cowork, MCP, API.
 - Buttons and labels must be as short as the English. A tab called Home, Shows, Question or Family gets one short word.
 - "Show" as a noun is a radio show, never "to show" or a display. "Note" is a voice note. "Flip" turns the cassette over. "Player" is a cassette player. "Free" means free to talk, not free of cost. "Call" is a phone call.
 - {0} and {1} are filled in later with a name, a number or a language. Keep each one exactly once and put it where the grammar needs it. Do not attach endings that only fit some words.
@@ -67,7 +67,7 @@ const SCRIPT: Record<string, RegExp> = {
 /** Written by hand. It shows the model what each text means. */
 const HINDI = JSON.parse(readFileSync("src/words/hi-IN.json", "utf8")) as Record<string, string>;
 const slots = (text: string) => (text.match(/\{\d\}/g) ?? []).sort().join();
-const LATIN = /JPEG|PNG|one shared key for everyone|key|Ghar FM|Sarvam|Cowork|Custom|Add|MCP|API key|API|indus\.sarvam\.ai|Connectors|FM/g;
+const LATIN = /Voice Agents|JPEG|PNG|one shared key for everyone|key|Ghar FM|Sarvam|Cowork|Custom|Add|MCP|API key|API|indus\.sarvam\.ai|Connectors|FM/g;
 const good = (key: string, text: unknown, lang: Lang): text is string =>
   typeof text === "string" && !!text.trim() && slots(key) === slots(text) && (SCRIPT[lang]!.test(text) || key === "Ghar FM") && !/[A-Za-z]{3}|'s/.test(text.replace(LATIN, "")) && text.length < key.length * 2.6 + 24;
 

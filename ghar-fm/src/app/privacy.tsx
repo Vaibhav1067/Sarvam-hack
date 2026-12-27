@@ -11,6 +11,7 @@ const FACTS = [
   ["Locked before it is saved", "Your phone locks each recording, its words and your name with your family's key. We only store the locked version."],
   ["Only your family has the key", "The key comes from your family's code and stays on your phones. Nobody at Ghar FM can open or listen to a saved recording."],
   ["Heard once, to be translated", "To write down and translate a note, it passes through our server to Sarvam AI. Our server keeps no copy."],
+  ["A talk with the host is different", "Sarvam keeps the sound and the words of it in the account of Ghar FM. If you don't want that, record a note yourself."],
   ["Your voice is never copied", "Other languages are read by ready-made voices. We never make an AI copy of anyone in your family."],
 ];
 const EXAMPLE = "Today I made carrot pickle, just the way your grandfather liked it.";
