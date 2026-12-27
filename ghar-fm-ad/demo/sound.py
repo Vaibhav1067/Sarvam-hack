@@ -1,6 +1,6 @@
 """Music, sounds and voices of the new film, timed by plan.json. python sound.py -> mix.wav"""
 import json, wave, re, subprocess, numpy as np
-from scipy.signal import lfilter, fftconvolve, butter, sosfilt, resample_poly
+from scipy.signal import sosfiltfilt, lfilter, fftconvolve, butter, sosfilt, resample_poly
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 sr=44100; P=json.load(open('plan.json',encoding='utf8')); N=int(P['total']*sr); rng=np.random.default_rng(11); pi=np.pi
 def raw(n): return np.fromfile(f'snd/{n}.raw',dtype=np.float32).astype(float)
@@ -204,7 +204,7 @@ for l in P['lines']:
     VO.put(x,l['at']); LINES[l['id']]=(l['at'],l['at']+len(x)/sr,x)
 room=Bus(); room.L+=VO.L; room.R+=VO.R; room.verb(.6,1.0,300,4500); VO.L+=(room.L-VO.L)*.05; VO.R+=(room.R-VO.R)*.05
 # ---- mix
-music=np.stack([M.L*.98+FL.L*.9+DR.L*.95, M.R*.98+FL.R*.9+DR.R*.95],1)[:N]*1.25
+bed=np.stack([M.L*.98,M.R*.98],1)[:N]*1.25; tune=np.stack([FL.L*.9+DR.L*.95,FL.R*.9+DR.R*.95],1)[:N]*1.25   # the tune and the drums are what words have to fight with
 sounds=np.stack([S.L+X.L, S.R+X.R],1)[:N]
 vo=np.stack([VO.L,VO.R],1)[:N]
 def db(q): return 10*np.log10((q**2).mean()+1e-12)
@@ -214,19 +214,30 @@ T=np.arange(N)/sr
 # the music's level over time, before the voices push it down (dB)
 ride=np.interp(T,[0,5.0,5.3,9.3,9.7,15.0,15.4,22.6,22.9,36.4,36.8,43.8,44.2,55.4,55.9,65.6,65.9,68.2,68.6,75.4,76.2,76.9,80.9,81.2,83.8,84.6,86.5],
                  [0,0,  -3, -3,  2,  2,   0,   0,   -4,  -4,  3,   3,   0,   0,   -3,  -3,  -5,  -5,  0,   0,   3,   6,   6,  1,   2,   5,   3])
-music*=10**(ride[:,None]/20)
-# each line gets as much room as it needs: 11 dB between voice and music (10 in the big moment)
+bed*=10**(ride[:,None]/20); tune*=10**(ride[:,None]/20)
+# While somebody speaks, and in the short breaths between two lines, the tune and the drums nearly leave, and what stays is
+# hollowed out where speech lives (300 to 4000 Hz). The music only comes back where nobody speaks for a while.
+talk=np.zeros(N); spans=sorted((a,b) for a,b,_ in LINES.values()); joined=[list(spans[0])]
+for a,b in spans[1:]:
+    if a-joined[-1][1]<1.25: joined[-1][1]=b
+    else: joined.append([a,b])
+for a,b in joined: talk=np.maximum(talk,np.interp(T,[a-.45,a-.08,b+.15,b+.95],[0,1,1,0]))
+def pocket(x): return x-.6*sosfiltfilt(butter(2,[300,4000],'band',fs=sr,output='sos'),x,axis=0)
+k=talk[:,None]; music=(bed*(1-k)+pocket(bed)*k)+tune*10**(-14*k/20)
+# each line gets as much room as it needs: 20 dB between voice and music (18 in the big moment)
 duck=np.zeros(N)   # dB
 for i,(a,b,x) in LINES.items():
-    s=int(a*sr); e=min(N,s+len(x)); on=speaking(x)[:e-s]; need,floor=(10.0,9.2) if i=='n8' else (11.5,9.8)
+    s=int(a*sr); e=min(N,s+len(x)); on=speaking(x)[:e-s]; need,floor=(18.0,16.5) if i=='n8' else (20.0,18.0)
     both=(music+sounds)[s:e]; cut=max(4.0, need-(db(vo[s:e][on])-db(both[on]))); h=sr
     for k in range(0,max(1,len(on)-h),sr//10):   # and no single second where the words get crowded
         q=on[k:k+h]
         if q.mean()>.5: cut=max(cut,floor-(db(vo[s:e][k:k+h][q])-db(both[k:k+h][q])))
-    pre=int(.22*sr); post=int(.3*sr); lo=max(0,s-pre); hi=min(N,e+post); c=np.full(hi-lo,cut); c[:s-lo]*=np.linspace(0,1,s-lo); c[e-lo:]*=np.linspace(1,0,hi-e)
+    pre=int(.4*sr); post=int(.7*sr); lo=max(0,s-pre); hi=min(N,e+post); c=np.full(hi-lo,cut); c[:s-lo]*=np.linspace(0,1,s-lo); c[e-lo:]*=np.linspace(1,0,hi-e)
     duck[lo:hi]=np.maximum(duck[lo:hi],c)
-duck=uniform_filter1d(duck,int(.16*sr))
-music*=10**(-duck[:,None]/20); sounds*=10**(-duck[:,None]*.35/20)
+for (_,b,_),(a,_,_) in zip(sorted(LINES.values(),key=lambda q:q[0]),sorted(LINES.values(),key=lambda q:q[0])[1:]):   # no swelling up in a short breath
+    if a-b<1.25: p,q=int((b-.05)*sr),int((a+.05)*sr); duck[p:q]=np.maximum(duck[p:q],np.linspace(duck[p],duck[q],q-p))
+duck=uniform_filter1d(duck,int(.3*sr))
+music*=10**(-duck[:,None]/20); sounds*=10**(-duck[:,None]*.6/20)
 # the comic beat of nothing
 hush=np.interp(T,[0,3.2,3.28,3.62,3.72,86.5],[1,1,0,0,1,1]); music*=hush[:,None]; sounds*=hush[:,None]
 o=vo+music+sounds

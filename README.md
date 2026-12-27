@@ -6,9 +6,9 @@
 
 ![Recording a note, the words Ghar FM heard, the finished show, the show playing, and learning what to say on a call](pictures/one-show.jpg)
 
-[![Dadi on her red telephone, laughing. Watch the film, 1:27](pictures/film.jpg)](ghar-fm-ad/ghar-fm-demo.mp4)
+[![Dadi on her red telephone, laughing. Watch the film, 1:26](pictures/film.jpg)](ghar-fm-ad/ghar-fm-demo.mp4)
 
-**[Watch the film](ghar-fm-ad/ghar-fm-demo.mp4) (1:27): "Dadi never installed the app".** Every voice in it is Sarvam Bulbul, and every screen is the real app. Our first film is [here](ghar-fm-ad/ghar-fm-ad-small.mp4) (1:57).
+**[Watch the film](ghar-fm-ad/ghar-fm-demo.mp4) (1:26): "Dadi never installed the app".** Every voice in it is Sarvam Bulbul, and every screen is the real app. Our first film is [here](ghar-fm-ad/ghar-fm-ad-small.mp4) (1:57).
 
 Made for the Sarvam Year-End Hackathon, track "Call Family More", by team **Cracked**: Vaibhav, Armaan ([Armaan1005](https://github.com/Armaan1005)) and Anushka.
 

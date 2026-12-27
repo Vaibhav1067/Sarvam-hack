@@ -18,14 +18,14 @@ export default (C) => {
   /* ------------------------------------------------ things this half adds to the house, once */
   const HAND = { rest: [0.35, 0.3, 0.36, 0.42, 0.48], open: [0, 0.06, 0.03, 0.06, 0.1], point: [0.9, 0.02, 1, 1, 1], fist: [0.8, 0.95, 1, 1, 1], grip: [0.35, 0.62, 0.62, 0.62, 0.62], cup: [0.1, 0.16, 0.16, 0.18, 0.22], hold: [0.25, 0.4, 0.42, 0.46, 0.5] };
   function hand(side) {
-    const g = new THREE.Group(), skin = M('#d29a6c'), q = side === 'R' ? 1 : -1, F = [];
-    const bone = (r, l) => { const c = new THREE.CapsuleGeometry(r, l, 2, 6); c.translate(0, l / 2, 0); const m = new THREE.Mesh(c, skin); m.castShadow = m.receiveShadow = true; return m; };
+    const g = new THREE.Group(), skin = K.Ms('#d29a6c'), q = side === 'R' ? 1 : -1, F = [];
+    const bone = (r, l) => { const c = new THREE.CapsuleGeometry(r * 1.08, l, 6, 16); c.translate(0, l / 2, 0); const m = new THREE.Mesh(c, skin); m.castShadow = m.receiveShadow = true; return m; };
     for (let i = 0; i < 5; i++) {
       const th = i === 0, L = [0.02, 0.024, 0.028, 0.026, 0.019][i], a = new THREE.Group(), b = new THREE.Group(); a.add(bone(th ? 0.0112 : 0.0098, L)); b.position.y = L; b.add(bone(th ? 0.0098 : 0.0086, L * 0.86)); a.add(b);
       if (th) { a.position.set(q * 0.024, -0.008, 0.008); a.rotation.z = -q * 0.85; } else { a.position.set(q * (2.5 - i) * 0.0172, 0.029 - Math.abs(i - 2.2) * 0.003, 0); a.rotation.z = -q * (2.5 - i) * 0.085; }
       g.add(a); F.push([a, b]);
     }
-    return { g, F };
+    { const w = new THREE.Mesh(new THREE.SphereGeometry(0.0312, 28, 20), skin); w.position.y = -0.024; w.castShadow = w.receiveShadow = true; g.add(w); } return { g, F };
   }
   const page = (draw) => new THREE.MeshBasicMaterial({ map: K.canvasTex(330, 710, draw), color: new THREE.Color(0.72, 0.72, 0.72) });
   function dress(o) {
@@ -33,11 +33,11 @@ export default (C) => {
     /* iron bars in the window */
     const w = new THREE.Group(), iron = M('#5b3a26'); for (let i = 0; i < 6; i++) w.add(K.box(0.024, 0.96, 0.024, iron, -2.55 - 0.42 + i * 0.168, 1.62, -1.1)); w.add(K.box(1.1, 0.03, 0.03, iron, -2.55, 1.62, -1.1)); o.s.add(w);
     if (day) { /* by day: a curtain behind the bars, and a dial that does not shine like a lamp */ for (let i = 0; i < 11; i++) w.add(K.box(0.104, 0.95, 0.012, i % 2 ? '#c98a5e' : '#d79c6d', -3.05 + i * 0.1, 1.62, -1.124 + (i % 2) * 0.006, { r: [0, i % 2 ? 0.3 : -0.3, 0] })); }
-    o.phone.g.traverse((m) => { if (m.isMesh && m.material === M('#f4ead8')) m.material = M('#c9bda6'); });
-    A.lids = [-1, 1].map((q) => { const p = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(0.0182, 12, 6, 0, PI * 2, 0, PI / 2), new THREE.MeshStandardMaterial({ color: '#bd8358', roughness: 0.86, side: THREE.DoubleSide })); p.add(m); o.dadi.head.add(p); return p; });
+    o.phone.g.traverse((m) => { if (m.isMesh && (m.material === M('#f4ead8') || m.material === K.Ms('#f4ead8'))) m.material = K.Ms('#c9bda6'); });
+    A.lids = [-1, 1].map((q) => { const p = new THREE.Group(), m = new THREE.Mesh(new THREE.SphereGeometry(0.0182, 36, 18, 0, PI * 2, 0, PI / 2), K.Ms('#c98f62', { side: THREE.DoubleSide })); p.add(m); o.dadi.head.add(p); return p; });
     A.fill = C.S.lamp('#ffe0c4', 0, 0, 1.3, 2, 4.5); A.glow = C.S.lamp('#ff9ec2', 0, 0, 1, 0, 1.4); o.s.add(A.fill, A.glow);
     /* the sari lies over her left shoulder */
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.083, 10, 4, 0, PI * 2, 0, PI * 0.52), M('#ffc23d', { side: THREE.DoubleSide })), hem = new THREE.Mesh(new THREE.CylinderGeometry(0.0835, 0.085, 0.016, 10, 1, true), M('#c2185b', { side: THREE.DoubleSide })); hem.position.y = -0.008; const sh = K.group(cap, hem); sh.position.set(0.158, 0.392, -0.004); sh.rotation.z = -0.22; sh.scale.set(1.05, 1, 1.12); cap.castShadow = hem.castShadow = true; o.dadi.body.add(sh);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.083, 48, 28, 0, PI * 2, 0, PI * 0.52), K.Ms('#ffc23d', { roughness: 0.62, side: THREE.DoubleSide })), hem = new THREE.Mesh(new THREE.CylinderGeometry(0.0835, 0.085, 0.016, 48, 1, true), K.Ms('#c2185b', { side: THREE.DoubleSide })); hem.position.y = -0.008; const sh = K.group(cap, hem); sh.position.set(0.158, 0.392, -0.004); sh.rotation.z = -0.22; sh.scale.set(1.05, 1, 1.12); cap.castShadow = hem.castShadow = true; o.dadi.body.add(sh);
     /* the screens of her phone */
     const face = (g, dark) => { const k = g.createLinearGradient(0, 0, 0, 710); k.addColorStop(0, '#ffd3e2'); k.addColorStop(1, '#ff8fb4'); g.fillStyle = k; g.fillRect(0, 0, 330, 710); };
     A.scr = {
@@ -62,9 +62,9 @@ export default (C) => {
 
   /** Dadi's whole pose. Beside the rig's own values: gx gy (look), wide (eyes), lids (0 open, 0.6 not impressed), blinks (seconds), bl br (her left and right eyebrow), smirk, and L / R = [fingers, where they point, where the palm looks]. */
   function D(o, p, t) {
-    const d = o.dadi, A = o.A, { gx = 0, gy = 0, wide = 1, bl = 0, br = 0, smirk = 0, lids = 0, blinks = [], L, R, up = 0, ...q } = p, sh = Math.max(0, ...blinks.map((b) => 1 - Math.abs(t - b) / 0.085)); d.g.position.y = HOME.y + up;
+    o.dadi.hands.L.g.visible = o.dadi.hands.R.g.visible = false; const d = o.dadi, A = o.A, { gx = 0, gy = 0, wide = 1, bl = 0, br = 0, smirk = 0, lids = 0, blinks = [], L, R, up = 0, ...q } = p, sh = Math.max(0, ...blinks.map((b) => 1 - Math.abs(t - b) / 0.085)); d.g.position.y = HOME.y + up;
     d.pose({ ...calm, ...SIT, hl: [0.12, 0.115, 0.27], hr: [-0.12, 0.115, 0.27], mouth: 'smile', ...q }, t); const h = d.head.children, RR = 0.155;
-    for (const [i, s] of [[4, -1], [8, 1]]) { const x = s * 0.055 + gx * 0.017, y = 0.022 + gy * 0.014, z = 0.158 * 0.905 + Math.sqrt(RR * RR - x * x) - Math.sqrt(RR * RR - 0.055 * 0.055); h[i].position.set(x, y, z); h[i].scale.x = 0.95 * wide; h[i].scale.y = 1.2 * wide * mix(1, 0.1, Math.min(1, sh * 1.6)); h[i + 1].position.set(x + 0.006, y + (lids > 0.35 ? 0.001 : 0.008), z + 0.0095); h[i + 1].visible = h[i].visible && sh < 0.35; const ld = A.lids[s < 0 ? 0 : 1]; ld.visible = h[i].visible && lids > 0.02 && sh < 0.5; ld.position.set(x, y, z); ld.scale.set(1.02 * wide, 1.24 * wide, 0.68); ld.children[0].rotation.x = mix(-1.1, 0.55, lids); const b = s < 0 ? br : bl; h[i + 3].position.y += b * 0.017; h[i + 3].rotation.z += -s * b * 0.16; }
+    for (const [i, s] of [[4, -1], [8, 1]]) { const x = s * 0.055 + gx * 0.017, y = 0.022 + gy * 0.014, z = 0.158 * 0.905 + Math.sqrt(RR * RR - x * x) - Math.sqrt(RR * RR - 0.055 * 0.055); h[i].position.set(x, y, z); h[i].scale.x = 0.95 * wide; h[i].scale.y = 1.2 * wide * mix(1, 0.1, Math.min(1, sh * 1.6)); h[i + 1].position.set(x + 0.006, y + (lids > 0.35 ? 0.001 : 0.008), z + 0.0095); h[i + 1].visible = h[i].visible && sh < 0.35; const ld = A.lids[s < 0 ? 0 : 1]; ld.visible = h[i].visible && lids > 0.02 && sh < 0.5; ld.position.set(s * 0.055, 0.022, 0.131); ld.scale.set(1.58 * wide, 1.86 * wide, 1.24); ld.children[0].rotation.x = mix(-1.1, 0.55, lids); const b = s < 0 ? br : bl; h[i + 3].position.y += b * 0.017; h[i + 3].rotation.z += -s * b * 0.16; }
     h[12].rotation.z += smirk * 0.3; h[12].position.x = smirk * 0.008; h[14].position.x = h[15].position.x = smirk * 0.007; h[14].rotation.z = h[15].rotation.z = smirk * 0.16;
     for (const [s, e] of [['L', L], ['R', R]]) {
       const [c, dir, pal] = e ?? [HAND.rest, [s === 'L' ? -0.35 : 0.35, -0.12, 1], [0, -1, -0.1]], y = V(...dir).normalize(), z = V(...pal); z.addScaledVector(y, -z.dot(y)).normalize(); const x = y.clone().cross(z), m = new THREE.Matrix4().makeBasis(x, y, z), hd = d.parts['ha' + s], g = A[s].g; g.quaternion.setFromRotationMatrix(m); g.position.copy(hd.position); hd.quaternion.copy(g.quaternion); hd.scale.set(0.92, 1.0, 0.62);
