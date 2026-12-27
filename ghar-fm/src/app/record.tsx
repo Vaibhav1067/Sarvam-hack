@@ -6,6 +6,7 @@ import { pending } from "../lib/pending";
 import { useSound } from "../lib/player";
 import { LONGEST, useNote } from "../lib/recorder";
 import { nextNumber, useStore } from "../lib/store";
+import { canTalk } from "../lib/talk";
 import { Deck } from "../tape/deck";
 import type { KeyDef } from "../tape/key";
 import { useReels, useRun } from "../tape/reels";
@@ -63,6 +64,11 @@ export default function Record() {
           </View>
         )}
       </Swap>
+      {canTalk && state === "idle" ? (
+        <Press style={{ marginTop: 18 }} onPress={() => router.replace({ pathname: "/talk", params: prompt ? { prompt } : {} })} accessibilityLabel="Talk to the host">
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="call" size={24} color={C.call} /><View style={{ flex: 1 }}><T w={600}>Not sure what to say?</T><T c={C.grey}>Talk to the host. It asks, you answer</T></View><Icon name="next" size={20} color={C.grey} /></Card>
+        </Press>
+      ) : null}
       {state === "idle" && !prompt ? (
         <Press style={{ marginTop: 18 }} onPress={() => router.push("/letter")} accessibilityLabel="Add an old letter">
           <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="photo" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>Have an old letter?</T><T c={C.grey}>Take a photo, and hear it on the show</T></View><Icon name="next" size={18} color={C.grey} /></Card>
