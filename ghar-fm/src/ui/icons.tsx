@@ -26,6 +26,7 @@ const ICONS = {
   photo: (c) => line(<><Rect x={2.500} y={6} width={19} height={14} rx={3} {...stroke(c)} /><Path d="M8 6l1.500-2.500h5L16 6" {...stroke(c)} /><Circle cx={12} cy={13} r={3.600} {...stroke(c)} /></>),
   video: (c) => line(<><Rect x={2} y={6} width={13} height={12} rx={3} {...stroke(c)} /><Path d="m15 11 6.500-3.500v9L15 13" {...stroke(c)} /></>),
   search: (c) => line(<><Circle cx={10.500} cy={10.500} r={6.500} {...stroke(c, 2.200)} /><Path d="m15.500 15.500 5 5" {...stroke(c, 2.200)} /></>),
+  send: (c) => <Path d="M3.500 11.200 20.500 3.500 15.500 20.500 11.300 13.200zM11.300 13.200 20.500 3.500" {...stroke(c, 2.200)} />,
   next: (c) => <Path d="m9 5 7 7-7 7" {...stroke(c, 2.4)} />,
 } satisfies Record<string, Draw>;
 

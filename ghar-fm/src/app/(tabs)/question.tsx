@@ -1,15 +1,13 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { View } from "react-native";
-import { JOBS, SAMPLE, type FaceId, type Voice } from "../../lib/family";
+import { JOBS, SAMPLE, WEEKLY, type FaceId, type Voice } from "../../lib/family";
 import { useSound } from "../../lib/player";
 import { useStore } from "../../lib/store";
 import { Face } from "../../ui/face";
 import { Btn, Come, Page, Round, T } from "../../ui/kit";
 import { C } from "../../ui/theme";
 import { useOwnWords } from "../../lib/own";
-
-export const WEEKLY = "What was your first job?";
 
 export default function Question() {
   const notes = useStore((s) => s.notes), me = useStore((s) => s.me), sound = useSound();

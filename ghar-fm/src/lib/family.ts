@@ -37,6 +37,7 @@ export type Show = {
 
 const clip = (name: Clip, text: string): Voice => ({ text, secs: CLIPS[name].secs, src: { asset: CLIPS[name].src }, type: "audio/mpeg" });
 export const COACH = clip("coach-hi", "हाँ दादी, मैंने अच्छे से खाया।");
+export const WEEKLY = "What was your first job?";
 export const JOBS = {
   rupa: { ...clip("job-rupa", "আমার প্রথম কাজ ছিল ট্রাম অফিসে টাইপিস্টের।"), en: "Typist at the tram office" },
   kavin: { ...clip("job-kavin", "என் முதல் வேலை, என் மாமாவுக்காக பைக் சரி செய்வது."), en: "Fixing bikes for my uncle" },
@@ -93,6 +94,14 @@ export function piecesOf(show: Show, voiced: Voiced, lang: Lang, side: Side): Pi
   list.push({ ...voiced.host[voiced.host.length - 1]!, key: "close", who: null });
   let at = 0;
   return list.map((piece) => ({ ...piece, at: (at += piece.secs) - piece.secs }));
+}
+/** Both sides in one go, for someone who only gets the sound: each real voice, then the same words in the listener's language. */
+export function wholeOf(show: Show, voiced: Voiced, lang: Lang): Piece[] {
+  let at = 0;
+  return piecesOf(show, voiced, lang, "A").flatMap((piece) => {
+    const { who } = piece, same = who && who.spoken !== lang ? voiced.items[show.items.indexOf(who)] : undefined;
+    return same ? [piece, { ...same, key: `${lang}-${who!.id}`, who, sub: who!.own.text, spoken: lang, at: 0 }] : [piece];
+  }).map((piece) => ({ ...piece, at: (at += piece.secs) - piece.secs }));
 }
 export const lengthOf = (pieces: Piece[]) => pieces.reduce((sum, piece) => sum + piece.secs, 0);
 export const pieceAt = (pieces: Piece[], pos: number) => {

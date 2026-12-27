@@ -21,7 +21,17 @@ Dadi speaks Hindi, her grandson in Chennai speaks Tamil, and the family group is
 5. Under "Shows", ask "Who fixed bikes?" in any language, and hear the moment in their voice.
 6. Open "Call Dadi", press the mic and say something. You learn how to say it in Hindi.
 
+7. On Home, press "Send it on WhatsApp". The whole show becomes one audio file in the language you pick.
+8. On Home, press "A link for Dadi", make the link and send it to another phone. It opens a page with one big button: listen, speak, done.
+
 The demo stores nothing.
+
+## For the people who will never install an app
+
+In most families the person we want to hear is the one who won't sign up. So nobody has to.
+
+- **The show goes to them.** One MP3 for the family group: each real voice, then the same words in their language. The browser mixes it ([`mix.ts`](ghar-fm/src/lib/mix.ts)), so the finished file never passes through our server.
+- **They answer with one button.** A link greets them by name, reads a question aloud in their language, records the answer and sends it. If you asked them something in your last note, they hear it in your real voice. The same link works every week ([`bolo.tsx`](ghar-fm/src/app/bolo.tsx)).
 
 ## What Sarvam does in it
 
@@ -100,11 +110,14 @@ The code is in [`cowork.ts`](ghar-fm/src/server/cowork.ts) and [`cowork+api.ts`]
 
 Saved recordings are locked with the family's own key before they are stored in Supabase, and we cannot open them. While a show is being made, a note passes through our server and Sarvam for a moment to be written down and translated. Photos of letters and video wishes pass through in the same way, and we do not store them.
 
+A link for Dadi holds the family's code behind the `#`, which browsers do not send to any server. Whoever has the link can open the family's recordings, so it is as private as the code itself. A show sent as an audio file is not locked any more, and the app says so before you send it.
+
 No voice is ever cloned. Cowork gets a key of its own, which cannot open, list or change recordings.
 
 ## Where it stands (December 27, 2026)
 
 - The features in the table were run against the real Sarvam services: recording, the show, letters, dictation, search and the call helper in a browser as a demo visitor, and a video wish, English to Hindi, as a signed-up family. The same was then repeated on the live link. The Cowork connector was checked with our own script.
 - On the web, tested in Chrome at phone sizes. An earlier version was used on a real iPhone in Expo Go. The letter and video screens have not been tried on an iPhone or Android phone yet.
+- Sending a show as an audio file and the link for Dadi were tested in Chrome on a computer, as a demo visitor and as a signed-up family. The last step, choosing WhatsApp in a phone's share menu, has not been tried on a real phone yet. Both need the web app, not Expo Go.
 - 11 players to choose from under "Profile and settings".
 - The film uses temporary computer voices for Meera, Dadi and Dadaji.

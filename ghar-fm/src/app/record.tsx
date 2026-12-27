@@ -19,14 +19,14 @@ import { tr } from "../lib/words";
 
 export default function Record() {
   const { prompt } = useLocalSearchParams<{ prompt?: string }>(), { u, deck, top, skin } = useStand(), me = useStore((s) => s.me), no = useStore(nextNumber);
-  const notes = useStore((s) => s.notes), relatives = useStore((s) => s.relatives);
+  const notes = useStore((s) => s.notes), relatives = useStore((s) => s.relatives), presence = useStore((s) => s.presence);
   const note = useNote(), reels = useReels(0), sound = useSound(), [ask, setAsk] = useState<string | null>(null), id = useRef(0);
   useRun(reels);
   const hearing = sound.on !== null;
   useEffect(() => { reels.speed.value = note.state === "on" || hearing ? 1 : 0; }, [hearing, note.state, reels]);
   useEffect(() => { reels.aim.value = note.secs / 400; }, [note.secs, reels]);
 
-  const names = [...new Set([...notes.filter((n) => n.by !== me.id).map((n) => n.name), ...relatives.map((r) => r.name)])];
+  const names = [...new Set([...notes.filter((n) => n.by !== me.id).map((n) => n.name), ...presence.filter((p) => p.by !== me.id).map((p) => p.name), ...relatives.map((r) => r.name)])];
   const people = (names.length ? names : ["Dadi", "Kavin", "Rupa Mashi", "Ravi Chacha"]).slice(0, 6);
   const act = {
     rec: () => { sound.stop(); setAsk(null); id.current++; if (note.state === "on") void note.stop(); else void note.start(); },

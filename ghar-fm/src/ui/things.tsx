@@ -1,6 +1,6 @@
 /** What else the station can do, where nobody has to look for it. */
 import { router } from "expo-router";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { TINT, type Show } from "../lib/family";
 import { callFrom } from "./askcard";
 import { Icon, type IconName } from "./icons";
@@ -10,6 +10,11 @@ import { C } from "./theme";
 export function Things({ show }: { show: Show }) {
   const all: { icon: IconName; tint: string; title: string; about: string; go: () => void }[] = [
     { icon: "mic", tint: TINT.dadi, title: "Record a note", about: "Hear yourself on air", go: () => router.push("/record") },
+    // Mixing the sound needs a browser. In Expo Go these two are left out.
+    ...(Platform.OS === "web" ? [
+      { icon: "send" as const, tint: "#0E7A43", title: "Send it on WhatsApp", about: "One audio, no app needed", go: () => router.push({ pathname: "/send", params: { show: show.id } }) },
+      { icon: "family" as const, tint: "#A3341F", title: "A link for Dadi", about: "She only listens and speaks", go: () => router.push("/easy") },
+    ] : []),
     { icon: "photo", tint: "#B85A0B", title: "Read an old letter", about: "Heard by everyone", go: () => router.push("/letter") },
     { icon: "search", tint: "#17786C", title: "Find a moment", about: "Ask who said what", go: () => router.push("/shows") },
     { icon: "speaker", tint: TINT.meera, title: "Learn one line", about: "Say it in their language", go: () => callFrom(show) },

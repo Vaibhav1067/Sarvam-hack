@@ -7,6 +7,7 @@ import { toBase64 } from "./bytes";
 import { clearClips } from "./clip";
 import { SAMPLE_ITEMS, SAMPLE_SHOW, type FaceId, type Feeling, type Item, type Show, type Voiced } from "./family";
 import { keep } from "./keep";
+import { SAMPLE_GUEST, type Guest } from "./guest";
 import type { Gender, Lang } from "./languages";
 import type { SkinId } from "../tape/skins";
 import { deviceLang, speakTo } from "./words";
@@ -140,21 +141,26 @@ const toItem = (note: Kept<Note>): Item => ({
   own: { text: note.text, secs: note.secs, src: note.audio, type: note.type }, me: note.by === state.me.id, feeling: note.feeling, letter: note.letter,
 });
 
+/** Fetches and unlocks everything a family has. */
+async function open(family: Family) {
+  const [notes, members, stored] = await Promise.all([
+    bank.list<Note>(family, "note"), bank.list<Relative | Presence>(family, "member"), bank.list<StoredShow>(family, "show"),
+  ]);
+  const shows = stored.flatMap(({ items, made: _, ...show }) => {
+    const found = items.map((item) => "note" in item
+      ? notes.filter((note) => note.id === item.note).map(toItem)[0]
+      : SAMPLE_ITEMS.find((sample) => sample.id === item.sample));
+    return found.every((item) => !!item) ? [{ ...show, items: found as Item[] }] : [];
+  });
+  return { notes, members, shows };
+}
 /** Fetches and unlocks what the family has. Quietly keeps what we had when there is no connection. */
 export async function refresh() {
   const family = state.family;
   if (!family) return;
   try {
-    const [notes, members, stored] = await Promise.all([
-      bank.list<Note>(family, "note"), bank.list<Relative | Presence>(family, "member"), bank.list<StoredShow>(family, "show"),
-    ]);
+    const { notes, members, shows } = await open(family);
     if (state.family !== family) return;
-    const shows = stored.flatMap(({ items, made: _, ...show }) => {
-      const found = items.map((item) => "note" in item
-        ? notes.filter((note) => note.id === item.note).map(toItem)[0]
-        : SAMPLE_ITEMS.find((sample) => sample.id === item.sample));
-      return found.every((item) => !!item) ? [{ ...show, items: found as Item[] }] : [];
-    });
     const presence = members.filter((m): m is Kept<Presence> => "until" in m);
     set({
       notes, shows, relatives: members.filter((m): m is Kept<Relative> => "phone" in m),
@@ -167,16 +173,18 @@ export async function refresh() {
 export const newestShow = (s: State = state): Show => s.shows[0] ?? SAMPLE_SHOW;
 export const nextNumber = (s: State = state) => newestShow(s).no + 1;
 
+/** Somebody else on this phone for a moment: the person a link was made for. Null is the demo. */
+export type As = { family: Family | null; me: Pick<Me, "id" | "name" | "face" | "gender" | "lang"> };
 /** Speaks a show in one language, unless that has been done before. */
 const voicing = new Map<string, Promise<Voiced>>();
-export function voicedFor(show: Show, lang: Lang): Promise<Voiced> {
+export function voicedFor(show: Show, lang: Lang, as?: As): Promise<Voiced> {
   const ready = show.voiced[lang];
   if (ready) return Promise.resolve(ready);
   const id = `${show.id}/${lang}`;
   let work = voicing.get(id);
   if (!work) {
     work = (async () => {
-      const family = await pass();
+      const family = as ? as.family : await pass();
       const speak = async (text: string, who: "host" | Gender) => {
         const { audio, secs, text: words } = await ask.speak(family, { text, from: "en-IN", lang, who, gender: who === "host" ? undefined : who });
         return { text: words, secs, src: audio, type: "audio/mpeg" };
@@ -199,9 +207,9 @@ export function voicedFor(show: Show, lang: Lang): Promise<Voiced> {
 export type Recording = { bytes: Uint8Array; type: string; secs: number; ask?: string; prompt?: string };
 export type SendStep = "hearing" | "locking" | "saved";
 /** Writes the note down, locks it on this phone and stores it. */
-export async function sendNote(recording: Recording, onStep: (step: SendStep, note?: Note, stored?: string) => void): Promise<Kept<Note>> {
+export async function sendNote(recording: Recording, onStep: (step: SendStep, note?: Note, stored?: string) => void, as?: As): Promise<Kept<Note>> {
   onStep("hearing");
-  const family = await pass(), { me } = state;
+  const family = as ? as.family : await pass(), me = as?.me ?? state.me;
   const audio = toBase64(recording.bytes);
   const heard = await ask.hear(family, { audio, type: recording.type, to: ["en-IN"], gender: me.gender });
   const note: Note = {
@@ -211,7 +219,8 @@ export async function sendNote(recording: Recording, onStep: (step: SendStep, no
   onStep("locking", note);
   const { id, body } = family ? await bank.put(family, "note", note, random) : { id: newId(random), body: undefined };
   const kept = { ...note, id, made: new Date().toISOString() };
-  set({ notes: [kept, ...state.notes] });
+  // A note for another family has no place in what this phone remembers.
+  if (family ? family.id === state.family?.id : state.me.demo) set({ notes: [kept, ...state.notes] });
   onStep("saved", note, body);
   return kept;
 }
@@ -266,6 +275,23 @@ export async function makeShow(onStep: (step: ShowStep) => void): Promise<Show> 
 export async function addRelative(relative: Relative) {
   const { id } = await bank.put(await ensureFamily(), "member", relative, random);
   set({ relatives: [{ ...relative, id, made: new Date().toISOString() }, ...state.relatives] });
+}
+/** Who a link is for. The same name gets the same person again, so a second link does not make a second Dadi. */
+export async function guestFor({ name, lang, gender }: Pick<Guest, "name" | "lang" | "gender">): Promise<Guest> {
+  const from = state.me.name.trim() || "Your family", fromFace = state.me.face, face: FaceId = gender === "female" ? "dadi" : "ravi", same = (who: { name: string }) => who.name.toLowerCase() === name.toLowerCase();
+  if (state.me.demo) return { ...SAMPLE_GUEST, name, lang, gender, face, from, fromFace };
+  const family = await ensureFamily(), { members, notes } = await open(family), known = members.find((m): m is Kept<Presence> => "until" in m && same(m)) ?? notes.find(same);
+  const id = known?.by ?? newId(random);
+  // The family sees them in its list from now on, before their first word.
+  if (!known) await bank.put(family, "member", { by: id, until: 0, name, face, times: [], lang, gender } satisfies Presence, random);
+  return { code: family.code, id, name, lang, gender, face, from, fromFace };
+}
+/** What waits for the person behind a link: a question somebody asked them, and the newest show. */
+export async function homeOf(guest: Guest): Promise<{ as: As; asked: Kept<Note> | null; show: Show | null }> {
+  const { code, id, name, face, gender, lang } = guest, me = { id, name, face, gender, lang };
+  if (!code) return { as: { family: null, me }, asked: null, show: SAMPLE_SHOW };
+  const family = openFamily(code), { notes, shows } = await open(family), since = Date.now() - 2 * WEEK;
+  return { as: { family, me }, asked: notes.find((note) => note.by !== id && note.ask?.toLowerCase() === name.toLowerCase() && Date.parse(note.made) > since) ?? null, show: shows[0] ?? null };
 }
 const FREE_FOR = 30 * 60 * 1000;
 /** Tells the family who I am and until when I am free. */

@@ -77,7 +77,14 @@
   "Winding the tape": "டேப் சுற்றப்படுகிறது",
   "Try a sample call": "சாம்பிள் கால் செய்யுங்கள்",
   "Teach me to say it in {0}": "{0} சொல்லக் கற்றுக்கொடு",
-  "Say it in {0}": "{0} மொழியில் சொல்லுங்கள்"
+  "Say it in {0}": "{0} மொழியில் சொல்லுங்கள்",
+  "Send it on WhatsApp": "வாட்ஸ்அப்பில் அனுப்பு",
+  "This is a demo, so nothing was stored.": "இது டெமோ, அதனால் எதுவும் சேமிக்கப்படவில்லை.",
+  "Nobody needs the app. They hear each real voice first, then the same words in their language.": "யாருக்கும் ஆப் தேவையில்லை. முதலில் ஒவ்வொருவரின் உண்மையான குரல், பிறகு அதே வார்த்தைகள் அவர்கள் மொழியில்.",
+  "One audio, no app needed": "ஒரே ஆடியோ, ஆப் தேவையில்லை",
+  "Hello {0}! {1} wants to know: {2} Press the big button and speak.": "வணக்கம் {0}! {1} கேட்கிற கேள்வி: {2} பெரிய பட்டனை அழுத்திப் பேசுங்க.",
+  "A link for Dadi": "பாட்டிக்கு ஒரு லிங்க்",
+  "Your voice is on its way home": "உங்கள் குரல் வீட்டுக்குப் போய்க்கொண்டிருக்கிறது"
  },
  "te-IN": {
   "Dadi": "నానమ్మ",
@@ -132,7 +139,15 @@
   "Quiet for two weeks": "రెండు వారాలుగా కబురు లేదు",
   "Try a sample call": "నమూనా కాల్ చేయండి",
   "Teach me to say it in {0}": "{0}లో చెప్పడం నేర్పండి",
-  "Side A, their voices": "సైడ్ A, వారి గొంతులు"
+  "Side A, their voices": "సైడ్ A, వారి గొంతులు",
+  "Hello {0}! {1} wants to know: {2} Press the big button and speak.": "నమస్తే {0}! {1} అడుగుతున్న ప్రశ్న: {2} పెద్ద బటన్ నొక్కి మాట్లాడండి.",
+  "Hello {0}! {1} asked you something. Listen.": "నమస్తే {0}! {1} మిమ్మల్ని ఏదో అడిగారు. వినండి.",
+  "Hello {0}!": "నమస్తే {0}!",
+  "Your family has a question": "మీ కుటుంబం నుండి ఒక ప్రశ్న",
+  "Press when you are done": "మాట్లాడటం అయ్యాక నొక్కండి",
+  "Sending your voice": "మీ గొంతు పంపుతున్నాం",
+  "Thank you, {0}! Everyone at home will hear your voice.": "ధన్యవాదాలు, {0}! ఇంట్లో అందరూ మీ గొంతు వింటారు.",
+  "A link for Dadi": "నానమ్మ కోసం ఒక లింక్"
  },
  "bn-IN": {
   "Dadi": "দাদি",
@@ -195,7 +210,29 @@
   "{0} have answered": "{0}টি উত্তর এসেছে",
   "Got {0} seconds. Ask someone something?": "{0} সেকেন্ড রেকর্ড হয়েছে। কাউকে কিছু জিজ্ঞেস করলেন?",
   "{0} of {1}": "{1}-এর মধ্যে {0}",
-  "Quiet for two weeks": "দুই সপ্তাহ কোনো খবর নেই"
+  "Quiet for two weeks": "দুই সপ্তাহ কোনো খবর নেই",
+  "Send on WhatsApp": "হোয়াটসঅ্যাপে পাঠান",
+  "Send it on WhatsApp": "হোয়াটসঅ্যাপে পাঠান",
+  "Hello {0}! {1} asked you something. Listen.": "নমস্কার {0}! {1} আপনাকে কিছু জিজ্ঞেস করেছেন। শুনুন।",
+  "Hello {0}! {1} wants to know: {2} Press the big button and speak.": "নমস্কার {0}! {1} জানতে চান: {2} বড় বোতামটা চাপুন আর বলুন।",
+  "Thank you, {0}! Everyone at home will hear your voice.": "ধন্যবাদ, {0}! বাড়ির সবাই আপনার গলা শুনবে।",
+  "Press when you are done": "বলা হয়ে গেলে চাপুন",
+  "Press and listen": "চাপুন আর শুনুন",
+  "Your family has a question": "আপনার পরিবারের একটা প্রশ্ন আছে",
+  "Say something more": "আরও কিছু বলুন",
+  "Press and speak": "চাপুন আর বলুন",
+  "You will hear it in the next show.": "পরের শো-তে আপনি এটা শুনবেন।",
+  "Hello {0}!": "নমস্কার {0}!",
+  "Sending your voice": "আপনার গলা পাঠানো হচ্ছে",
+  "{0} asks": "{0} জিজ্ঞেস করছেন",
+  "Putting the show in one file": "পুরো শো একটা ফাইলে রাখা হচ্ছে",
+  "This link is not complete": "এই লিঙ্কটা অসম্পূর্ণ",
+  "Ask your family to send it once more.": "পরিবারকে বলুন আর একবার পাঠাতে।",
+  "Your voice is on its way home": "আপনার গলা বাড়ি পৌঁছচ্ছে",
+  "Listen again": "আবার শুনুন",
+  "Send it again": "আবার পাঠান",
+  "This is a demo, so nothing was stored.": "এটা ডেমো, তাই কিছু সেভ হয়নি।",
+  "A link for Dadi": "দাদির জন্য লিঙ্ক"
  },
  "mr-IN": {
   "Dadi": "आजी",
@@ -258,7 +295,15 @@
   "Got {0} seconds. Ask someone something?": "{0} सेकंद रेकॉर्ड झाले. कोणाला काही विचारले का?",
   "Yes, we talked": "हो, बोलणे झाले",
   "Quiet for two weeks": "दोन आठवडे काही खबर नाही",
-  "Everyone hears your real voice first, then your words in their language.": "सगळे आधी तुमचा खरा आवाज ऐकतात, मग तुमचे शब्द त्यांच्या भाषेत."
+  "Everyone hears your real voice first, then your words in their language.": "सगळे आधी तुमचा खरा आवाज ऐकतात, मग तुमचे शब्द त्यांच्या भाषेत.",
+  "Send on WhatsApp": "व्हॉट्सॲपवर पाठवा",
+  "Send it on WhatsApp": "व्हॉट्सॲपवर पाठवा",
+  "Hello {0}! {1} wants to know: {2} Press the big button and speak.": "नमस्कार {0}! {1} यांचा प्रश्न आहे: {2} मोठे बटण दाबा आणि बोला.",
+  "Hello {0}! {1} asked you something. Listen.": "नमस्कार {0}! {1} यांनी तुम्हाला काहीतरी विचारले आहे. ऐका.",
+  "Thank you, {0}! Everyone at home will hear your voice.": "धन्यवाद, {0}! घरातील सर्वजण तुमचा आवाज ऐकतील.",
+  "They press your link and hear a question in their language. Then they press one big button and speak. No sign up, no typing.": "ते तुमची लिंक दाबतात आणि त्यांच्या भाषेत प्रश्न ऐकतात. मग एक मोठे बटण दाबून बोलतात. साइन अप नाही, टायपिंग नाही.",
+  "This file is not locked. Whoever gets it can hear it, so send it only to family.": "या फाईलला कुलूप नाही. ज्यांना मिळेल ते ऐकू शकतात, म्हणून फक्त कुटुंबालाच पाठवा.",
+  "A link for Dadi": "आजीसाठी एक लिंक"
  },
  "gu-IN": {
   "Shows": "શો",
@@ -336,7 +381,13 @@
   "{0} have answered": "{0} જવાબ આવ્યા",
   "Got {0} seconds. Ask someone something?": "{0} સેકન્ડ રેકોર્ડ થઈ. કોઈને કંઈ પૂછ્યું?",
   "Speak any language, as you would at home.": "કોઈ પણ ભાષામાં બોલો, જેમ ઘરે બોલો છો.",
-  "Quiet for two weeks": "બે અઠવાડિયાથી કોઈ ખબર નથી"
+  "Quiet for two weeks": "બે અઠવાડિયાથી કોઈ ખબર નથી",
+  "Hello {0}! {1} wants to know: {2} Press the big button and speak.": "નમસ્તે {0}! {1} નો સવાલ છે: {2} મોટું બટન દબાવો અને બોલો.",
+  "Hello {0}! {1} asked you something. Listen.": "નમસ્તે {0}! {1} તરફથી તમારા માટે એક સવાલ છે. સાંભળો.",
+  "Thank you, {0}! Everyone at home will hear your voice.": "આભાર, {0}! ઘરે બધા તમારો અવાજ સાંભળશે.",
+  "Press when you are done": "બોલી લો એટલે દબાવો",
+  "Your family has a question": "તમારા પરિવારનો એક સવાલ છે",
+  "A link for Dadi": "દાદી માટે એક લિંક"
  },
  "kn-IN": {
   "Dadi": "ಅಜ್ಜಿ",
@@ -433,7 +484,13 @@
   "{0} have answered": "{0} ಉತ್ತರಗಳು ಬಂದಿವೆ",
   "Got {0} seconds. Ask someone something?": "{0} ಸೆಕೆಂಡು ರೆಕಾರ್ಡ್ ಆಗಿದೆ. ಯಾರನ್ನಾದರೂ ಏನಾದರೂ ಕೇಳಿದಿರಾ?",
   "Quiet for two weeks": "ಎರಡು ವಾರಗಳಿಂದ ಸುದ್ದಿ ಇಲ್ಲ",
-  "You're free to talk": "ನಿಮಗೆ ಮಾತನಾಡಲು ಬಿಡುವಿದೆ"
+  "You're free to talk": "ನಿಮಗೆ ಮಾತನಾಡಲು ಬಿಡುವಿದೆ",
+  "{0} asks": "{0} ಕೇಳುತ್ತಿದ್ದಾರೆ",
+  "Press when you are done": "ಮಾತಾಡಿದ ಮೇಲೆ ಒತ್ತಿ",
+  "Hello {0}! {1} asked you something. Listen.": "ನಮಸ್ತೆ {0}! {1} ನಿಮಗೆ ಒಂದು ಪ್ರಶ್ನೆ ಕೇಳಿದ್ದಾರೆ. ಕೇಳಿ.",
+  "A link for Dadi": "ಅಜ್ಜಿಗಾಗಿ ಒಂದು ಲಿಂಕ್",
+  "Dadaji": "ಅಜ್ಜ",
+  "{0} Jan": "{0} ಜನವರಿ"
  },
  "ml-IN": {
   "Show {0}": "ഷോ {0}",
@@ -523,7 +580,15 @@
   "Teach me to say it in {0}": "{0} പറയാൻ പഠിപ്പിക്കൂ",
   "Say it in {0}": "{0} ഭാഷയിൽ പറയൂ",
   "Next": "അടുത്ത",
-  "Find it": "കണ്ടെത്തൂ"
+  "Find it": "കണ്ടെത്തൂ",
+  "Send on WhatsApp": "വാട്സ്ആപ്പിൽ അയയ്ക്കൂ",
+  "Send it on WhatsApp": "വാട്സ്ആപ്പിൽ അയയ്ക്കൂ",
+  "Hello {0}! {1} wants to know: {2} Press the big button and speak.": "നമസ്കാരം {0}! {1} ചോദിക്കുന്നു: {2} വലിയ ബട്ടൺ അമർത്തി സംസാരിക്കൂ.",
+  "Hello {0}! {1} asked you something. Listen.": "നമസ്കാരം {0}! {1} നിങ്ങളോട് ഒരു കാര്യം ചോദിച്ചു. കേൾക്കൂ.",
+  "Hello {0}!": "നമസ്കാരം {0}!",
+  "Your family has a question": "കുടുംബത്തിൽ നിന്ന് ഒരു ചോദ്യം",
+  "Press and speak": "അമർത്തി സംസാരിക്കൂ",
+  "A link for Dadi": "മുത്തശ്ശിക്ക് ഒരു ലിങ്ക്"
  },
  "pa-IN": {
   "Show {0}": "ਸ਼ੋਅ {0}",
@@ -573,7 +638,12 @@
   "Got {0} seconds. Ask someone something?": "{0} ਸਕਿੰਟ ਰਿਕਾਰਡ ਹੋਏ। ਕੀ ਕਿਸੇ ਨੂੰ ਕੁਝ ਪੁੱਛਿਆ?",
   "Quiet for two weeks": "ਦੋ ਹਫ਼ਤਿਆਂ ਤੋਂ ਕੋਈ ਖ਼ਬਰ ਨਹੀਂ",
   "Find 15 free minutes in my calendar this week, show me the time, and add the call once I say yes.": "ਇਸ ਹਫ਼ਤੇ ਮੇਰੇ ਕੈਲੰਡਰ ਵਿੱਚ 15 ਮਿੰਟ ਦਾ ਖਾਲੀ ਸਮਾਂ ਲੱਭੋ, ਸਮਾਂ ਦਿਖਾਓ, ਅਤੇ ਮੇਰੇ ਹਾਂ ਕਹਿਣ 'ਤੇ ਕਾਲ ਜੋੜ ਦਿਓ",
-  "Every Sunday morning, ask me who in my family I want to call this week. Use Ghar FM to plan the call, find 15 free minutes in my calendar, and add it once I say yes.": "ਹਰ ਐਤਵਾਰ ਸਵੇਰੇ ਪੁੱਛੋ ਕਿ ਇਸ ਹਫ਼ਤੇ ਪਰਿਵਾਰ ਵਿੱਚ ਕਿਸ ਨੂੰ ਕਾਲ ਕਰਨੀ ਹੈ। Ghar FM ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਕਾਲ ਦਾ ਪਲੈਨ ਬਣਾਓ, ਮੇਰੇ ਕੈਲੰਡਰ ਵਿੱਚ 15 ਮਿੰਟ ਦਾ ਖਾਲੀ ਸਮਾਂ ਲੱਭੋ, ਅਤੇ ਮੇਰੇ ਹਾਂ ਕਹਿਣ 'ਤੇ ਜੋੜ ਦਿਓ"
+  "Every Sunday morning, ask me who in my family I want to call this week. Use Ghar FM to plan the call, find 15 free minutes in my calendar, and add it once I say yes.": "ਹਰ ਐਤਵਾਰ ਸਵੇਰੇ ਪੁੱਛੋ ਕਿ ਇਸ ਹਫ਼ਤੇ ਪਰਿਵਾਰ ਵਿੱਚ ਕਿਸ ਨੂੰ ਕਾਲ ਕਰਨੀ ਹੈ। Ghar FM ਦੀ ਵਰਤੋਂ ਕਰਕੇ ਕਾਲ ਦਾ ਪਲੈਨ ਬਣਾਓ, ਮੇਰੇ ਕੈਲੰਡਰ ਵਿੱਚ 15 ਮਿੰਟ ਦਾ ਖਾਲੀ ਸਮਾਂ ਲੱਭੋ, ਅਤੇ ਮੇਰੇ ਹਾਂ ਕਹਿਣ 'ਤੇ ਜੋੜ ਦਿਓ",
+  "Hello {0}! {1} wants to know: {2} Press the big button and speak.": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ {0}! {1} ਦਾ ਸਵਾਲ ਹੈ: {2} ਵੱਡਾ ਬਟਨ ਦਬਾਓ ਅਤੇ ਬੋਲੋ।",
+  "Hello {0}! {1} asked you something. Listen.": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ {0}! {1} ਨੇ ਤੁਹਾਨੂੰ ਕੁਝ ਪੁੱਛਿਆ ਹੈ। ਸੁਣੋ।",
+  "Hello {0}!": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ {0}!",
+  "{0} asks": "{0} ਦਾ ਸਵਾਲ",
+  "Putting the show in one file": "ਸ਼ੋਅ ਨੂੰ ਇੱਕ ਫਾਈਲ ਵਿੱਚ ਪਾ ਰਹੇ ਹਾਂ"
  },
  "od-IN": {
   "Show {0}": "ଶୋ {0}",
@@ -630,6 +700,7 @@
   "{0} have answered": "{0}ଟି ଉତ୍ତର ଆସିଛି",
   "Got {0} seconds. Ask someone something?": "{0} ସେକେଣ୍ଡ ରେକର୍ଡ ହେଲା। କାହାକୁ କିଛି ପଚାରିଲେ କି?",
   "Tap to let your family know": "ଦବାନ୍ତୁ, ପରିବାର ଜାଣିଯିବେ",
-  "Quiet for two weeks": "ଦୁଇ ସପ୍ତାହ ହେଲା କିଛି ଖବର ନାହିଁ"
+  "Quiet for two weeks": "ଦୁଇ ସପ୍ତାହ ହେଲା କିଛି ଖବର ନାହିଁ",
+  "A link for Dadi": "ଜେଜେମାଙ୍କ ପାଇଁ ଲିଙ୍କ୍"
  }
 }
