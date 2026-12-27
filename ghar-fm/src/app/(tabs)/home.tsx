@@ -33,7 +33,7 @@ export default function Home() {
   return (
     <Page tab>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <View style={{ flex: 1 }}><T s={28} w={700} accessibilityRole="header">This week's show</T><T c="#5E3F50">{show.sample ? "The Sharma family, a sample" : "Your family"}</T></View>
+        <View style={{ flex: 1 }}><T s={28} w={700} accessibilityRole="header">This week's show</T><T c="#5E3F50">{show.sample || me.demo ? "The Sharma family, a sample" : "Your family"}</T></View>
         <Press accessibilityLabel="Your profile" onPress={() => router.push("/profile")}><Face id={me.face} size={46} free={free > now} /></Press>
       </View>
       <Press accessibilityLabel={`Play show ${show.no}: ${show.title}`} onPress={() => play(show)} style={{ marginTop: 12 }}>
@@ -47,7 +47,7 @@ export default function Home() {
       {me.demo ? (
         <Come style={{ marginTop: 16 }}>
           <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-            <View style={{ flex: 1 }}><T s={17} w={600}>You&apos;re in the demo</T><T c={C.grey}>Sign up to make your own</T></View>
+            <View style={{ flex: 1 }}><T s={17} w={600}>You&apos;re in the demo</T><T c={C.grey}>Record a note and hear it on air</T></View>
             <Btn small label="Sign up" onPress={() => router.push("/join")} />
           </Card>
         </Come>
