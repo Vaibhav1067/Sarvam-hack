@@ -16,25 +16,30 @@ import { C } from "../ui/theme";
 export default function Easy() {
   const demo = useStore((s) => !!s.me.demo);
   const [name, setName] = useState(demo ? tr("Dadi") : ""), [lang, setLang] = useState<Lang>("hi-IN"), [gender, setGender] = useState<Gender>("female");
-  const [guest, setGuest] = useState<Guest | null>(null), [busy, setBusy] = useState(false), [copied, setCopied] = useState(false), [problem, setProblem] = useState<string | null>(null);
+  const [guest, setGuest] = useState<Guest | null>(null), [message, setMessage] = useState(""), [busy, setBusy] = useState(false), [copied, setCopied] = useState(false), [problem, setProblem] = useState<string | null>(null);
   /** The link is for exactly what is written above it, so any change there takes it away. */
   const change = (then: () => void) => { setGuest(null); setCopied(false); setProblem(null); then(); };
   const make = async () => {
     if (!name.trim()) return setProblem("Write what you call them.");
     setBusy(true);
     setProblem(null);
-    try { setGuest(await guestFor({ name: name.trim(), lang, gender })); feel.good(); }
+    try {
+      const who = await guestFor({ name: name.trim(), lang, gender });
+      // Written now, not when Send is pressed: a phone opens its menu only right after a press.
+      setMessage(`${await textIn(who.lang, "Your family's radio has a question for you. Press this link, listen, and speak.")}\n${linkOf(who)}`);
+      setGuest(who);
+      feel.good();
+    }
     catch (error) { setProblem(error instanceof Error && error.message.startsWith("This is only") ? error.message : "We can't reach Ghar FM. Check the internet and try again."); }
     finally { setBusy(false); }
   };
-  const message = async (who: Guest) => `${await textIn(who.lang, "Your family's radio has a question for you. Press this link, listen, and speak.")}\n${linkOf(who)}`;
-  const copy = async (who: Guest) => { await Clipboard.setStringAsync(await message(who)); feel.good(); setCopied(true); };
+  const copy = async () => { await Clipboard.setStringAsync(message); feel.good(); setCopied(true); };
   // The phone's own menu hands the link straight to WhatsApp. A web address for WhatsApp would show it to a server on the way.
   const shares = typeof navigator !== "undefined" && !!navigator.share;
-  const send = async (who: Guest) => { const text = await message(who); navigator.share({ text }).catch((error: Error) => { if (error.name !== "AbortError") void copy(who); }); };
+  const send = () => { navigator.share({ text: message }).catch((error: Error) => { if (error.name !== "AbortError") void copy(); }); };
   return (
     <Page head={<Head title="A link, not an app" />} foot={guest
-      ? <>{shares ? <Btn tone="call" icon="send" label="Send on WhatsApp" onPress={() => void send(guest)} /> : null}<Btn tone={shares ? "light" : "call"} icon={copied ? "check" : undefined} label={copied ? "Copied" : "Copy the link"} onPress={() => void copy(guest)} /></>
+      ? <>{shares ? <Btn tone="call" icon="send" label="Send on WhatsApp" onPress={send} /> : null}<Btn tone={shares ? "light" : "call"} icon={copied ? "check" : undefined} label={copied ? "Copied" : "Copy the link"} onPress={() => void copy()} /></>
       : busy ? <View style={{ height: 54, alignItems: "center", justifyContent: "center" }}><Dots /></View> : <Btn label="Make the link" onPress={() => void make()} />}>
       <View style={{ gap: 26, paddingTop: 14 }}>
         <View><T s={23} w={700}>For someone who won't use an app</T><T s={16} c={C.grey} style={{ marginTop: 5 }}>They press your link and hear a question in their language. Then they press one big button and speak. No sign up, no typing.</T></View>
