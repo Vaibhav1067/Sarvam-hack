@@ -104,6 +104,25 @@ Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls 
 | `ghar-fm-app/` | The first five designs to choose from |
 | `pictures/` | Screenshots along the way |
 
+### How a note becomes a show
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#ffe0ea","primaryBorderColor":"#d61c63","primaryTextColor":"#241a2e","lineColor":"#5a4a60","fontSize":"15px"}}}%%
+flowchart TD
+  A["Dadi records a note"] --> B["Saaras writes it down and finds the language"]
+  B --> C["Mayura puts it in English"]
+  C --> D["Prism: did something happen to her?"]
+  D --> E["The phone locks the note and saves it"]
+  E --> F["Somebody presses Make show"]
+  F --> G["Sarvam 105B writes the host's lines, who to call and why"]
+  G --> H["Side A: the real voices"]
+  G --> I["Side B: Mayura and Bulbul say it in your language"]
+  H --> J["Call home"]
+  I --> J
+```
+
+If somebody speaks a language that Mayura does not know, Sarvam Translate takes its place. If Prism does not answer, the note still goes on the show. The steps are in [`store.ts`](ghar-fm/src/lib/store.ts), in `sendNote` and `makeShow`.
+
 ### Details that took some care
 
 - **Two translators.** What somebody says at home goes through Mayura in everyday words. A written letter goes through Sarvam Translate, which is formal and knows more languages ([`sarvam.ts`](ghar-fm/src/server/sarvam.ts)).
