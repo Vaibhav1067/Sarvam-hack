@@ -72,3 +72,9 @@ test("the host is told not to guess who is a man or a woman, and is gentle when 
   assert.match(worried!, /fell on the stairs|hospital/);
   assert.doesNotMatch(cheerful!, /fell on the stairs|hospital/);
 });
+
+test("the first question to somebody in trouble is always how they are", async (t) => {
+  writer(t, "3");
+  assert.equal((await hostScript(notes)).opener, "How are you feeling now?");
+  assert.equal((await hostScript(calm)).opener, "words for opener");
+});

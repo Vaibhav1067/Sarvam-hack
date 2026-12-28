@@ -67,6 +67,8 @@ The fields:
 
 ${show(gentle ? GENTLE : SAMPLES)}`;
 
+/** What to ask somebody in trouble is not left to the writer. */
+const HOW_ARE_YOU = "How are you feeling now?";
 const tidy = (line: string) => line.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu, "").replace(/\s+/g, " ").trim();
 
 export async function hostScript(notes: HostNote[], news?: string): Promise<Script> {
@@ -85,13 +87,13 @@ export async function hostScript(notes: HostNote[], news?: string): Promise<Scri
     try { reply = await write<Record<string, unknown>>(rules(!!news, notes.some((note) => note.worried || note.serious)), user, "show", schema); } catch (error) { if (error instanceof Refused) break; throw error; }
     if (!reply || fields.some((f) => typeof reply[f] !== "string" || !tidy(reply[f] as string))) continue;
     const said = (f: string) => tidy(reply[f] as string), at = Number(choices.includes(said("call")) ? said("call") : choices[0]) - 1;
-    return { title: said("title").replace(/[."]+$/g, "").slice(0, 70), intro: said("intro"), lines: leads.map(said), outro: said("outro"), call: notes[at]!.name, reason: said("reason"), opener: said("opener") };
+    return { title: said("title").replace(/[."]+$/g, "").slice(0, 70), intro: said("intro"), lines: leads.map(said), outro: said("outro"), call: notes[at]!.name, reason: said("reason"), opener: notes[at]!.worried ? HOW_ARE_YOU : said("opener") };
   }
   // The family still gets its show when the writer has a bad day.
   const first = notes[Number(choices[0]) - 1]!;
   return {
     title: `This week with ${notes.slice(0, 3).map((note) => note.name).join(", ")}`.slice(0, 70), intro: "This is Ghar FM, with your week at home.",
     lines: notes.map((note, i) => (i === 0 ? `First, ${note.name}.` : `And now, ${note.name}.`)), outro: `That was our show. Give ${first.name} a call today.`,
-    call: first.name, reason: first.worried ? "They may need you today" : "They sent you a voice note", opener: "How was your week?",
+    call: first.name, reason: first.worried ? "They may need you today" : "They sent you a voice note", opener: first.worried ? HOW_ARE_YOU : "How was your week?",
   };
 }
