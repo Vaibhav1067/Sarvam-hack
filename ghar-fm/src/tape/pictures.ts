@@ -9,7 +9,7 @@ const TAPE = {
   spindle: require("../../assets/tape/spindle.webp") as number,
   shadow: require("../../assets/tape/shadow.webp") as number,
 };
-/** The still parts of each player: its body, its glass, and a small picture of the whole thing to choose it by. Drawn in ghar-fm-players/parts.html. */
+/** The still parts of each player: its body, its glass, and a small picture of the whole thing to choose it by. Drawn in design/players/parts.html. */
 const PLAYERS = {
   "pink-body": require("../../assets/players/pink-body.webp") as number, "pink-lid": require("../../assets/players/pink-lid.webp") as number, "pink-thumb": require("../../assets/players/pink-thumb.webp") as number,
   "hotline-body": require("../../assets/players/hotline-body.webp") as number, "hotline-lid": require("../../assets/players/hotline-lid.webp") as number, "hotline-thumb": require("../../assets/players/hotline-thumb.webp") as number,

@@ -1,4 +1,4 @@
-// Step 3. Photographs each finished player in the running app (npm start in ../ghar-fm, on port 8092) into out/.
+// Step 3. Photographs each finished player in the running app (npm start in ../../ghar-fm, on port 8092) into out/.
 import { writeFileSync } from "node:fs";
 import { IDS, open, wait } from "./lib.mjs";
 const { b, p, me, press, go } = await open(440, 860, 3);

@@ -1,9 +1,3 @@
-import { GoogleSans_400Regular } from "@expo-google-fonts/google-sans/400Regular";
-import { GoogleSans_500Medium } from "@expo-google-fonts/google-sans/500Medium";
-import { GoogleSans_600SemiBold } from "@expo-google-fonts/google-sans/600SemiBold";
-import { GoogleSans_700Bold } from "@expo-google-fonts/google-sans/700Bold";
-import { Kalam_700Bold } from "@expo-google-fonts/kalam/700Bold";
-import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -15,22 +9,27 @@ import { refresh, useStore, wake } from "../lib/store";
 import { FlightLayer } from "../tape/flight";
 import { useArt } from "../tape/art";
 import { skinOf } from "../tape/skins";
+import { useLetters } from "../ui/fonts";
 import { Ground } from "../ui/kit";
 
 void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function Root() {
-  const [fonts, fontError] = useFonts({ GoogleSans_400Regular, GoogleSans_500Medium, GoogleSans_600SemiBold, GoogleSans_700Bold, Kalam_700Bold });
+  const letters = useLetters();
   const awake = useStore((s) => s.ready), player = useStore((s) => skinOf(s.me.player).id);
   // The pictures of the tape and the player are loaded first, so that a moving tape never starts empty.
-  const art = useArt(awake ? player : null), ready = awake && (fonts || !!fontError) && art;
+  const art = useArt(awake ? player : null), ready = awake && letters && art;
   useEffect(() => {
     void wake();
     feel.load();
     const watch = AppState.addEventListener("change", (to) => { if (to === "active") void refresh(); });
     return () => watch.remove();
   }, []);
-  useEffect(() => { if (ready) void SplashScreen.hideAsync().catch(() => {}); }, [ready]);
+  useEffect(() => {
+    if (!ready) return;
+    void SplashScreen.hideAsync().catch(() => {});
+    if (Platform.OS === "web") document.getElementById("hello")?.remove();
+  }, [ready]);
   return (
     <SafeAreaProvider>
       <View style={{ flex: 1 }}>

@@ -2,9 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "EXPO_PUBLIC_SITE=${VERCEL_PROJECT_PRODUCTION_URL:+https://$VERCEL_PROJECT_PRODUCTION_URL} npx expo export -p web",
+  "buildCommand": "npm test && EXPO_PUBLIC_SITE=${VERCEL_PROJECT_PRODUCTION_URL:+https://$VERCEL_PROJECT_PRODUCTION_URL} npx expo export -p web",
   "outputDirectory": "dist/client",
   "regions": ["bom1"],
   "functions": { "api/index.js": { "includeFiles": "dist/server/**", "maxDuration": 60 } },
+  "headers": [{ "source": "/fonts/(.*)", "headers": [{ "key": "cache-control", "value": "public, max-age=31536000, immutable" }] }],
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
 }

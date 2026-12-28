@@ -32,6 +32,7 @@ async function enter(request: Request, { guests, most = MAX_LETTERS }: Rules): P
   } catch {
     throw new Refused("The app sent something odd.", 400);
   }
+  if (!body || typeof body !== "object") throw new Refused("The app sent something odd.", 400);
   if (guests && body.guest === true) {
     const from = `guest/${request.headers.get("x-forwarded-for")?.split(",")[0]!.trim() || "someone"}`;
     pace(from, GUEST_PER_MINUTE);
