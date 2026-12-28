@@ -81,6 +81,6 @@ test("the first question to somebody in trouble is always how they are", async (
 
 test("the show ends by asking for that call in plain words", async (t) => {
   writer(t, "3");
-  assert.equal((await hostScript(notes)).outro, "Thank you for telling us, Dadi. Everyone, please call Dadi now, and ask how they are feeling.");
+  assert.equal((await hostScript(notes)).outro, "Please call Dadi now, and ask: how are you feeling?");
   assert.equal((await hostScript(calm)).outro, "words for outro");
 });
