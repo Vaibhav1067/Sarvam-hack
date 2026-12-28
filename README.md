@@ -94,3 +94,5 @@ Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls 
 - **Not tried yet:** the letter and video screens on a real phone, choosing WhatsApp in a phone's share menu, and "Talk to the host" with a person in a noisy room. Until now it has talked with a Bulbul voice.
 - "Talk to the host", the audio file and the link for Dadi need the web app, not Expo Go.
 - The people in the films are invented. In the demo film and the walkthrough all voices are Sarvam Bulbul. The first film uses other computer voices.
+
+built for families.
