@@ -64,7 +64,7 @@ npx expo start --port 8092
 
 Press `w` for the browser, or scan the code with Expo Go. The sample show plays without a key. Everything new needs one.
 
-`npm test` checks the parts that would hurt a family if they broke: the lock on the recordings, Dadi's link, who gets through the door, and who is to be called first. It needs no key and spends nothing. Vercel runs it before every deploy, and a failing test stops the deploy.
+`npm test` checks the parts that would hurt a family if they broke: the lock on the recordings, Dadi's link, who gets through the door, who is to be called first, and that no voice is ever cloned. It needs no key and spends nothing. Here is [what the 62 tests promise](docs/how-it-works.md#what-the-tests-promise). Vercel runs it before every deploy, and a failing test stops the deploy.
 
 To put your own copy on Vercel, import the repository, choose `ghar-fm` as the root directory, and add `SARVAM_API_KEY`.
 
@@ -88,7 +88,7 @@ Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls 
 
 [More about privacy](docs/how-it-works.md#privacy)
 
-## Where it stands (December 28, 2026)
+## Where it stands (December 29, 2026)
 
 - **Tried with the real Sarvam services, on the live link:** recording, the show, letters, dictation, search, the call helper and "Talk to the host", as a demo visitor in Chrome. A video wish, English to Hindi, as a signed-up family. The Cowork connector with our own script.
 - **Not tried yet:** the letter and video screens on a real phone, choosing WhatsApp in a phone's share menu, and "Talk to the host" with a person in a noisy room. Until now it has talked with a Bulbul voice.
