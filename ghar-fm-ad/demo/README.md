@@ -2,7 +2,7 @@
 
 "Dadi never installed the app", 1:26. The rooms of [the first film](../source) with new, smooth people in them, drawn with three.js, one frame at a time, in Chrome. Every voice is Sarvam Bulbul. Every app screen is the real app, filmed as a demo visitor with the real Sarvam services behind it.
 
-The Prism moment is real too. The app heard the very recording of Dadi that plays in the film, and answered "Sarvam Prism noticed this". Our first try did not notice her fall, which led to the fix described in the [main README](../../README.md#details-that-took-some-care).
+The Prism moment is real too. The app heard the very recording of Dadi that plays in the film, and answered "Sarvam Prism noticed this". Our first try did not notice her fall, which led to the fix described in the [details that took some care](../../docs/how-it-works.md#details-that-took-some-care).
 
 1. Take the shared parts from the first film: `cp -r ../source/{art,snd,sets.js,none.js,server.mjs,render.mjs,stills.mjs,join.sh,package.json,package-lock.json} .`
 2. `npm install --legacy-peer-deps`
