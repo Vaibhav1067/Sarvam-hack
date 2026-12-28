@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import { hostScript, type HostNote } from "../src/server/host";
 import { Refused } from "../src/server/sarvam";
-import { network } from "./stub";
+import { network, noWaiting } from "./stub";
 
 const note = (name: string, more: Partial<HostNote> = {}): HostNote => ({ name, text: `${name} says hello.`, me: false, ...more });
 const notes = [note("Meera", { me: true }), note("Kavin"), note("Dadi", { worried: true }), note("Ravi Chacha")];
@@ -53,4 +53,22 @@ test("a show with only the listener in it is refused before anything is spent", 
   const asked = writer(t, "1");
   await assert.rejects(hostScript([note("Meera", { me: true })]), Refused);
   assert.equal(asked.length, 0);
+});
+
+test("the family still gets a show when Sarvam does not answer", async (t) => {
+  noWaiting(t);
+  network(t, () => ({ status: 503, json: {} }));
+  const script = await hostScript(notes);
+  assert.equal(script.call, "Dadi");
+  assert.equal(script.lines.length, notes.length);
+});
+
+test("the host is told not to guess who is a man or a woman, and is gentle when somebody is in trouble", async (t) => {
+  const asked = writer(t, "3");
+  await hostScript(notes);
+  await hostScript(calm);
+  const [worried, cheerful] = asked.map(({ body }) => (body.messages as { content: string }[])[0]!.content);
+  assert.match(worried!, /Never write he, she/);
+  assert.match(worried!, /fell on the stairs|hospital/);
+  assert.doesNotMatch(cheerful!, /fell on the stairs|hospital/);
 });

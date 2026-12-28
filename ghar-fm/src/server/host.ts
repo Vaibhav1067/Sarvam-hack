@@ -80,7 +80,9 @@ export async function hostScript(notes: HostNote[], news?: string): Promise<Scri
   const user = JSON.stringify({ notes: notes.map((note, i) => ({ number: i + 1, speaker: note.name, said: note.text, ...(note.me ? { is_the_listener: true } : null), ...(note.serious || note.worried ? { be_gentle: true } : null), ...(note.worried ? { needs_a_call_now: true } : null) })), ...(news ? { good_news: news } : null) }, null, 1);
 
   for (let attempt = 0; attempt < 3; attempt++) {
-    const reply = await write<Record<string, unknown>>(rules(!!news, notes.some((note) => note.worried || note.serious)), user, "show", schema);
+    let reply: Record<string, unknown> | null;
+    // It has already tried three times by now.
+    try { reply = await write<Record<string, unknown>>(rules(!!news, notes.some((note) => note.worried || note.serious)), user, "show", schema); } catch (error) { if (error instanceof Refused) break; throw error; }
     if (!reply || fields.some((f) => typeof reply[f] !== "string" || !tidy(reply[f] as string))) continue;
     const said = (f: string) => tidy(reply[f] as string), at = Number(choices.includes(said("call")) ? said("call") : choices[0]) - 1;
     return { title: said("title").replace(/[."]+$/g, "").slice(0, 70), intro: said("intro"), lines: leads.map(said), outro: said("outro"), call: notes[at]!.name, reason: said("reason"), opener: said("opener") };

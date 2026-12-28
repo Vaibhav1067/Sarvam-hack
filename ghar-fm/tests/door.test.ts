@@ -67,3 +67,9 @@ test("a crash says nothing about what was in the note", async (t) => {
   assert.ok(!(await response.text()).includes("secret"));
   assert.ok(!log.mock.calls.flatMap((call) => call.arguments).map(String).join().includes("secret"));
 });
+
+test("a body that is not a form of any kind is refused politely", async (t) => {
+  const { inside, open } = door(t, { guests: true });
+  for (const body of ["null", "7", '"hello"', "[]"]) assert.ok([400, 401].includes((await open(send(body))).status), body);
+  assert.equal(inside.length, 0);
+});
