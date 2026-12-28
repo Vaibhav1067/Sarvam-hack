@@ -1,7 +1,5 @@
 # Ghar FM
 
-[![Check](https://github.com/Vaibhav1067/Sarvam-hack/actions/workflows/check.yml/badge.svg)](https://github.com/Vaibhav1067/Sarvam-hack/actions/workflows/check.yml)
-
 **Your family's own radio station, on a cassette.** Everyone records a short voice note in their own language. Ghar FM turns the notes into one show with a host. Side A plays everybody's real voice. Side B says the same in your language. When the tape ends, it tells you who to call today, and why.
 
 **Try it: https://ghar-fm-cracked.vercel.app** and press "Try the demo". No sign up is needed.
@@ -66,7 +64,7 @@ npx expo start --port 8092
 
 Press `w` for the browser, or scan the code with Expo Go. The sample show plays without a key. Everything new needs one.
 
-`npm test` checks the parts that would hurt a family if they broke: the lock on the recordings, Dadi's link, who gets through the door, and who is to be called first. It needs no key and spends nothing. GitHub runs it on every push, with lint and types.
+`npm test` checks the parts that would hurt a family if they broke: the lock on the recordings, Dadi's link, who gets through the door, and who is to be called first. It needs no key and spends nothing. Vercel runs it before every deploy, and a failing test stops the deploy.
 
 To put your own copy on Vercel, import the repository, choose `ghar-fm` as the root directory, and add `SARVAM_API_KEY`.
 
