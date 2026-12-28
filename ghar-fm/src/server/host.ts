@@ -67,8 +67,11 @@ The fields:
 
 ${show(gentle ? GENTLE : SAMPLES)}`;
 
-/** What is said about somebody in trouble at the end, and what to ask them, is not left to the writer. */
-const goNow = (name: string) => `Thank you for telling us, ${name}. Everyone, please call ${name} now, and ask how they are feeling.`;
+/**
+ * What is said about somebody in trouble at the end, and what to ask them, is not left to the writer. A longer sentence turned
+ * "Dadi" into "grandfather" in Tamil. This one kept Dadi, Nana and Papa right in all ten languages.
+ */
+const goNow = (name: string) => `Please call ${name} now, and ask: how are you feeling?`;
 const HOW_ARE_YOU = "How are you feeling now?";
 const tidy = (line: string) => line.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu, "").replace(/\s+/g, " ").trim();
 
