@@ -41,9 +41,6 @@ If somebody speaks a language that Mayura does not know, Sarvam Translate takes 
 | `VIDEO_WISHES` | Set it to `off` to stop video wishes, which cost the most credits |
 | `EXPO_PUBLIC_SITE` | The address of your copy. On Vercel it fills itself in |
 
-To put it on Vercel, import the repository, choose `ghar-fm` as the root directory, and add `SARVAM_API_KEY`.
-
-
 ## Plan a call with Sarvam Cowork
 
 Ghar FM is also a connector (an MCP server) for [Sarvam Cowork](https://indus.sarvam.ai/indus). Cowork finds a free time in your calendar, and Ghar FM gives it the words.
@@ -58,6 +55,22 @@ Ghar FM is also a connector (an MCP server) for [Sarvam Cowork](https://indus.sa
 | `write_family_show` | A short radio script from the news you give it, and who to phone (Sarvam 105B) |
 
 The code is in [`cowork.ts`](../ghar-fm/src/server/cowork.ts) and [`cowork+api.ts`](../ghar-fm/src/app/api/cowork+api.ts). To check a running server: `npx tsx --env-file=.env scripts/check-cowork.mts http://localhost:8092`
+
+## What the tests promise
+
+`npm test` runs 62 tests in a few seconds. They never reach the network, so they need no key and spend nothing. Each promise below was also checked the other way round: we broke the code on purpose and saw the test fail.
+
+| Promise | Test |
+|---|---|
+| Only the family can open its recordings | [`vault.test.ts`](../ghar-fm/tests/vault.test.ts) |
+| Dadi gets in with her link, and strangers do not | [`guest.test.ts`](../ghar-fm/tests/guest.test.ts), [`door.test.ts`](../ghar-fm/tests/door.test.ts) |
+| Somebody who may need help is called first, in kind words | [`prism.test.ts`](../ghar-fm/tests/prism.test.ts), [`host.test.ts`](../ghar-fm/tests/host.test.ts) |
+| No voice is cloned in a video wish, and only the family that made it can see it | [`dub.test.ts`](../ghar-fm/tests/dub.test.ts) |
+| A video that did not arrive is not paid for, and its length is measured | [`dub.test.ts`](../ghar-fm/tests/dub.test.ts), [`video.test.ts`](../ghar-fm/tests/video.test.ts) |
+| The browser never gets a Sarvam key when you talk to the host | [`talk.test.ts`](../ghar-fm/tests/talk.test.ts) |
+| A Cowork key that was changed or made up opens nothing | [`cowork.test.ts`](../ghar-fm/tests/cowork.test.ts) |
+
+The rest cover speech, search, dictation and letters. They test our own code, not how well Sarvam understands. For that, `scripts/check-prism.mts` asks the real Prism about 45 sentences.
 
 ## Privacy
 
