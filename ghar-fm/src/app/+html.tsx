@@ -1,5 +1,6 @@
 /** The page around the web app. WhatsApp and others read a link's name, words and picture from here, without running the app. */
 import { SITE } from "../lib/site";
+import { FACES, FIRST } from "../ui/fonts.web";
 import { ScrollViewStyleReset, useServerDocumentContext } from "expo-router/html";
 import type { PropsWithChildren } from "react";
 
@@ -30,10 +31,17 @@ export default function Html({ children }: PropsWithChildren) {
         <meta property="og:image:height" content="630" />
         <meta property="og:image:alt" content="A pink cassette player with this week's family show in it" />
         <meta name="twitter:card" content="summary_large_image" />
+        {FIRST.map((file) => <link key={file} rel="preload" as="font" type="font/woff2" href={file} crossOrigin="anonymous" />)}
+        <style dangerouslySetInnerHTML={{ __html: FACES }} />
         <ScrollViewStyleReset />
         {headNodes}
       </head>
       <body {...bodyAttributes}>
+        {/* Seen at once, while the app itself is still on its way. _layout.tsx takes it away. */}
+        <div id="hello" style={{ position: "fixed", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, background: "linear-gradient(#FFD0E0, #FFF8FA)", color: "#1A1626", textAlign: "center" }}>
+          <div style={{ fontFamily: "GoogleSans_700Bold, sans-serif", fontSize: 44 }}>{NAME}</div>
+          <div style={{ fontFamily: "GoogleSans_400Regular, sans-serif", fontSize: 18, color: "#5F5A6E" }}>{LINE}</div>
+        </div>
         {children}
         {bodyNodes}
       </body>

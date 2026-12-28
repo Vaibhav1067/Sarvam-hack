@@ -6,5 +6,6 @@
   "outputDirectory": "dist/client",
   "regions": ["bom1"],
   "functions": { "api/index.js": { "includeFiles": "dist/server/**", "maxDuration": 60 } },
+  "headers": [{ "source": "/fonts/(.*)", "headers": [{ "key": "cache-control", "value": "public, max-age=31536000, immutable" }] }],
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
 }
