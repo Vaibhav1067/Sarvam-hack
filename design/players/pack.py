@@ -2,7 +2,7 @@
 import json, os
 from PIL import Image
 
-APP = "../ghar-fm/assets/players/"
+APP = "../../ghar-fm/assets/players/"
 IDS = "pink hotline sports long slant clear round big orange dial recorder".split()
 
 def save(im, name, quality=84):
