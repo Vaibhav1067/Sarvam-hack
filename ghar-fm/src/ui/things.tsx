@@ -15,7 +15,7 @@ export function Things({ show }: { show: Show }) {
       : { icon: "mic", tint: TINT.dadi, title: "Record a note", about: "Hear yourself on air", go: () => router.push("/record") },
     // Mixing the sound needs a browser. In Expo Go these two are left out.
     ...(Platform.OS === "web" ? [
-      { icon: "send" as const, tint: "#0E7A43", title: "Send it on WhatsApp", about: "One audio, no app needed", go: () => router.push({ pathname: "/send", params: { show: show.id } }) },
+      { icon: "send" as const, tint: "#0E7A43", title: "Send on WhatsApp", about: "One audio, no app needed", go: () => router.push({ pathname: "/send", params: { show: show.id } }) },
       { icon: "family" as const, tint: "#A3341F", title: "A link for Dadi", about: "She only listens and speaks", go: () => router.push("/easy") },
     ] : []),
     { icon: "photo", tint: "#B85A0B", title: "Read an old letter", about: "Heard by everyone", go: () => router.push("/letter") },
@@ -29,9 +29,9 @@ export function Things({ show }: { show: Show }) {
       {all.map(({ icon, tint, title, about, go }, i) => (
         <Come key={title} i={i} style={{ flexBasis: wide && full > 900 ? "23%" : "47%", flexGrow: 1 }}>
           <Press fill radius={24} onPress={go} accessibilityLabel={title} style={{ flex: 1 }}>
-            <View style={{ flex: 1, minHeight: 128, borderRadius: 24, padding: 15, gap: 12, backgroundColor: "#FFFFFF", boxShadow: "0 4px 16px rgba(138,31,74,0.12)" }}>
+            <View style={{ flex: 1, minHeight: wide ? 132 : 142, borderRadius: 24, padding: wide ? 15 : 13, gap: 12, backgroundColor: "#FFFFFF", boxShadow: "0 4px 16px rgba(138,31,74,0.12)" }}>
               <Badge icon={icon} tint={tint} />
-              <View><T s={16} w={600}>{title}</T><T s={14} c={C.grey}>{about}</T></View>
+              <View><T s={wide ? 16 : 15.5} w={600}>{title}</T><T s={14} c={C.grey}>{about}</T></View>
             </View>
           </Press>
         </Come>
