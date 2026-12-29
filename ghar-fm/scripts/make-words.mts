@@ -16,7 +16,7 @@ const EXTRA = ["The pickle", "My exams", "Food, obviously", "Nothing much", "ano
 const found = new Map<string, string>();
 const add = (raw: string, file: string) => {
   const text = raw.replace(/&apos;/g, "'").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(), bare = text.replace(/\{\d\}/g, "").trim();
-  if (!/[A-Za-z]{2}/.test(bare) || !/^[A-Z“{0-9]/.test(text) || /px |rgba|:\/\/|_|=|[a-z]\/|\/[a-z]|^[A-Z-]+$|^-|deg$|^[A-Z][a-zA-Z]+-|^\{0\}(-\w+| and \{1\})$|^\d+ [A-Z]|^(Female|Male|That was|This is only|Someone)$|side \{|^Here is an old|^Haan Dadi|^Ghar FM$|show 1$|^M\{|^M\d|^(Storage|AbortError)$|^BlockBlob|ABCD/.test(text)) return;
+  if (!/[A-Za-z]{2}/.test(bare) || !/^[A-Z“{0-9]/.test(text) || /px |rgba|:\/\/|_|=|[a-z]\/|\/[a-z]|^[A-Z-]+$|^-|deg$|^[A-Z][a-zA-Z]+-|^\{0\}(-\w+| and \{1\})$|^\d+ [A-Z]|^(Female|Male|That was|This is only|Someone|Escape|Arrow\w+|Saaras|Mayura|Prism|Bulbul|Cowork|Token Factory|Dictate|Document AI|Content Studio|Voice Agents|Sarvam 105B)$|^U\+|side \{|^Here is an old|^Haan Dadi|^Ghar FM$|show 1$|^M\{|^M\d|^(Storage|AbortError)$|^BlockBlob|ABCD/.test(text)) return;
   if (!found.has(text)) found.set(text, basename(file));
 };
 const whole = (node: ts.StringLiteralLike | ts.TemplateExpression) => (ts.isStringLiteralLike(node) ? node.text : node.head.text + node.templateSpans.map((span, i) => `{${i}}${span.literal.text}`).join(""));
@@ -49,11 +49,11 @@ const rules = (lang: Lang) => `You translate the words of a phone app into ${LAN
 The app is Ghar FM. Everyone in a family records a short voice note. The app makes one radio show from them, on a cassette tape. Side A has their real voices, side B the same words in the listener's language. After the show it says who to phone, and why.
 
 - Write the way people in a warm family speak today: short, simple, respectful (the polite "you"). Everyday English loanwords such as phone, app, photo, video, show, demo, radio are fine, in ${LANGS[lang].name} script.
-- Write everything in ${LANGS[lang].name} script. Only these stay in Latin letters: Ghar FM, Sarvam, Sarvam Voice Agents, Cowork, MCP, API.
+- Write everything in ${LANGS[lang].name} script. Only these stay in Latin letters: Ghar FM, Sarvam, Sarvam Voice Agents, Cowork, MCP, API, and the names of products (Saaras, Mayura, Prism, Sarvam 105B, Bulbul, Token Factory, Dictate, Document AI, Content Studio, Voice Agents).
 - Buttons and labels must be as short as the English. A tab called Home, Shows, Question or Family gets one short word.
 - "Show" as a noun is a radio show, never "to show" or a display. "Note" is a voice note. "Flip" turns the cassette over. "Player" is a cassette player. "Free" means free to talk, not free of cost. "Call" is a phone call.
 - {0} and {1} are filled in later with a name, a number or a language. Keep each one exactly once and put it where the grammar needs it. Do not attach endings that only fit some words.
-- Dadi, Kavin, Rupa Mashi, Ravi Chacha, Meera, Dadaji and Ramesh are names: write them by sound in ${LANGS[lang].name} script. "Dadi" may also mean the sample grandmother; keep it as a name.
+- Dadi, Kavin, Rupa Mashi, Ravi Chacha, Meera, Dadaji, Ramesh and Runner (the little yellow cassette that shows people around) are names: write them by sound in ${LANGS[lang].name} script. "Dadi" may also mean the sample grandmother; keep it as a name.
 - Do not decide whether the user is a man or a woman when the language lets you avoid it.
 - Translate the meaning, not word by word. No notes, no quotes that are not in the English.
 

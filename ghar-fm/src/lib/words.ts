@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from "react";
 import type { Lang } from "./languages";
 
-type Words = Record<string, string>;
+export type Words = Record<string, string>;
 const BOOKS: Partial<Record<Lang, () => Promise<{ default: Words }>>> = {
   "hi-IN": () => import("../words/hi-IN.json"), "ta-IN": () => import("../words/ta-IN.json"), "bn-IN": () => import("../words/bn-IN.json"),
   "te-IN": () => import("../words/te-IN.json"), "mr-IN": () => import("../words/mr-IN.json"), "gu-IN": () => import("../words/gu-IN.json"),
@@ -42,9 +42,13 @@ export async function speakTo(lang: Lang): Promise<void> {
   if (typeof document !== "undefined") document.documentElement.lang = lang.slice(0, 2);
   redraw();
 }
+/** Every text of the app in one language, whatever the screen shows. English has no book. */
+export async function bookOf(lang: Lang): Promise<Words> {
+  try { return (await BOOKS[lang]?.())?.default ?? {}; } catch { return {}; }
+}
 /** One text in a language that is not on the screen, such as a message for somebody else. */
 export async function textIn(lang: Lang, text: string): Promise<string> {
-  try { return (await BOOKS[lang]?.())?.default[text] ?? text; } catch { return text; }
+  return (await bookOf(lang))[text] ?? text;
 }
 /** Adds texts that no book can have, such as the title of a family's own show. */
 export function learn(lang: Lang, words: Words) {
