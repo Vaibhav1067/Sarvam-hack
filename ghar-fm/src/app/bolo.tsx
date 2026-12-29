@@ -144,14 +144,14 @@ export default function Bolo() {
           <View style={{ alignItems: "center", gap: 14, marginTop: 14 }}>
             <View style={{ width: 196, height: 196, alignItems: "center", justifyContent: "center" }}>
               <Animated.View style={[{ position: "absolute", width: 176, height: 176, borderRadius: 88, backgroundColor: "#FF9DBE" }, ring]} />
-              <Press onPress={press} accessibilityLabel={big.label}><View style={{ width: 164, height: 164, borderRadius: 82, alignItems: "center", justifyContent: "center", backgroundColor: big.color, boxShadow: "inset 0 3px 2px rgba(255,255,255,0.35), 0 14px 28px rgba(138,31,74,0.35)" }}><Icon name={big.icon} size={78} color="#FFFFFF" /></View></Press>
+              <Press radius={82} onPress={press} accessibilityLabel={big.label}><View style={{ width: 164, height: 164, borderRadius: 82, alignItems: "center", justifyContent: "center", backgroundColor: big.color, boxShadow: "inset 0 3px 2px rgba(255,255,255,0.35), 0 14px 28px rgba(138,31,74,0.35)" }}><Icon name={big.icon} size={78} color="#FFFFFF" /></View></Press>
             </View>
             <T s={25} w={700} style={{ textAlign: "center", lineHeight: 34 }}>{big.label}</T>
             {early && !question.length ? <Dots /> : <T s={17} c={C.grey} style={{ textAlign: "center" }}>{big.about}</T>}
           </View>
         ) : step === "sending" ? <View style={{ alignItems: "center", gap: 16, paddingVertical: 60 }}><Dots /><T s={21} w={600}>Sending your voice</T></View> : null}
         {home?.show && !on && step !== "sending" ? (
-          <Press onPress={() => void tune()} accessibilityLabel={radio.playing ? "Pause" : "Listen to the family's show"} style={{ alignSelf: "stretch", marginTop: 16 }}>
+          <Press radius={26} onPress={() => void tune()} accessibilityLabel={radio.playing ? "Pause" : "Listen to the family's show"} style={{ alignSelf: "stretch", marginTop: 16 }}>
             <Card style={{ flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 18 }}>
               <View style={{ width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center", backgroundColor: C.ink }}><Icon name={radio.playing ? "pause" : "play"} size={26} color="#FFFFFF" /></View>
               <View style={{ flex: 1 }}><T s={19} w={600}>Listen to the family's show</T>{loading ? <View style={{ marginTop: 8 }}><Dots /></View> : <T raw={radio.playing} s={16} c={C.grey} numberOfLines={radio.playing ? 3 : 2}>{radio.playing ? radio.piece?.text : "Everyone's voice, in your language"}</T>}</View>
