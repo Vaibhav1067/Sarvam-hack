@@ -9,7 +9,7 @@ import { pickPhoto, samplePhoto, type Photo } from "../lib/photo";
 import { useSound } from "../lib/player";
 import { addLetter, nextNumber, pass, useStore } from "../lib/store";
 import { Icon } from "../ui/icons";
-import { Btn, Card, Chips, Come, Dots, Field, Head, Page, Problem, Round, T } from "../ui/kit";
+import { Btn, Card, Come, Field, Head, Page, Pick, Problem, Round, Soon, T } from "../ui/kit";
 import { C } from "../ui/theme";
 import { Spot, useAct } from "../tour/spot";
 
@@ -46,13 +46,14 @@ export default function OldLetter() {
     try { await addLetter(letter, from); feel.good(); router.replace("/home"); } catch (error) { setProblem(wrong(error)); setBusy(null); }
   };
   return (
-    <Page head={<Head title="An old letter" />} foot={letter ? <><Btn icon="check" label={`Put it on show ${no}`} disabled={busy === "saving"} onPress={() => void keep()} /><Btn tone="light" label="Another letter" onPress={() => { sound.stop(); setLetter(null); setPhoto(null); }} /></> : undefined}>
+    <Page head={<Head title="An old letter" />} foot={letter ? <><Btn icon="check" label={`Put it on show ${no}`} busy={busy === "saving"} onPress={() => void keep()} /><Btn tone="light" label="Another letter" onPress={() => { sound.stop(); setLetter(null); setPhoto(null); }} /></> : undefined}>
       <Spot id="letter" style={{ gap: 16, paddingTop: 14 }}>
-        {photo ? <Come><Image source={{ uri: photo.uri }} accessibilityLabel="The letter" contentFit="cover" contentPosition="top" style={{ height: letter ? 150 : 300, borderRadius: 20 }} /></Come> : (
+        {photo ? <Come><Image source={{ uri: photo.uri }} accessibilityLabel="The letter" contentFit="cover" contentPosition="top" style={{ height: 190, borderRadius: 26 }} /></Come> : (
           <T s={17} style={{ lineHeight: 25 }}>Every home has letters that half the family can&apos;t read. Take a photo, and everyone hears it in their own language.</T>
         )}
         {busy === "reading" ? (
-          <View accessibilityLiveRegion="polite" style={{ gap: 10 }}><T s={21} w={600}>Reading the letter</T><T c={C.grey}>Old handwriting can take up to a minute.</T><Dots /></View>
+          // The same card that the words will stand on, so that nothing jumps when they come.
+          <Card style={{ gap: 14 }}><View accessibilityLiveRegion="polite"><T s={18} w={600}>Reading the letter</T><T c={C.grey}>Old handwriting can take up to a minute.</T></View><Soon lines={4} /></Card>
         ) : letter ? (
           <Come>
             <Card style={{ gap: 14 }}>
@@ -62,14 +63,14 @@ export default function OldLetter() {
               </View>
               <T selectable s={17} style={{ lineHeight: 27 }}>{letter.text}</T>
               {letter.en !== letter.text ? <T selectable c={C.grey} style={{ lineHeight: 22 }}>{letter.en}</T> : null}
-              <View style={{ gap: 7 }}><T w={600}>Who wrote it?</T><Field accessibilityLabel="Who wrote it?" value={from} onChangeText={setFrom} placeholder="Dadaji" maxLength={24} style={{ height: 50, fontSize: 16.5 }} /></View>
+              <View style={{ gap: 8 }}><T s={18} w={600}>Who wrote it?</T><Field accessibilityLabel="Who wrote it?" value={from} onChangeText={setFrom} placeholder="Dadaji" maxLength={24} /></View>
             </Card>
           </Come>
         ) : (
           <Come i={1}>
             <Card style={{ gap: 14 }}>
-              <T w={600}>Read it in</T>
-              <Chips options={VOICES} on={[voice]} onPick={setVoice} />
+              <T s={18} w={600}>Read it in</T>
+              <Pick label="Read it in" options={VOICES} on={voice} onPick={setVoice} />
               {Platform.OS === "web" ? null : <Btn icon="photo" label="Take a photo" onPress={() => void read(() => pickPhoto("camera"))} />}
               <Btn tone={Platform.OS === "web" ? "dark" : "light"} icon={Platform.OS === "web" ? "photo" : undefined} label="Choose a photo" onPress={() => void read(() => pickPhoto("album"))} />
               <Btn small tone="pink" label="Try it with a sample letter" onPress={() => void read(samplePhoto, "Ramesh")} />
