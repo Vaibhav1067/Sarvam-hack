@@ -1,6 +1,6 @@
 /** The show as a wave. Each voice has its own colour. A finger can go to any moment. */
 import { memo, useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import Svg, { Rect } from "react-native-svg";
 import { clock, pieceAt, TINT, type Piece } from "../lib/family";
@@ -19,6 +19,18 @@ const Bars = memo(function Bars({ pieces, total, dim }: { pieces: Piece[]; total
   );
 });
 
+/** On a computer it can be reached with Tab, and the arrow keys move it five seconds, as on any slider. Home goes to the start. */
+const keys = (move: (by: number | null) => void, pos: number, total: number) => (Platform.OS !== "web" ? null : {
+  tabIndex: 0 as const, "aria-valuemin": 0, "aria-valuemax": Math.round(total), "aria-valuenow": Math.round(pos), "aria-valuetext": `${clock(pos)} / ${clock(total)}`,
+  onKeyDown: (event: { key: string; preventDefault: () => void; stopPropagation: () => void }) => {
+    const by = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, Home: null }[event.key];
+    if (by === undefined) return;
+    event.preventDefault();
+    event.stopPropagation();
+    move(by);
+  },
+});
+
 export function Wave({ pieces, total, pos, onSeek }: { pieces: Piece[]; total: number; pos: number; onSeek?: (at: number) => void }) {
   const [wide, setWide] = useState(0);
   const k = useDerivedValue(() => withTiming(total ? pos / total : 0, { duration: 110 }));
@@ -34,6 +46,7 @@ export function Wave({ pieces, total, pos, onSeek }: { pieces: Piece[]; total: n
   return (
     <View
       onLayout={(event) => setWide(event.nativeEvent.layout.width)} style={{ height: 44, flex: 1, justifyContent: "center", cursor: onSeek ? "pointer" : undefined }}
+      {...((onSeek ? keys((by) => onSeek(Math.max(0, Math.min(total - 0.1, by === null ? 0 : pos + by))), pos, total) : null) as object)}
       accessible accessibilityRole={onSeek ? "adjustable" : "image"} accessibilityLabel={tr("Place in the show")} accessibilityValue={{ text: `${clock(pos)} of ${clock(total)}` }}
       accessibilityActions={onSeek ? [{ name: "increment" }, { name: "decrement" }] : undefined}
       onAccessibilityAction={({ nativeEvent }) => onSeek?.(Math.max(0, Math.min(total - 0.1, pos + (nativeEvent.actionName === "increment" ? 5 : -5))))}
