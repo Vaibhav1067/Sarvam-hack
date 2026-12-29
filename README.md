@@ -4,7 +4,7 @@
 
 **Try it: https://ghar-fm-cracked.vercel.app** and press "Try the demo". No sign up is needed.
 
-> **Judging? [Take the 5-minute tour](https://ghar-fm-cracked.vercel.app/judges).** It shows all 11 Sarvam products at work, with no sign up.
+> **Judging? [Take the tour](https://ghar-fm-cracked.vercel.app/judges).** It shows all 11 Sarvam products at work, with no sign up.
 
 [![Dadi on her red telephone, laughing. Watch the film, 1:26](pictures/film.jpg)](https://ghar-fm-cracked.vercel.app/film.mp4)
 
