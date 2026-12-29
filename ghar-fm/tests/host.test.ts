@@ -75,7 +75,7 @@ test("the host is told not to guess who is a man or a woman, and is gentle when 
 
 test("the first question to somebody in trouble is always how they are", async (t) => {
   writer(t, "3");
-  assert.equal((await hostScript(notes)).opener, "How are you feeling now?");
+  assert.equal((await hostScript(notes)).opener, "Is everything all right now?");
   assert.equal((await hostScript(calm)).opener, "words for opener");
 });
 

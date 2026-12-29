@@ -72,7 +72,7 @@ ${show(gentle ? GENTLE : SAMPLES)}`;
  * "Dadi" into "grandfather" in Tamil. This one kept Dadi, Nana and Papa right in all ten languages.
  */
 const goNow = (name: string) => `Please call ${name} now, and ask: how are you feeling?`;
-const HOW_ARE_YOU = "How are you feeling now?";
+const HOW_ARE_YOU = "Is everything all right now?";
 const tidy = (line: string) => line.replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF]/gu, "").replace(/\s+/g, " ").trim();
 
 export async function hostScript(notes: HostNote[], news?: string): Promise<Script> {

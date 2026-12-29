@@ -49,7 +49,7 @@ const TOOLS: Tool[] = [
       },
     },
     work: async (args) => {
-      const name = words(args.name, 24), to = lang(args.language), english = args.opening ? words(args.opening, 160) : "How are you? I was thinking of you.";
+      const name = words(args.name, 24), to = lang(args.language), english = args.opening ? words(args.opening, 160) : "Is all well at home? I was thinking of you.";
       const said = await translate(english, "en-IN", to, gender(args.speaker_gender)), sounds = await spell(said, to);
       return {
         event_title: `Call ${name}`, minutes: 15, language: LANGS[to].name, say: said, say_in_english_letters: sounds, meaning: english,
