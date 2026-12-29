@@ -91,7 +91,8 @@ Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls 
 ## Where it stands (December 29, 2026)
 
 - **Tried with the real Sarvam services, on the live link:** recording, the show, letters, dictation, search, the call helper and "Talk to the host", as a demo visitor in Chrome. A video wish, English to Hindi, as a signed-up family. The Cowork connector with our own script.
-- **Not tried yet:** the letter and video screens on a real phone, choosing WhatsApp in a phone's share menu, and "Talk to the host" with a person in a noisy room. Until now it has talked with a Bulbul voice.
+- **Tried in Chrome, on our own computer:** both tours with Runner, at laptop and phone sizes.
+- **Not tried yet:** the tours, the letter and the video screens on a real phone, choosing WhatsApp in a phone's share menu, and "Talk to the host" with a person in a noisy room. Until now it has talked with a Bulbul voice.
 - "Talk to the host", the audio file and the link for Dadi need the web app, not Expo Go.
 - The people in the films are invented. In the demo film and the walkthrough all voices are Sarvam Bulbul. The first film uses other computer voices.
 

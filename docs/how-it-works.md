@@ -59,6 +59,12 @@ Ghar FM is also a connector (an MCP server) for [Sarvam Cowork](https://indus.sa
 
 The code is in [`cowork.ts`](../ghar-fm/src/server/cowork.ts) and [`cowork+api.ts`](../ghar-fm/src/app/api/cowork+api.ts). To check a running server: `npx tsx --env-file=.env scripts/check-cowork.mts http://localhost:8092`
 
+## The two tours
+
+Runner, a small yellow tape, shows the app. The tour for judges has 20 stops, takes about five minutes and shows every Sarvam product we use. Most answers are made live while you watch. The video wish was dubbed before. The tour is on the welcome page, and `/judges` opens it directly. The short tour has 7 stops and is behind "Show me around". In the demo both use the sample family. A family of your own gets the short one.
+
+The stops and their words are in [`stops.ts`](../ghar-fm/src/tour/stops.ts). Runner's voice is Bulbul, in English only. After changing what Runner says, run `npx tsx --env-file=.env scripts/make-runner.mts`.
+
 ## What the tests promise
 
 `npm test` runs 64 tests in a few seconds. They never reach the network, so they need no key and spend nothing. Each promise below was also checked the other way round: we broke the code on purpose and saw the test fail.
