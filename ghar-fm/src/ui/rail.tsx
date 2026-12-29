@@ -35,11 +35,11 @@ export function Rail() {
   const lens = useAnimatedStyle(() => ({ opacity: on.value, transform: [{ translateY: y.value }] }));
   return (
     <View style={{ width: RAIL, paddingHorizontal: 18, paddingTop: 26, paddingBottom: 20, backgroundColor: "#FFFFFF", boxShadow: "1px 0 0 rgba(138,31,74,0.10)", zIndex: 5 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Ghar FM" onPress={() => goTab("/home")} style={{ flexDirection: "row", alignItems: "center", gap: 11, paddingLeft: 6 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Ghar FM" onPress={() => goTab("/home")} style={{ minHeight: 44, flexDirection: "row", alignItems: "center", gap: 11, paddingLeft: 6 }}>
         <Tape width={52} label={{ lines: ["", ""], show: "", date: "" }} reels={reels} />
         <T s={23} w={700}>Ghar FM</T>
       </Pressable>
-      <Spot id="record"><Press accessibilityLabel="Record a voice note" onPress={() => router.push("/record")} style={{ marginTop: 24 }}>
+      <Spot id="record"><Press radius={27} accessibilityLabel="Record a voice note" onPress={() => router.push("/record")} style={{ marginTop: 18 }}>
         <View style={{ height: 54, borderRadius: 27, overflow: "hidden", boxShadow: "0 6px 14px rgba(212,30,96,0.30)" }}>
           <LinearGradient colors={["#F0437F", "#D41E60"]} style={{ flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 }}><Icon name="mic" size={21} color="#FFFFFF" /><T s={16.5} w={600} c="#FFFFFF">Record a note</T></LinearGradient>
         </View>
@@ -55,7 +55,7 @@ export function Rail() {
       </View>
       <View style={{ flex: 1 }} />
       {touring ? null : (
-        <Press accessibilityLabel="Show me around" onPress={() => openTour()} style={{ marginBottom: 14 }}>
+        <Press radius={20} accessibilityLabel="Show me around" onPress={() => openTour()} style={{ marginBottom: 14 }}>
           <View style={{ borderRadius: 20, backgroundColor: C.blush, paddingLeft: 12, paddingRight: 12, height: 72, flexDirection: "row", alignItems: "center", gap: 30 }}><Runner size={50} /><View style={{ flex: 1 }}><T s={15.5} w={600}>Show me around</T></View></View>
         </Press>
       )}
