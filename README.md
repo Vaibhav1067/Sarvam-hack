@@ -4,6 +4,8 @@
 
 **Try it: https://ghar-fm-cracked.vercel.app** and press "Try the demo". No sign up is needed.
 
+> **Judging? [Take the 5-minute tour](https://ghar-fm-cracked.vercel.app/judges).** It shows all 11 Sarvam products at work, with no sign up.
+
 [![Dadi on her red telephone, laughing. Watch the film, 1:26](pictures/film.jpg)](https://ghar-fm-cracked.vercel.app/film.mp4)
 
 **[Watch the film](https://ghar-fm-cracked.vercel.app/film.mp4)** (1:26), or **[a walkthrough of the app](https://ghar-fm-cracked.vercel.app/walkthrough.mp4)** (0:58).
@@ -91,7 +93,7 @@ Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls 
 ## Where it stands (December 29, 2026)
 
 - **Tried with the real Sarvam services, on the live link:** recording, the show, letters, dictation, search, the call helper and "Talk to the host", as a demo visitor in Chrome. A video wish, English to Hindi, as a signed-up family. The Cowork connector with our own script.
-- **Tried in Chrome, on our own computer:** both tours with Runner, at laptop and phone sizes.
+- **Tried in Chrome:** the tour for judges at laptop and phone sizes, and on the live link at phone size. The short tour on our own computer.
 - **Not tried yet:** the tours, the letter and the video screens on a real phone, choosing WhatsApp in a phone's share menu, and "Talk to the host" with a person in a noisy room. Until now it has talked with a Bulbul voice.
 - "Talk to the host", the audio file and the link for Dadi need the web app, not Expo Go.
 - The people in the films are invented. In the demo film and the walkthrough all voices are Sarvam Bulbul. The first film uses other computer voices.
