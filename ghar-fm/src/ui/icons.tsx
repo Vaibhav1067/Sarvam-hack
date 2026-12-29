@@ -29,6 +29,11 @@ const ICONS = {
   video: (c) => line(<><Rect x={2} y={6} width={13} height={12} rx={3} {...stroke(c)} /><Path d="m15 11 6.500-3.500v9L15 13" {...stroke(c)} /></>),
   search: (c) => line(<><Circle cx={10.500} cy={10.500} r={6.500} {...stroke(c, 2.200)} /><Path d="m15.500 15.500 5 5" {...stroke(c, 2.200)} /></>),
   send: (c) => <Path d="M3.500 11.200 20.500 3.500 15.500 20.500 11.300 13.200zM11.300 13.200 20.500 3.500" {...stroke(c, 2.200)} />,
+  calendar: (c) => line(<><Rect x={3.5} y={5} width={17} height={15.5} rx={3.2} {...stroke(c)} /><Path d="M3.5 10h17M8 3v4M16 3v4" {...stroke(c)} /><Circle cx={12} cy={15} r={1.7} fill={c} /></>),
+  copy: (c) => line(<><Rect x={8.5} y={8.5} width={12} height={12} rx={2.8} {...stroke(c)} /><Path d="M15.500 5.200A2.200 2.200 0 0 0 13.300 3.500H6A2.500 2.500 0 0 0 3.500 6v7.300a2.200 2.200 0 0 0 1.700 2.200" {...stroke(c)} /></>),
+  close: (c) => <Path d="M6 6l12 12M18 6 6 18" {...stroke(c, 2.4)} />,
+  list: (c) => <Path d="M4 6.500h16M4 12h16M4 17.500h10" {...stroke(c, 2.3)} />,
+  mute: (c) => line(<><Path d="M4 9.500v5h3.500l5 4v-13l-5 4z" fill={c} /><Path d="m16.500 9.500 5 5M21.500 9.500l-5 5" {...stroke(c, 2)} /></>),
   next: (c) => <Path d="m9 5 7 7-7 7" {...stroke(c, 2.4)} />,
 } satisfies Record<string, Draw>;
 

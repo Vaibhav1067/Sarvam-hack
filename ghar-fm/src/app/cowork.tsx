@@ -1,24 +1,28 @@
 import { SITE } from "../lib/site";
 import * as Clipboard from "expo-clipboard";
-import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState, type ReactNode } from "react";
 import { Linking, View } from "react-native";
 import { ask, type Plan } from "../lib/ask";
 import { feel } from "../lib/feel";
 import { LANGS, type Lang } from "../lib/languages";
-import { ensureFamily, pass, useStore } from "../lib/store";
+import { ensureFamily, pass, setMe, useStore } from "../lib/store";
 import { Icon } from "../ui/icons";
-import { Btn, Card, Come, Dots, Head, Page, Problem, T } from "../ui/kit";
+import { Btn, Card, Come, Dots, Head, Page, Press, Problem, T } from "../ui/kit";
 import { C } from "../ui/theme";
+import { Spot, useAct } from "../tour/spot";
 import { tr } from "../lib/words";
 
 const ADDRESS = `${SITE}/api/cowork`, COWORK = "https://indus.sarvam.ai/indus";
+type What = "address" | "key" | "words";
 
 /** Connects Sarvam Cowork to Ghar FM, so that a call home gets a place in the calendar. */
 export default function Cowork() {
-  const { name, question, lang } = useLocalSearchParams<{ name?: string; question?: string; lang?: Lang }>(), me = useStore((s) => s.me);
-  const [key, setKey] = useState<string | null>(null), [copied, setCopied] = useState<"address" | "key" | "words" | null>(null), [problem, setProblem] = useState<string | null>(null);
+  const { name, question, lang } = useLocalSearchParams<{ name?: string; question?: string; lang?: Lang }>(), me = useStore((s) => s.me), family = useStore((s) => s.family?.id);
+  const [key, setKey] = useState<string | null>(null), [copied, setCopied] = useState<What | null>(null), [problem, setProblem] = useState<string | null>(null);
   const [tries, setTries] = useState(0);
+  // Whoever has taken their key to Cowork before only needs the words. Decided once, so that nothing moves while they copy.
+  const [known] = useState(() => !!family && me.cowork === family), [setup, setSetup] = useState(!known);
   useEffect(() => {
     let alive = true;
     ensureFamily().then(ask.coworkKey).then((got) => { if (alive) setKey(got.key); }, (error: Error) => { if (alive) setProblem(error.message); });
@@ -28,25 +32,62 @@ export default function Cowork() {
   const attempt = async () => {
     setAsked(true);
     setMissed(null);
-    try { setPlan(await ask.coworkTry(await pass(), { name: name ?? "Dadi", language: lang && LANGS[lang] ? lang : "hi-IN", speaker_gender: me.gender })); feel.good(); } catch (error) { setMissed(error instanceof Error ? error.message : "That did not work. Please try again."); } finally { setAsked(false); }
+    try { setPlan(await ask.coworkTry(await pass(), { name: name ?? "Dadi", language: lang && LANGS[lang] ? lang : "hi-IN", speaker_gender: me.gender })); feel.good(); return true; } catch (error) { setMissed(error instanceof Error ? error.message : "That did not work. Please try again."); return false; } finally { setAsked(false); }
   };
-  const copy = async (what: "address" | "key" | "words", value: string) => { await Clipboard.setStringAsync(value); feel.good(); setCopied(what); };
+  useAct("cowork", asked ? null : attempt);
+  const copy = async (what: What, value: string) => {
+    try {
+      await Clipboard.setStringAsync(value);
+      feel.good();
+      setCopied(what);
+      if (what === "key") setMe({ cowork: family });
+    } catch { setProblem("That was not copied. Please try again."); }
+  };
   const speaks = lang && LANGS[lang] ? `They speak ${LANGS[lang].name}.` : "", asking = question ? `I want to ask: “${question}”` : "";
   const words = name
     ? [`Use Ghar FM to plan a call to ${name}.`, speaks, asking, "Find 15 free minutes in my calendar this week, show me the time, and add the call once I say yes."].filter(Boolean).map(tr).join(" ")
     : tr("Every Sunday morning, ask me who in my family I want to call this week. Use Ghar FM to plan the call, find 15 free minutes in my calendar, and add it once I say yes.");
+
+  const askIt = (
+    <Come key="ask" i={known ? 2 : 3}>
+      <Card style={{ gap: 12 }}>
+        <T s={18} w={600}>{name ? `Ask it to plan your call to ${name}` : "Ask it for a call every week"}</T>
+        <T raw selectable style={{ lineHeight: 22 }}>{words}</T>
+        <Btn small tone="pink" label={copied === "words" ? "Copied" : "Copy these words"} icon={copied === "words" ? "check" : "copy"} onPress={() => void copy("words", words)} />
+      </Card>
+    </Come>
+  );
+  const connect = (
+    <Come key="connect" i={known ? 3 : 2}>
+      {setup ? (
+        <Card style={{ gap: 18 }}>
+          <T s={18} w={600}>Connect it once</T>
+          <Step no={1}><T style={{ lineHeight: 22 }}>In Cowork, open Connectors and choose Add Custom MCP.</T></Step>
+          <Step no={2}>
+            <T style={{ lineHeight: 22 }}>Paste this address.</T>
+            <CopyRow value={ADDRESS.replace("https://", "")} label="Copy address" done={copied === "address"} onPress={() => void copy("address", ADDRESS)} />
+          </Step>
+          <Step no={3}>
+            <T style={{ lineHeight: 22 }}>Choose “API key, one shared key for everyone” and paste your key.</T>
+            {me.demo ? <><T c={C.grey}>Sign up to get a key for your own family.</T><Btn small label="Sign up" onPress={() => router.push("/join")} style={{ alignSelf: "flex-start" }} /></>
+              : <CopyRow value={key ? `${key.slice(0, 11)}${"•".repeat(8)}` : problem ? "Not ready" : "Getting your key"} label="Copy key" done={copied === "key"} disabled={!key} onPress={() => { if (key) void copy("key", key); }} />}
+          </Step>
+          <Step no={4}><T style={{ lineHeight: 22 }}>Connect your calendar there too.</T></Step>
+          <View style={{ flexDirection: "row", gap: 9, alignItems: "center" }}><Icon name="lock" size={18} color={C.deep} /><T s={14} c={C.grey} style={{ flexShrink: 1 }}>This key can't open your recordings. Cowork only knows what you tell it.</T></View>
+        </Card>
+      ) : (
+        <Press onPress={() => setSetup(true)} accessibilityLabel="Show the address and key again">
+          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="lock" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>Not connected yet?</T><T c={C.grey}>Show the address and key again</T></View><Icon name="next" size={18} color={C.grey} /></Card>
+        </Press>
+      )}
+    </Come>
+  );
   return (
     <Page head={<Head title="Plan calls with Cowork" />} foot={<Btn label="Open Sarvam Cowork" onPress={() => void Linking.openURL(COWORK).catch(() => setProblem("We could not open Cowork. Go to indus.sarvam.ai."))} />}>
       <View style={{ gap: 16, paddingTop: 14 }}>
         <T s={17} style={{ lineHeight: 25 }}>Sarvam Cowork can find a free time in your calendar and add a call home, with the first sentence ready in their language.</T>
-        <Come>
-          <Card style={{ gap: 12 }}>
-            <T s={18} w={600}>{name ? `Ask it to plan your call to ${name}` : "Ask it for a call every week"}</T>
-            <T raw selectable style={{ lineHeight: 22 }}>{words}</T>
-            <Btn small tone="pink" label={copied === "words" ? "Copied" : "Copy these words"} icon={copied === "words" ? "check" : undefined} onPress={() => void copy("words", words)} />
-          </Card>
-        </Come>
-        <Come i={1}>
+        <Come><Planned name={name} question={question} lang={lang} /></Come>
+        <Come i={1}><Spot id="cowork">
           <Card style={{ gap: 12 }}>
             <View><T s={18} w={600}>See what Cowork gets from us</T><T c={C.grey} style={{ marginTop: 3, lineHeight: 21 }}>This asks the same tool that Cowork uses, live. Cowork then adds the time from your calendar.</T></View>
             {plan ? (
@@ -59,19 +100,45 @@ export default function Cowork() {
             {missed ? <Problem>{missed}</Problem> : null}
             {asked ? <View style={{ minHeight: 44, justifyContent: "center", alignItems: "center" }}><Dots /></View> : <Btn small tone="pink" label={plan ? "Ask it again" : "Try it now"} onPress={() => void attempt()} />}
           </Card>
-        </Come>
-        <Come i={2}>
-          <Card style={{ gap: 14 }}>
-            <View><T s={18} w={600}>Connect it once</T><T c={C.grey} style={{ marginTop: 3, lineHeight: 21 }}>In Cowork, open Connectors and choose Add Custom MCP. Paste the address, choose “API key, one shared key for everyone”, and paste your key. Connect your calendar there too.</T></View>
-            <View style={{ gap: 7 }}><T w={600}>Address</T><T selectable c={C.grey}>{ADDRESS}</T><Btn small tone="light" label={copied === "address" ? "Copied" : "Copy address"} icon={copied === "address" ? "check" : undefined} onPress={() => void copy("address", ADDRESS)} /></View>
-            {me.demo ? <T c={C.grey}>Sign up to get a key for your own family.</T> : (
-              <View style={{ gap: 7 }}><T w={600}>Your key</T><T c={C.grey}>{key ? `${key.slice(0, 11)}${"•".repeat(12)}` : problem ? "Not ready" : "Getting your key"}</T><Btn small tone="light" label={copied === "key" ? "Copied" : "Copy key"} icon={copied === "key" ? "check" : undefined} disabled={!key} onPress={() => { if (key) void copy("key", key); }} /></View>
-            )}
-            <View style={{ flexDirection: "row", gap: 9, alignItems: "center" }}><Icon name="lock" size={18} color={C.deep} /><T s={14} c={C.grey} style={{ flexShrink: 1 }}>This key can't open your recordings. Cowork only knows what you tell it.</T></View>
-          </Card>
-        </Come>
-        {problem && !me.demo ? <View style={{ gap: 12 }}><Problem>{problem}</Problem><Btn tone="light" label="Try again" onPress={() => { setProblem(null); setTries(tries + 1); }} /></View> : null}
+        </Spot></Come>
+        {known ? [askIt, connect] : [connect, askIt]}
+        {problem && !me.demo ? <View style={{ gap: 12 }}><Problem>{problem}</Problem>{key ? null : <Btn tone="light" label="Try again" onPress={() => { setProblem(null); setTries(tries + 1); }} />}</View> : null}
       </View>
     </Page>
+  );
+}
+
+/** What it leads to: the call, as it would stand in the calendar next Sunday. */
+function Planned({ name, question, lang }: { name?: string; question?: string; lang?: Lang }) {
+  const [day] = useState(() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate() + (7 - now.getDay())); });
+  const tongue = lang && LANGS[lang] ? LANGS[lang].name : null;
+  return (
+    <Card style={{ flexDirection: "row", gap: 15, alignItems: "center" }}>
+      <View style={{ width: 62, borderRadius: 16, overflow: "hidden", backgroundColor: C.mist, alignItems: "center" }}>
+        <View style={{ alignSelf: "stretch", alignItems: "center", backgroundColor: C.deep, paddingVertical: 3 }}><T s={13} w={600} c="#FFFFFF">Sun</T></View>
+        <T s={27} w={700} style={{ paddingVertical: 6 }}>{day.getDate()}</T>
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <T s={14} c={C.grey}>For example</T>
+        <T s={18} w={600} numberOfLines={1}>{name ? `Call ${name}` : "Call home"}, 6:00 pm</T>
+        <T c={C.grey} style={{ lineHeight: 21 }}>{question ? `Ask “${question}” in ${tongue ?? "their language"}` : `With your first sentence in ${tongue ?? "their language"}`}</T>
+      </View>
+    </Card>
+  );
+}
+function Step({ no, children }: { no: number; children: ReactNode }) {
+  return (
+    <View style={{ flexDirection: "row", gap: 12 }}>
+      <View style={{ width: 26, height: 26, marginTop: -2, borderRadius: 13, backgroundColor: C.blush, alignItems: "center", justifyContent: "center" }}><T s={14} w={700} c="#9C1548">{no}</T></View>
+      <View style={{ flex: 1, gap: 9 }}>{children}</View>
+    </View>
+  );
+}
+function CopyRow({ value, label, done, disabled, onPress }: { value: string; label: string; done: boolean; disabled?: boolean; onPress: () => void }) {
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.mist, borderRadius: 27, paddingLeft: 17, paddingRight: 5, paddingVertical: 5 }}>
+      <T s={14.5} numberOfLines={1} style={{ flex: 1 }}>{value}</T>
+      <Btn small tone="pink" label={done ? "Copied" : "Copy"} accessibilityLabel={done ? "Copied" : label} icon={done ? "check" : "copy"} disabled={disabled} onPress={onPress} />
+    </View>
   );
 }
