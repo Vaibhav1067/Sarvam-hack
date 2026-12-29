@@ -35,7 +35,7 @@ function Gone() {
   const demo = useStore((s) => !!s.me.demo), newest = useStore(newestShow), [looked, setLooked] = useState(demo);
   useEffect(() => { if (demo) return; let alive = true; const done = () => { if (alive) setLooked(true); }; Promise.resolve(refresh()).then(done, done); return () => { alive = false; }; }, [demo]);
   return (
-    <Page head={<Head title="Send the show" />} foot={looked ? <Btn label={`Send show ${newest.no}`} onPress={() => router.setParams({ show: newest.id })} /> : undefined}>
+    <Page head={<Head title="Send the show" />} foot={looked ? <Btn label={"Send the show"} onPress={() => router.setParams({ show: newest.id })} /> : undefined}>
       <View style={{ paddingTop: 14 }}>
         {looked ? <Card style={{ gap: 4 }}><T s={18} w={600}>This show is gone</T><T s={16} c={C.grey}>{demo ? "The demo stores nothing, so your show was not kept." : "It is not among your family's shows any more."}</T></Card> : <Card><Soon lines={2} /></Card>}
       </View>

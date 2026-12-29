@@ -87,7 +87,7 @@ export default function Record() {
         {canTalk && state !== "done" ? <Way icon="call" tint={C.call} title="Not sure what to say?" about="Talk to the host. It asks, you answer" onPress={() => router.replace({ pathname: "/talk", params: prompt ? { prompt } : {} })} /> : null}
         {state !== "done" && !prompt ? <Way icon="photo" title="Have an old letter?" about="Take a photo, and hear it on the show" onPress={() => router.push("/letter")} /> : null}
         <View style={{ gap: 8, marginTop: 4 }}>
-          {me.demo && state !== "done" && !prompt ? <Small icon="heart">Try saying “Don't worry, I just fell in the bathroom.” Sarvam Prism notices.</Small> : null}
+          {me.demo && state !== "done" && !prompt ? <Small icon="heart">Try this too: “Don't worry, I just fell in the bathroom.” Sarvam Prism notices, and the family is asked to call you first.</Small> : null}
           <Small icon="lock">{me.demo ? "The demo is live, and stores nothing you say." : "Saved locked. Only your family can open it."}</Small>
         </View>
       </Animated.View>

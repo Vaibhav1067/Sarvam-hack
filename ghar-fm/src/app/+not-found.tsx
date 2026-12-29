@@ -13,7 +13,7 @@ export default function Lost() {
         <Runner size={110} />
         <T s={26} w={700} accessibilityRole="header" style={{ marginTop: 26, textAlign: "center" }}>This page isn't on the tape</T>
         <T s={17} c={C.grey} style={{ marginTop: 8, textAlign: "center" }}>The link may be old or cut short.</T>
-        <Btn icon="home" label="Go home" onPress={() => router.replace("/")} style={{ marginTop: 22, alignSelf: "stretch", maxWidth: 360, width: "100%", marginHorizontal: "auto" }} />
+        <Btn icon="home" label="Back to home" onPress={() => router.replace("/")} style={{ marginTop: 22, alignSelf: "stretch", maxWidth: 360, width: "100%", marginHorizontal: "auto" }} />
       </View>
     </Page>
   );
