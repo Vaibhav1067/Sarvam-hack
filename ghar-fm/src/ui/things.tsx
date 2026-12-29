@@ -1,15 +1,19 @@
 /** What else the station can do, where nobody has to look for it. */
 import { router } from "expo-router";
+import { useState } from "react";
 import { Platform, View } from "react-native";
 import { TINT, type Show } from "../lib/family";
 import { canTalk } from "../lib/talk";
 import { callFrom } from "./askcard";
 import type { IconName } from "./icons";
+import { useWords } from "../lib/words";
 import { Badge, Come, Press, T } from "./kit";
 import { C, useScreen } from "./theme";
 
 export function Things({ show }: { show: Show }) {
-  const { wide, full } = useScreen();
+  const { wide, full } = useScreen(), lang = useWords();
+  // All boxes get the height of the one with the most words. Another language or width is measured anew.
+  const kind = `${lang} ${full}`, [tall, setTall] = useState({ kind, high: 0 }), high = tall.kind === kind ? tall.high : 0;
   const all: { icon: IconName; tint: string; title: string; about: string; go: () => void }[] = [
     canTalk ? { icon: "mic", tint: TINT.dadi, title: "Talk to the host", about: "It asks, you just answer", go: () => router.push("/talk") }
       : { icon: "mic", tint: TINT.dadi, title: "Record a note", about: "Hear yourself on air", go: () => router.push("/record") },
@@ -29,9 +33,9 @@ export function Things({ show }: { show: Show }) {
       {all.map(({ icon, tint, title, about, go }, i) => (
         <Come key={title} i={i} style={{ flexBasis: wide && full > 900 ? "23%" : "47%", flexGrow: 1 }}>
           <Press fill radius={24} onPress={go} accessibilityLabel={title} style={{ flex: 1 }}>
-            <View style={{ flex: 1, minHeight: wide ? 132 : 142, borderRadius: 24, padding: wide ? 15 : 13, gap: 12, backgroundColor: "#FFFFFF", boxShadow: "0 4px 16px rgba(138,31,74,0.12)" }}>
+            <View style={{ flex: 1, borderRadius: 24, padding: wide ? 15 : 13, gap: 12, backgroundColor: "#FFFFFF", boxShadow: "0 4px 16px rgba(138,31,74,0.12)" }}>
               <Badge icon={icon} tint={tint} />
-              <View><T s={wide ? 16 : 15.5} w={600}>{title}</T><T s={14} c={C.grey}>{about}</T></View>
+              <View style={{ minHeight: high }}><View onLayout={(event) => { const now = Math.ceil(event.nativeEvent.layout.height); setTall((was) => (was.kind !== kind ? { kind, high: now } : now > was.high ? { kind, high: now } : was)); }}><T s={wide ? 16 : 15.5} w={600}>{title}</T><T s={14} c={C.grey}>{about}</T></View></View>
             </View>
           </Press>
         </Come>
