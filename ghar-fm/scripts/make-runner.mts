@@ -9,9 +9,9 @@ import ts from "typescript";
 import { fromBase64 } from "../src/lib/bytes";
 import { ask, hear, mp3Seconds } from "../src/server/sarvam";
 
-const SPEAKER = "nupur_en_kids", FOLDER = "assets/audio/runner", SILENT = ["side-a", "flip", "q-flip"];
+const SPEAKER = "shalini_en_companion", FOLDER = "assets/audio/runner", SILENT = ["flip", "record", "q-flip"];
 /** How a name is said, where the letters mislead. */
-const SAID: [RegExp, string][] = [[/105B/g, "105 B"], [/\bFM\b/g, "F M"], [/\bAI\b/g, "A I"]];
+const SAID: [RegExp, string][] = [[/105B/g, "105 B"], [/\bFM\b/g, "F M"], [/\bAI\b/g, "A I"], [/\bCowork\b/g, "Co-work"]];
 async function voice(text: string, speaker: string) {
   const { audios } = await ask<{ audios: string[] }>("/text-to-speech", { text: SAID.reduce((all, [from, to]) => all.replace(from, to), text), language_code: "en-IN", model: "bulbul:v4-flash", speaker, pace: 1.08, output_audio_codec: "mp3", enable_preprocessing: true });
   return fromBase64(audios[0]!);
