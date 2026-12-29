@@ -289,7 +289,8 @@
   "Types for whoever can't": "যাঁরা পারেন না, তাঁদের হয়ে টাইপ করে",
   "Reads old letters": "পুরোনো চিঠি পড়ে",
   "Dubs a video wish": "ভিডিও শুভেচ্ছা ডাব করে",
-  "Talks with the shy ones": "লাজুকদের সঙ্গে কথা বলে"
+  "Talks with the shy ones": "লাজুকদের সঙ্গে কথা বলে",
+  "Every Sarvam feature in under 2 minutes": "প্রতিটি Sarvam ফিচার, ২ মিনিটের কমে"
  },
  "mr-IN": {
   "Dadi": "आजी",
@@ -379,7 +380,8 @@
   "Prism hears what she hides": "दादी जे लपवतात, ते Prism ऐकतो",
   "Side A is how they said it, and side B is the same show in your language.": "साइड A त्यांच्या स्वतःच्या भाषेत आहे, आणि साइड B तोच शो तुमच्या भाषेत.",
   "Meera said this in English, and Content Studio lets Dadi hear it in Hindi.": "मीरा हे इंग्रजीत म्हणाली, आणि Content Studio मुळे दादींना ते हिंदीत ऐकू येते.",
-  "Find any moment": "कोणताही क्षण शोधा"
+  "Find any moment": "कोणताही क्षण शोधा",
+  "Every Sarvam feature in under 2 minutes": "Sarvam चे सर्व फीचर्स, 2 मिनिटांपेक्षा कमी वेळात"
  },
  "gu-IN": {
   "Shows": "શો",
@@ -706,7 +708,8 @@
   "What Dadi hears": "മുത്തശ്ശി കേൾക്കുന്നത്",
   "You speak, they hear theirs": "നിങ്ങൾ നിങ്ങളുടെ ഭാഷയിൽ പറയൂ, അവർ അവരുടെ ഭാഷയിൽ കേൾക്കും",
   "Plan a call": "കോൾ പ്ലാൻ ചെയ്യൂ",
-  "Cowork finds the time": "സമയം Cowork കണ്ടെത്തും"
+  "Cowork finds the time": "സമയം Cowork കണ്ടെത്തും",
+  "Every Sarvam feature in under 2 minutes": "എല്ലാ Sarvam ഫീച്ചറുകളും 2 മിനിറ്റിനുള്ളിൽ"
  },
  "pa-IN": {
   "Show {0}": "ਸ਼ੋਅ {0}",
@@ -910,6 +913,7 @@
   "She fell but says not to worry, so the new show is gentle about it.": "दादी गिर गई थीं, पर कहती हैं कि चिंता मत करना, इसलिए नया शो इस बात को नरमी से कहता है।",
   "Side A is how they said it, and side B is the same show in your language.": "साइड A उनकी अपनी भाषा में है, और साइड B वही शो आपकी भाषा में।",
   "She opens a link, presses one big button and speaks.": "वे एक लिंक खोलती हैं, एक बड़ा बटन दबाती हैं और बोलती हैं।",
-  "Side A is their real voices, and side B is the same words in your language.": "साइड A उनकी असली आवाज़ें हैं, और साइड B वही बातें आपकी भाषा में।"
+  "Side A is their real voices, and side B is the same words in your language.": "साइड A उनकी असली आवाज़ें हैं, और साइड B वही बातें आपकी भाषा में।",
+  "Every Sarvam feature in under 2 minutes": "हर Sarvam फ़ीचर, 2 मिनट से कम में"
  }
 }

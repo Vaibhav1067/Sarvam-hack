@@ -35,7 +35,7 @@ export default function Welcome() {
   const judge = (
     <Press accessibilityLabel="Tour for judges" onPress={() => { startDemo(); startTour("judges"); }}>
       <View style={{ minHeight: 76, borderRadius: 24, backgroundColor: C.deep, flexDirection: "row", alignItems: "center", gap: 34, paddingLeft: 16, paddingRight: 18, boxShadow: "0 8px 20px rgba(212,30,96,0.28)" }}>
-        <Runner size={56} cue={HELLO} /><View style={{ flex: 1 }}><T s={17.5} w={700} c="#FFFFFF">Tour for judges</T><T s={14.5} c="#FFFFFF" style={{ lineHeight: 19 }}>Every Sarvam feature, live, in 5 minutes</T></View><Icon name="next" size={20} color="#FFFFFF" />
+        <Runner size={56} cue={HELLO} /><View style={{ flex: 1 }}><T s={17.5} w={700} c="#FFFFFF">Tour for judges</T><T s={14.5} c="#FFFFFF" style={{ lineHeight: 19 }}>Every Sarvam feature in under 2 minutes</T></View><Icon name="next" size={20} color="#FFFFFF" />
       </View>
     </Press>
   );
