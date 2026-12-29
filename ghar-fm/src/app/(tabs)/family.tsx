@@ -7,15 +7,16 @@ import { needsCall, refresh, setFree, useStore } from "../../lib/store";
 import { callFrom, faceFor } from "../../ui/askcard";
 import { Face } from "../../ui/face";
 import { Icon } from "../../ui/icons";
-import { Btn, Card, Come, Page, Press, Problem, Switch, T } from "../../ui/kit";
-import { C } from "../../ui/theme";
+import { Btn, Card, Cols, Come, Page, Press, Problem, Switch, T } from "../../ui/kit";
+import { C, useScreen } from "../../ui/theme";
+import { Spot } from "../../tour/spot";
 import { tr } from "../../lib/words";
 
 type Row = { id: string; name: string; face: FaceId; about: string; free?: boolean; call?: () => void };
 
 export default function Family() {
   const me = useStore((s) => s.me), free = useStore((s) => s.free), notes = useStore((s) => s.notes), relatives = useStore((s) => s.relatives), presence = useStore((s) => s.presence);
-  const [problem, setProblem] = useState(false), [now, setNow] = useState(() => Date.now());
+  const { wide, full } = useScreen(), [problem, setProblem] = useState(false), [now, setNow] = useState(() => Date.now());
   useFocusEffect(useCallback(() => {
     void refresh();
     const timer = setInterval(() => { setNow(Date.now()); void refresh(); }, 20_000);
@@ -48,9 +49,9 @@ export default function Family() {
       </View>
     </Come>
   ));
-  return (
-    <Page tab>
-      <View style={{ flexDirection: "row", alignItems: "center" }}><T s={28} w={700} style={{ flex: 1 }} accessibilityRole="header">Family</T><Btn small tone="light" label={me.demo ? "Sign up" : "Invite"} onPress={() => router.push(me.demo ? "/join" : "/invite")} /></View>
+  const top = <View style={{ flexDirection: "row", alignItems: "center" }}><T s={wide ? 32 : 28} w={700} style={{ flex: 1 }} accessibilityRole="header">Family</T><Btn small tone="light" label={me.demo ? "Sign up" : "Invite"} onPress={() => router.push(me.demo ? "/join" : "/invite")} /></View>;
+  const mineCard = (
+    <>
       <Press style={{ marginTop: 14 }} accessibilityRole="switch" accessibilityState={{ checked: mine }} aria-checked={mine} accessibilityLabel="Free to talk" onPress={turn}>
         <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <Face id={me.face} size={48} free={mine} />
@@ -59,15 +60,25 @@ export default function Family() {
         </Card>
       </Press>
       {problem ? <View style={{ marginTop: 12 }}><Problem>Your family was not told. Check the internet and try again.</Problem></View> : null}
+    </>
+  );
+  const people = (
+    <>
       {rows.size ? <View style={{ marginTop: 10 }}>{list([...rows.values()], 0)}</View> : null}
       <T s={rows.size ? 16 : 15} w={rows.size ? 600 : 400} c={rows.size ? C.ink : C.grey} style={{ marginTop: rows.size ? 18 : 16 }}>{rows.size ? "The sample family" : me.demo ? "This is the demo family. Sign up to start your own." : "These four are a sample. Invite your own family to see them here."}</T>
       {list(samples, rows.size)}
+    </>
+  );
+  const more = (
+    <>
       <Press style={{ marginTop: 14 }} onPress={() => router.push("/wish")} accessibilityLabel="Send a video wish">
         <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="video" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>Send a video wish</T><T c={C.grey}>You speak your language, they hear theirs</T></View><Icon name="next" size={18} color={C.grey} /></Card>
       </Press>
       <Press style={{ marginTop: 14 }} onPress={() => router.push("/privacy")} accessibilityLabel="How your recordings are kept private">
         <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="lock" size={24} color={C.deep} /><T w={600} style={{ flex: 1 }}>How your recordings are kept private</T><Icon name="next" size={18} color={C.grey} /></Card>
       </Press>
-    </Page>
+    </>
   );
+  if (wide) return <Page tab span={full}>{top}<Cols first={people} second={<><Spot id="invite" style={{ marginTop: 12 }}>{mineCard}</Spot>{more}</>} /></Page>;
+  return <Page tab><Spot id="invite">{top}{mineCard}</Spot>{people}{more}</Page>;
 }

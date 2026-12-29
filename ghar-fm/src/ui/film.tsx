@@ -23,4 +23,4 @@ export function Filmer({ onFilm, onProblem }: FilmProps) {
   };
   return <Btn icon="video" label="Record your wish" onPress={() => void film()} />;
 }
-export const Screen = ({ uri }: { uri: string }) => <Btn icon="play" label="Watch it" onPress={() => void Linking.openURL(uri)} />;
+export const Screen = ({ uri }: { uri: string; play?: boolean; onEnd?: () => void }) => <Btn icon="play" label="Watch it" onPress={() => void Linking.openURL(uri)} />;

@@ -12,6 +12,7 @@ import { tr } from "../lib/words";
 import { Icon, type IconName } from "../ui/icons";
 import { Btn, Card, Dots, Head, Page, Press, Problem, Swap, T } from "../ui/kit";
 import { C } from "../ui/theme";
+import { Spot } from "../tour/spot";
 
 /**
  * For whoever freezes in front of a microphone: the host asks, listens, asks once more, and says goodbye.
@@ -53,14 +54,14 @@ export default function TalkToHost() {
       ) : (
         <Card style={{ marginTop: 14 }}><T s={16} c={C.grey}>The host will ask</T><T s={23} w={700} style={{ marginTop: 3, lineHeight: 32 }}>{question}</T></Card>
       )}
-      <View style={{ alignItems: "center", gap: 10, marginTop: 24 }}>
+      <Spot id="talk" style={{ alignItems: "center", gap: 10, marginTop: 24 }}>
         <View style={{ width: 184, height: 184, alignItems: "center", justifyContent: "center" }}>
           <Animated.View style={[{ position: "absolute", width: 160, height: 160, borderRadius: 80, backgroundColor: "#FF9DBE" }, ring]} />
           {live || busy ? face : <Press onPress={() => void begin()} accessibilityLabel={big.label}>{face}</Press>}
         </View>
         <View accessibilityLiveRegion="polite" style={{ alignItems: "center", gap: 4 }}><T s={24} w={700} style={{ textAlign: "center", lineHeight: 33 }}>{big.label}</T><T s={16} c={C.grey} style={{ textAlign: "center", lineHeight: 23 }}>{big.about}</T></View>
         {live || state === "ringing" ? <Btn tone="red" icon="stop" label="End the talk" style={{ alignSelf: "stretch", marginTop: 8 }} onPress={talk.stop} /> : null}
-      </View>
+      </Spot>
       {talk.problem ? <View style={{ marginTop: 16 }}><Problem>{talk.problem}</Problem></View> : null}
       {live && lines.length ? (
         <Swap glass id="lines" style={{ marginTop: 18 }}>

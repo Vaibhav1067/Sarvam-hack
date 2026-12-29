@@ -5,8 +5,9 @@ import Animated, { FadeInDown, useAnimatedStyle } from "react-native-reanimated"
 import { feel } from "../lib/feel";
 import type { Feeling, Show } from "../lib/family";
 import { languageName } from "../lib/languages";
-import { pending } from "../lib/pending";
-import { makeShow, nextNumber, sendNote, useStore, type Kept, type Note, type Recording, type SendStep, type ShowStep } from "../lib/store";
+import { pending, sampleNote } from "../lib/pending";
+import { Spot, useAct } from "../tour/spot";
+import { makeShow, nextNumber, sendNote, useStore, type Kept, type Note, type SendStep, type ShowStep } from "../lib/store";
 import { flyIn, labelOf } from "../tape/flight";
 import { M, REST } from "../tape/motion";
 import { useReels, useRun } from "../tape/reels";
@@ -15,7 +16,7 @@ import { Tape } from "../tape/tape";
 import { Icon } from "../ui/icons";
 import { Btn, Card, Dots, Page, Problem, T } from "../ui/kit";
 import { Cipher, Lock } from "../ui/lockup";
-import { C } from "../ui/theme";
+import { C, tapeOn } from "../ui/theme";
 import { textsOf, useOwnWords } from "../lib/own";
 
 type At = SendStep | ShowStep | "ready";
@@ -50,9 +51,9 @@ function Steps<S extends string>({ list, at }: { list: [S, string][]; at: S }) {
 }
 
 export default function Sent() {
-  const { make } = useLocalSearchParams<{ make?: string }>(), me = useStore((s) => s.me), no = useStore(nextNumber), stand = useStand(), { w } = stand;
+  const { make, sample } = useLocalSearchParams<{ make?: string; sample?: string }>(), me = useStore((s) => s.me), no = useStore(nextNumber), stand = useStand(), { w, wide, full, h } = stand;
   const [at, setAt] = useState<At>(make ? "writing" : "hearing"), [note, setNote] = useState<Note | Kept<Note> | null>(null), [stored, setStored] = useState(""), [show, setShow] = useState<Show | null>(null), [problem, setProblem] = useState<string | null>(null);
-  const reels = useReels(0.06), box = useRef<ComponentRef<typeof View>>(null), work = useRef<Recording | null>(null), begun = useRef(false);
+  const reels = useReels(0.06), box = useRef<ComponentRef<typeof View>>(null), work = useRef<typeof pending.now>(null), [who, setWho] = useState(""), begun = useRef(false);
   useRun(reels);
   const making = MAKING.some(([id]) => id === at) && at !== "locking" ? true : show !== null || at === "writing" || at === "speaking" || (at === "locking" && note !== null && "id" in note) || (!!make && !problem);
   const busy = !problem && at !== "saved" && at !== "ready";
@@ -61,42 +62,52 @@ export default function Sent() {
   const send = useCallback(async () => {
     if (!work.current) return;
     setProblem(null);
-    try { setNote(await sendNote(work.current, (step, got, body) => { if (body) setStored(body.slice(0, 180)); if (got) setNote(got); setAt(step); })); feel.good(); } catch (error) { setProblem(error instanceof Error ? error.message : "That did not work. Please try again."); }
+    try { setNote(await sendNote(work.current, (step, got, body) => { if (body) setStored(body.slice(0, 180)); if (got) setNote(got); setAt(step); }, work.current.from ? { family: null, me: work.current.from } : undefined)); feel.good(); } catch (error) { setProblem(error instanceof Error ? error.message : "That did not work. Please try again."); }
   }, []);
   const build = useCallback(async () => {
     setProblem(null);
     setAt("writing");
-    try { setShow(await makeShow(setAt)); setAt("ready"); feel.good(); } catch (error) { setProblem(error instanceof Error ? error.message : "That did not work. Please try again."); }
+    try { setShow(await makeShow(setAt)); setAt("ready"); feel.good(); return true; } catch (error) { setProblem(error instanceof Error ? error.message : "That did not work. Please try again."); return false; }
   }, []);
   useEffect(() => {
     if (begun.current) return;
     begun.current = true;
-    work.current = pending.now;
+    const from = pending.now;
     pending.now = null;
-    if (!make && !work.current) { router.replace("/home"); return; }
-    setTimeout(() => void (make ? build() : send()), 0);
-  }, [build, make, send]);
+    if (!make && !from && !(sample && me.demo)) { router.replace("/home"); return; }
+    void (async () => {
+      if (make) return build();
+      try { work.current = from ?? (await sampleNote()); } catch { setProblem("No connection. Check the internet and try again."); return; }
+      setWho(work.current.from?.name ?? "");
+      return send();
+    })();
+  }, [build, make, me.demo, sample, send]);
+  useAct("make", at === "saved" && !making ? async () => (await build()) : null);
 
   useOwnWords(show ? textsOf(show) : []);
-  const label = show ? labelOf(show) : { lines: [making ? "This week at home" : `${me.name}'s track`, note?.ask ? `and one for ${note.ask}` : ""] as [string, string], show: `Ghar FM, show ${show ? no - 1 : no}`, date: "This week" };
+  const label = show ? labelOf(show) : { lines: [making ? "This week at home" : `${who || me.name}'s track`, note?.ask ? `and one for ${note.ask}` : ""] as [string, string], show: `Ghar FM, show ${show ? no - 1 : no}`, date: "This week" };
   const gone = useAnimatedStyle(() => ({ opacity: M.phase.value === REST ? 1 : 0 }));
   const play = () => { if (show) box.current?.measureInWindow((x, y, width, height) => void flyIn(show, { x, y, width, height }, stand)); };
   const failedMaking = making && !!problem;
-  return (
-    <Page foot={
-      show ? <><Btn icon="play" label={`Play show ${show.no}`} onPress={play} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></>
+  const foot = show ? <><Btn icon="play" label={`Play show ${show.no}`} onPress={play} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></>
         : problem ? <><Btn label="Try again" onPress={() => void (failedMaking ? build() : send())} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></>
-          : at === "saved" ? <><Btn icon="shows" label={`Make show ${no} now`} onPress={() => void build()} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></> : null
-    }>
-      <Animated.View ref={box} collapsable={false} style={[{ marginTop: 6 }, gone]}><Tape width={w - 40} label={label} reels={reels} lying /></Animated.View>
-      <T s={28} w={700} style={{ marginTop: 24 }} accessibilityRole="header">{show ? "Your show is ready" : making ? `Making show ${no}` : at === "saved" ? "You're on the next show" : "Sending your note"}</T>
+          : at === "saved" ? <><Btn icon="shows" label={`Make show ${no} now`} onPress={() => void build()} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></> : null;
+  const tape = <Animated.View ref={box} collapsable={false} style={[{ marginTop: wide ? 0 : 6 }, gone]}><Tape width={wide ? tapeOn(full) : w - 40} label={label} reels={reels} lying /></Animated.View>;
+  const words = (
+    <>
+      <Spot id="steps">
+      <T s={28} w={700} style={{ marginTop: wide ? 0 : 24 }} accessibilityRole="header">{show ? "Your show is ready" : making ? `Making show ${no}` : at === "saved" ? (who ? `${who} is on the next show` : "You're on the next show") : who ? `${who} sent a voice note` : "Sending your note"}</T>
       <View style={{ marginTop: 14, gap: 16 }}>
         {problem ? <Problem>{problem}</Problem> : making ? <Steps list={me.demo ? DEMO_MAKING : MAKING} at={at as ShowStep | "ready"} /> : <Steps list={me.demo ? DEMO_SENDING : SENDING} at={at as SendStep} />}
+        {show ? <T s={17} c={C.grey}>{show.title}. When it ends, it tells you who to call: {show.call.name}.</T> : null}
+      </View>
+      </Spot>
+      {making ? null : <Spot id="heard" style={{ marginTop: 16, gap: 16 }}>
         {!making && note ? (
           <Animated.View entering={FadeInDown.duration(320)}>
             <Card style={{ gap: 8 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                <View style={{ flex: 1 }}><T c={C.grey}>{at === "saved" && !me.demo ? "What we store" : `You spoke ${languageName(note.spoken)}`}</T></View>{me.demo ? null : <Lock shut={at === "saved"} size={40} />}
+                <View style={{ flex: 1 }}><T c={C.grey}>{at === "saved" && !me.demo ? "What we store" : who ? `${who} spoke ${languageName(note.spoken)}` : `You spoke ${languageName(note.spoken)}`}</T></View>{me.demo ? null : <Lock shut={at === "saved"} size={40} />}
               </View>
               <Cipher plain={note.text} locked={stored} shut={at === "saved" && !me.demo} lines={3} />
               {note.en !== note.text ? <T c={C.grey}>In English: {note.en}</T> : null}
@@ -107,11 +118,19 @@ export default function Sent() {
           <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="heart" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>{HEARD[note.feeling.mood][0]}</T><T c={C.grey}>{HEARD[note.feeling.mood][1]}</T></View></Card>
         ) : null}
         {!making && note?.feeling?.worried ? (
-          <Card style={{ gap: 4 }}><T c={C.deep} w={600}>Sarvam Prism noticed this</T><T s={17} w={600}>It sounds like you may need someone</T><T c={C.grey} style={{ lineHeight: 21 }}>{me.demo ? "In your own family, everyone would now be asked to call you first." : "Your family sees that on their phones and is asked to call you first. In danger, call 112 now."}</T></Card>
+          <Card style={{ gap: 4 }}><T c={C.deep} w={600}>Sarvam Prism noticed this</T><T s={17} w={600}>{who ? `It sounds like ${who} may need someone` : "It sounds like you may need someone"}</T><T c={C.grey} style={{ lineHeight: 21 }}>{who ? `The whole family is now asked to call ${who} first.` : me.demo ? "In your own family, everyone would now be asked to call you first." : "Your family sees that on their phones and is asked to call you first. In danger, call 112 now."}</T></Card>
         ) : null}
-        {at === "saved" && !making ? <T c={C.grey}>Everyone hears your real voice first, then your words in their language.</T> : null}
-        {show ? <T s={17} c={C.grey}>{show.title}. When it ends, it tells you who to call: {show.call.name}.</T> : null}
+        {at === "saved" && !making ? <T c={C.grey}>{who ? `Everyone hears ${who}'s real voice first, then the same words in their language.` : "Everyone hears your real voice first, then your words in their language."}</T> : null}
+      </Spot>}
+    </>
+  );
+  if (wide) return (
+    <Page span={full}>
+      <View style={{ minHeight: h - 104, flexDirection: "row", alignItems: "center", gap: 48 }}>
+        {tape}
+        <View style={{ flex: 1 }}>{words}<View style={{ gap: 10, marginTop: 22, maxWidth: 400 }}>{foot}</View></View>
       </View>
     </Page>
   );
+  return <Page foot={foot}>{tape}{words}</Page>;
 }

@@ -54,4 +54,4 @@ export function Filmer({ onFilm, onProblem }: FilmProps) {
     </View>
   );
 }
-export const Screen = ({ uri }: { uri: string }) => <video src={uri} controls playsInline aria-label="Your wish in their language" style={{ ...FRAME, objectFit: "contain" }} />;
+export const Screen = ({ uri, play, onEnd }: { uri: string; play?: boolean; onEnd?: () => void }) => <video src={uri} controls playsInline autoPlay={play} onEnded={onEnd} aria-label="Your wish in their language" style={{ ...FRAME, objectFit: "contain" }} />;

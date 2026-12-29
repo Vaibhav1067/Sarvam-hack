@@ -6,9 +6,10 @@ import { canTalk } from "../lib/talk";
 import { callFrom } from "./askcard";
 import { Icon, type IconName } from "./icons";
 import { Come, Press, T } from "./kit";
-import { C } from "./theme";
+import { C, useScreen } from "./theme";
 
 export function Things({ show }: { show: Show }) {
+  const { wide, full } = useScreen();
   const all: { icon: IconName; tint: string; title: string; about: string; go: () => void }[] = [
     canTalk ? { icon: "mic", tint: TINT.dadi, title: "Talk to the host", about: "It asks, you just answer", go: () => router.push("/talk") }
       : { icon: "mic", tint: TINT.dadi, title: "Record a note", about: "Hear yourself on air", go: () => router.push("/record") },
@@ -24,9 +25,9 @@ export function Things({ show }: { show: Show }) {
     { icon: "clock", tint: "#5B4A8A", title: "Plan a call", about: "Cowork finds the time", go: () => router.push("/cowork") },
   ];
   return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: wide ? 14 : 10 }}>
       {all.map(({ icon, tint, title, about, go }, i) => (
-        <Come key={title} i={i} style={{ flexBasis: "47%", flexGrow: 1 }}>
+        <Come key={title} i={i} style={{ flexBasis: wide && full > 900 ? "23%" : "47%", flexGrow: 1 }}>
           <Press onPress={go} accessibilityLabel={title} style={{ flex: 1 }}>
             <View style={{ minHeight: 128, borderRadius: 24, padding: 15, justifyContent: "space-between", gap: 12, backgroundColor: "#FFFFFF", boxShadow: "0 4px 16px rgba(138,31,74,0.12)" }}>
               <View style={{ width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: tint, boxShadow: "inset 0 1.5px 1px rgba(255,255,255,0.5), 0 3px 7px rgba(74,16,43,0.22)" }}><Icon name={icon} size={21} color="#FFFFFF" /></View>

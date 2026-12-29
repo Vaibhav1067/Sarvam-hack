@@ -8,6 +8,7 @@ import { feel } from "../lib/feel";
 import { tr, useWords } from "../lib/words";
 import { Glass, LOOK, Panes } from "./glass";
 import { Icon, type IconName } from "./icons";
+import { useScroller } from "../tour/spot";
 import { C, FONT, GROUND, useScreen, WIDEST, widthOf } from "./theme";
 
 const web = Platform.OS === "web";
@@ -133,26 +134,50 @@ function Fade({ at, high }: { at: "top" | "bottom"; high: number }) {
   );
 }
 
-type PageProps = { children: ReactNode; foot?: ReactNode; head?: ReactNode; scroll?: boolean; tab?: boolean; style?: StyleProp<ViewStyle> };
+type PageProps = { children: ReactNode; foot?: ReactNode; head?: ReactNode; scroll?: boolean; tab?: boolean; style?: StyleProp<ViewStyle>; /** How wide it may get on a computer. A form is easier to read when it is narrow. */ span?: number };
 /**
  * One screen: a phone-wide column on the pink ground. The ground never moves, only what lies on it. The head and the foot
  * float, and the page slides away beneath them. Native screens move by themselves, so there only tabs are moved here; the
  * web moves both. Under Apple's own tab bar nothing is moved, and the list comes first, because that bar watches it.
  */
 export function Page(props: PageProps) {
-  return props.tab && real ? <SystemPage {...props} /> : <OwnPage {...props} />;
+  const { wide } = useScreen();
+  return wide ? <WidePage {...props} /> : props.tab && real ? <SystemPage {...props} /> : <OwnPage {...props} />;
+}
+/** On a computer nothing floats over the page: the title stands above it, and its buttons come where the reading ends. */
+function WidePage({ children, foot, head, tab, span = 620 }: PageProps) {
+  const { full } = useScreen(), focused = useIsFocused(), k = useSharedValue(0), scroll = useScroller(focused);
+  useEffect(() => { k.value = focused ? withSpring(1, { stiffness: 240, damping: 30 }) : 0; }, [focused, k]);
+  const move = useAnimatedStyle(() => ({ opacity: Math.min(1, k.value * 1.5), transform: [{ translateY: (1 - k.value) * 14 }] }));
+  return (
+    <View style={{ flex: 1 }}>
+      {tab ? null : <Ground />}
+      <Animated.View style={[{ flex: 1 }, move]}>
+        <ScrollView {...scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: Math.min(full, span), alignSelf: "center", paddingTop: 24, paddingBottom: 56 }}>
+          {head ? <View style={{ marginBottom: 14 }}>{head}</View> : null}
+          {children}
+          {foot ? <View style={{ gap: 10, marginTop: 24, width: "100%", maxWidth: 440, alignSelf: "center" }}>{foot}</View> : null}
+        </ScrollView>
+      </Animated.View>
+    </View>
+  );
+}
+/** Two parts that stand under each other on a phone and beside each other on a computer. `side` is how wide the second one is there. */
+export function Cols({ first, second, side = 390, left, gap = 44, style }: { first: ReactNode; second: ReactNode; side?: number; /** The first one is this wide, and the second takes the rest. */ left?: number; gap?: number; style?: StyleProp<ViewStyle> }) {
+  const { wide } = useScreen();
+  return wide ? <View style={[{ flexDirection: "row", gap, alignItems: "flex-start" }, style]}><View style={left ? { width: left } : { flex: 1, minWidth: 0 }}>{first}</View><View style={left ? { flex: 1, minWidth: 0 } : { width: side }}>{second}</View></View> : <>{first}{second}</>;
 }
 function SystemPage({ children, style }: PageProps) {
-  const { top, bottom, w } = useScreen();
+  const { top, bottom, w } = useScreen(), scroll = useScroller(useIsFocused());
   return (
     <View collapsable={false} style={{ flex: 1 }}>
-      <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[{ width: w, alignSelf: "center", paddingHorizontal: 20, paddingTop: top + 6, paddingBottom: Math.max(bottom, 100) + 24 }, style]}>{children}</ScrollView>
+      <ScrollView {...scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[{ width: w, alignSelf: "center", paddingHorizontal: 20, paddingTop: top + 6, paddingBottom: Math.max(bottom, 100) + 24 }, style]}>{children}</ScrollView>
       <Fade at="top" high={top + 8} />
     </View>
   );
 }
 function OwnPage({ children, foot, head, scroll = true, tab, style }: PageProps) {
-  const { top, bottom, w } = useScreen(), focused = useIsFocused(), k = useSharedValue(tab || web ? 0 : 1), from = useSharedValue(0), [high, setHigh] = useState(136 + bottom);
+  const { top, bottom, w } = useScreen(), focused = useIsFocused(), k = useSharedValue(tab || web ? 0 : 1), from = useSharedValue(0), [high, setHigh] = useState(136 + bottom), moving = useScroller(focused);
   useEffect(() => {
     if (!tab && !web) return;
     if (!focused) { if (tab) k.value = 0; return; }
@@ -167,7 +192,7 @@ function OwnPage({ children, foot, head, scroll = true, tab, style }: PageProps)
       {tab ? null : <Ground />}
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <Animated.View style={[{ flex: 1, width: w, maxWidth: WIDEST, alignSelf: "center" }, move]}>
-          {scroll ? <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[pad, style]}>{children}</ScrollView> : <View style={[{ flex: 1 }, pad, style]}>{children}</View>}
+          {scroll ? <ScrollView {...moving} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[pad, style]}>{children}</ScrollView> : <View style={[{ flex: 1 }, pad, style]}>{children}</View>}
           <Fade at="top" high={head ? top + 56 : top + 8} />
           {head ? <View pointerEvents="box-none" style={{ position: "absolute", left: 20, right: 20, top }}>{head}</View> : null}
           {foot ? (
@@ -196,11 +221,11 @@ export function goBack() {
 export function Head({ title, right, onBack }: { title: string; right?: ReactNode; onBack?: () => void }) {
   useWords();
   // In some languages a title is long: then it is smaller, on two lines.
-  const { w } = useScreen(), long = widthOf(tr(title)) * 19 > w - 110 - (right ? 110 : 0);
+  const { w, wide } = useScreen(), long = !wide && widthOf(tr(title)) * 19 > w - 110 - (right ? 110 : 0);
   return (
     <View style={{ height: 44, flexDirection: "row", alignItems: "center", gap: 12 }}>
       <Round icon="back" label="Back" onPress={onBack ?? goBack} />
-      <T s={long ? 15.5 : 19} w={600} style={{ flex: 1, lineHeight: long ? 21 : 26 }} numberOfLines={long ? 2 : 1} accessibilityRole="header">{title}</T>
+      <T s={long ? 15.5 : wide ? 24 : 19} w={wide ? 700 : 600} style={{ flex: 1, lineHeight: long ? 21 : wide ? 32 : 26 }} numberOfLines={long ? 2 : 1} accessibilityRole="header">{title}</T>
       {right}
     </View>
   );

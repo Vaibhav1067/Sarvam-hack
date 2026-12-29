@@ -13,6 +13,7 @@ import { Tape } from "../tape/tape";
 import { Icon } from "../ui/icons";
 import { Btn, Card, Chips, Dots, Head, Page, Problem, Round, Swap, T } from "../ui/kit";
 import { C, useScreen } from "../ui/theme";
+import { Spot, useAct } from "../tour/spot";
 
 const fileOf = (no: number, lang: Lang, { bytes }: Mixed) => new File([bytes], `Ghar-FM-${no}-${LANGS[lang].name}.mp3`, { type: "audio/mpeg" });
 function save(file: File) {
@@ -43,6 +44,7 @@ export default function Send() {
   const shares = !!file && typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [file] });
   // Closing the phone's own menu without choosing anybody is not a mistake.
   const send = () => { if (file) { sound.stop(); navigator.share({ files: [file] }).catch((error: Error) => { if (error.name !== "AbortError") save(file); }); } };
+  useAct("send", ready ? () => { if (sound.on !== lang) sound.toggle(lang, ready.voice); } : null);
   const label = labelOf(show);
   return (
     <Page head={<Head title="Send the show" />} foot={shares
@@ -55,14 +57,14 @@ export default function Send() {
           <T s={17} w={600}>Which language do they understand?</T>
           <Chips raw options={LANG_CODES.map((value) => ({ value, label: LANGS[value].own }))} on={[lang]} onPick={(next) => { sound.stop(); setProblem(null); setLang(next); }} />
         </View>
-        <Swap id={problem ? "problem" : ready ? `ready-${lang}` : "making"}>
+        <Spot id="send"><Swap id={problem ? "problem" : ready ? `ready-${lang}` : "making"}>
           {problem ? <View style={{ gap: 12 }}><Problem>{problem}</Problem><Btn label="Try again" onPress={() => { setProblem(null); setTries(tries + 1); }} /></View> : (
             <Card style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 84 }}>
               {ready ? <Round icon={sound.on === lang ? "pause" : "play"} label={sound.on === lang ? "Stop" : "Listen first"} size={52} tint={C.ink} onPress={() => sound.toggle(lang, ready.voice)} /> : null}
               <View style={{ flex: 1 }}><T s={17} w={600}>{ready ? "Ready to send" : "Putting the show in one file"}</T>{ready ? <T raw c={C.grey}>{`${LANGS[lang].own}, ${clock(ready.secs)}`}</T> : <View style={{ marginTop: 8 }}><Dots /></View>}</View>
             </Card>
           )}
-        </Swap>
+        </Swap></Spot>
         <View style={{ flexDirection: "row", gap: 9 }}><Icon name="lock" size={17} color={C.deep} /><T s={14} c={C.grey} style={{ flex: 1 }}>This file is not locked. Whoever gets it can hear it, so send it only to family.</T></View>
       </View>
     </Page>

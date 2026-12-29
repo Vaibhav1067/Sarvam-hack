@@ -21,12 +21,13 @@ import { Icon } from "../ui/icons";
 import { Btn, Dots, goBack, Ground, Head, Problem, Swap, T } from "../ui/kit";
 import { C } from "../ui/theme";
 import { Wave } from "../ui/wave";
+import { Spot, useAct } from "../tour/spot";
 import { useOwnWords } from "../lib/own";
 import { tr } from "../lib/words";
 
 export default function Listen() {
   const { show: id, fly } = useLocalSearchParams<{ show?: string; fly?: string }>();
-  const shows = useStore((s) => s.shows), me = useStore((s) => s.me), { u, w, top, bottom, deck, skin } = useStand();
+  const shows = useStore((s) => s.shows), me = useStore((s) => s.me), { u, w, top, bottom, deck, skin, wide, full, h } = useStand();
   const show = shows.find((one) => one.id === id) ?? SAMPLE_SHOW, lang = me.lang;
   const [voiced, setVoiced] = useState<Voiced | null>(show.voiced[lang] ?? null), [problem, setProblem] = useState<string | null>(null);
   const [side, setSide] = useState<Side>("A"), [ended, setEnded] = useState(false), [landed, setLanded] = useState(!fly);
@@ -79,7 +80,7 @@ export default function Listen() {
     setTimeout(() => { winding.current = false; reels.speed.value = 0; tape.seek(to, on); }, 420);
   }, [ended, reels, tape]);
 
-  const flip = async () => {
+  const flip = async (aloud = false) => {
     if (flipping.current || !landed || !flips) return;
     flipping.current = true;
     const on = tape.playing, index = tape.index;
@@ -102,7 +103,8 @@ export default function Listen() {
     feel.door();
     flipping.current = false;
     const at = piecesOf(show, using, lang, next)[index]?.at ?? 0;
-    tape.seek(ended ? 0 : at, on);
+    tape.seek(ended ? 0 : at, on || aloud);
+    if (aloud) setEnded(false);
   };
   const leave = useCallback(() => { flipping.current = false; stopFlight(); goBack(); }, []);
   useEffect(() => { const back = BackHandler.addEventListener("hardwareBackPress", () => { leave(); return true; }); return () => back.remove(); }, [leave]);
@@ -111,6 +113,8 @@ export default function Listen() {
   const toBack = () => wind(ended ? pieces[pieces.length - 2]!.at : tape.pos - piece.at > 2.5 ? piece.at : pieces[Math.max(0, index - 1)]!.at);
   const toNext = () => { const next = pieces[index + 1]; if (next) wind(next.at + 0.01); };
   const toggle = () => { if (ended) { setEnded(false); wind(0); } else if (tape.playing) tape.pause(); else tape.play(); };
+  useAct("resume", ready && !tape.playing ? toggle : null);
+  useAct("flip", ready && flips ? () => flip(true) : null);
   const live = useRef({ toBack, toNext, toggle });
   useEffect(() => { live.current = { toBack, toNext, toggle }; });
   const keys = useMemo<KeyDef[]>(() => [
@@ -126,37 +130,49 @@ export default function Listen() {
     return { opacity: on ? wordsAt(M.load.value) : 1, transform: [{ translateY: on ? playerAt(M.load.value, M.far.value, u) : 0 }] };
   });
   const count = tape.pos;
+  const head = <Head title={side === "A" ? "Side A, their voices" : `Side B, in ${LANGS[lang].name}`} onBack={leave} right={<Btn small tone="light" icon="flip" label="Flip" accessibilityLabel="Flip the tape" disabled={!ready} onPress={() => void flip()} />} />;
+  const player = <Spot id="deck"><Deck skin={skin} flips={flips} u={u} label={label} side={side} reels={reels} keys={keys} strip={<Strip skin={skin} on={tape.playing} count={count} no={show.no} title={show.title} u={u} />} /></Spot>;
+  const below = ended ? <Animated.View entering={LOOK === "native" ? undefined : FadeIn.duration(350)}><AskCard show={show} me={me.name} />{Platform.OS === "web" ? <Btn tone="light" icon="send" label="Send it on WhatsApp" style={{ marginTop: 12 }} onPress={() => { stopFlight(); router.push({ pathname: "/send", params: { show: show.id } }); }} /> : null}</Animated.View>
+    : problem ? <View style={{ gap: 12 }}><Problem>{problem}</Problem><Btn label="Try again" onPress={() => { setProblem(null); setTries(tries + 1); }} /></View>
+      : !voiced ? <View style={{ gap: 14 }}><T s={21} w={600}>Putting your show in {LANGS[lang].name}</T><T c={C.grey}>Sarvam is translating the host and everyone's words. It takes a few seconds, once.</T><Dots /></View>
+        : (
+          <>
+            <View style={wide ? { minHeight: 236 } : { flex: 1 }}><Swap id={piece.key}><Said piece={piece} into={tape.pos - piece.at} side={side} order={show.items.findIndex((item) => item.id === piece.who?.id) + 1} of={show.items.length} wide={wide} /></Swap></View>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <T s={14} w={500} style={{ width: 32, fontVariant: ["tabular-nums"] }}>{clock(tape.pos)}</T>
+              <Wave pieces={pieces} total={tape.total} pos={tape.pos} onSeek={(at) => { if (ready) wind(at); }} />
+              <T s={14} w={500} style={{ width: 32, textAlign: "right", fontVariant: ["tabular-nums"] }}>{clock(tape.total)}</T>
+            </View>
+          </>
+        );
+  // On a computer the words stand beside the player, in the middle of its height.
+  if (wide) return (
+    <View style={{ flex: 1 }}>
+      <Ground />
+      <View style={{ width: full, alignSelf: "center", paddingTop: top }}>
+        <View style={{ height: HEAD, zIndex: 3 }}>{head}</View>
+        <View style={{ flexDirection: "row", gap: 34, height: h - top - HEAD }}>
+          <View style={{ width: w - 40, marginTop: deck - top - HEAD, zIndex: 2 }}>{player}</View>
+          <Animated.View style={[{ flex: 1, marginTop: deck - top - HEAD, height: 372 * u, justifyContent: "center" }, rising]}><Spot id="words">{below}</Spot></Animated.View>
+        </View>
+      </View>
+    </View>
+  );
   return (
     <View style={{ flex: 1, backgroundColor: "#FFFFFF" }}>
       <Ground />
       <View style={{ flex: 1, width: w, alignSelf: "center", paddingTop: top, paddingHorizontal: 20 }}>
-        <View style={{ height: HEAD }}>
-          <Head title={side === "A" ? "Side A, their voices" : `Side B, in ${LANGS[lang].name}`} onBack={leave} right={<Btn small tone="light" icon="flip" label="Flip" accessibilityLabel="Flip the tape" disabled={!ready} onPress={() => void flip()} />} />
-        </View>
-        <View style={{ marginTop: deck - top - HEAD, alignItems: "center", zIndex: 2 }}><Deck skin={skin} flips={flips} u={u} label={label} side={side} reels={reels} keys={keys} strip={<Strip skin={skin} on={tape.playing} count={count} no={show.no} title={show.title} u={u} />} /></View>
-        <Animated.View style={[{ flex: 1, paddingTop: 26 * u, paddingBottom: bottom + 4 }, rising]}>
-          {ended ? <Animated.View entering={LOOK === "native" ? undefined : FadeIn.duration(350)}><AskCard show={show} me={me.name} />{Platform.OS === "web" ? <Btn tone="light" icon="send" label="Send it on WhatsApp" style={{ marginTop: 12 }} onPress={() => { stopFlight(); router.push({ pathname: "/send", params: { show: show.id } }); }} /> : null}</Animated.View>
-            : problem ? <View style={{ gap: 12 }}><Problem>{problem}</Problem><Btn label="Try again" onPress={() => { setProblem(null); setTries(tries + 1); }} /></View>
-              : !voiced ? <View style={{ gap: 14 }}><T s={21} w={600}>Putting your show in {LANGS[lang].name}</T><T c={C.grey}>Sarvam is translating the host and everyone's words. It takes a few seconds, once.</T><Dots /></View>
-                : (
-                  <>
-                    <View style={{ flex: 1 }}><Swap id={piece.key}><Said piece={piece} into={tape.pos - piece.at} side={side} order={show.items.findIndex((item) => item.id === piece.who?.id) + 1} of={show.items.length} /></Swap></View>
-                    <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-                      <T s={14} w={500} style={{ width: 32, fontVariant: ["tabular-nums"] }}>{clock(tape.pos)}</T>
-                      <Wave pieces={pieces} total={tape.total} pos={tape.pos} onSeek={(at) => { if (ready) wind(at); }} />
-                      <T s={14} w={500} style={{ width: 32, textAlign: "right", fontVariant: ["tabular-nums"] }}>{clock(tape.total)}</T>
-                    </View>
-                  </>
-                )}
-        </Animated.View>
+        <View style={{ height: HEAD }}>{head}</View>
+        <View style={{ marginTop: deck - top - HEAD, alignItems: "center", zIndex: 2 }}>{player}</View>
+        <Animated.View style={[{ flex: 1, paddingTop: 26 * u, paddingBottom: bottom + 4 }, rising]}><Spot id="words" style={{ flex: 1 }}>{below}</Spot></Animated.View>
       </View>
     </View>
   );
 }
 
 /** Who speaks, and their words as they are said. */
-function Said({ piece, into, side, order, of }: { piece: ReturnType<typeof useTape>["piece"]; into: number; side: Side; order: number; of: number }) {
-  const { who } = piece, words = piece.text.split(" "), said = into <= 0 ? 0 : Math.ceil((into / piece.secs) * words.length * 1.1), long = piece.text.length > 150;
+function Said({ piece, into, side, order, of, wide }: { wide?: boolean; piece: ReturnType<typeof useTape>["piece"]; into: number; side: Side; order: number; of: number }) {
+  const { who } = piece, words = piece.text.split(" "), said = into <= 0 ? 0 : Math.ceil((into / piece.secs) * words.length * 1.1), long = piece.text.length > 150, size = wide ? (long ? 21 : 28) : long ? 17 : 21, line = Math.round(size * (long ? 1.41 : 1.43));
   return (
     <View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -167,8 +183,8 @@ function Said({ piece, into, side, order, of }: { piece: ReturnType<typeof useTa
         </View>
         {who ? <T c={C.grey}>{order} of {of}</T> : null}
       </View>
-      <T s={long ? 17 : 21} w={600} raw c="#827C91" numberOfLines={5} style={{ marginTop: 10, lineHeight: long ? 24 : 30 }}><T raw s={long ? 17 : 21} w={600} style={{ lineHeight: long ? 24 : 30 }}>{words.slice(0, said).join(" ")}</T>{said ? " " : ""}{words.slice(said).join(" ")}</T>
-      {piece.sub ? <T raw s={16} c={C.grey} numberOfLines={3} style={{ marginTop: 6 }}>{piece.sub}</T> : null}
+      <T s={size} w={600} raw c="#827C91" numberOfLines={5} style={{ marginTop: wide ? 16 : 10, lineHeight: line }}><T raw s={size} w={600} style={{ lineHeight: line }}>{words.slice(0, said).join(" ")}</T>{said ? " " : ""}{words.slice(said).join(" ")}</T>
+      {piece.sub ? <T raw s={wide ? 17.5 : 16} c={C.grey} numberOfLines={3} style={{ marginTop: 6 }}>{piece.sub}</T> : null}
     </View>
   );
 }

@@ -5,10 +5,11 @@ import { useStore } from "../../lib/store";
 import { Bar } from "../../ui/bar";
 import { LOOK } from "../../ui/glass";
 import { Ground } from "../../ui/kit";
+import { useScreen } from "../../ui/theme";
 import { SystemBar } from "../../ui/systembar";
 
 export default function TabsLayout() {
-  const joined = useStore((s) => s.me.joined);
+  const joined = useStore((s) => s.me.joined), { wide } = useScreen();
   if (!joined) return <Redirect href="/" />;
   if (LOOK === "native") return <SystemBar />;
   return (
@@ -25,7 +26,7 @@ export default function TabsLayout() {
           <TabTrigger name="family" href="/family" />
         </TabList>
       </Tabs>
-      <Bar />
+      {wide ? null : <Bar />}
     </View>
   );
 }

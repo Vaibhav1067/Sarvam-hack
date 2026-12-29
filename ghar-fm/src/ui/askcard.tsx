@@ -1,5 +1,5 @@
 /** The point of the app: one person, one reason, one big green button. */
-import { router } from "expo-router";
+import { router, type Href } from "expo-router";
 import { View } from "react-native";
 import { SAMPLE, type FaceId, type Show } from "../lib/family";
 import { get } from "../lib/store";
@@ -13,10 +13,11 @@ export const callee = (show: Show) => {
   const item = show.items.find((i) => i.name === show.call.name);
   return { face: (item?.face ?? "dadi") as FaceId, lang: item?.spoken ?? item?.lang ?? "hi-IN", sample: item?.sample ?? false };
 };
-export function callFrom(show: Show) {
+export function callHref(show: Show): Href {
   const { face, sample } = callee(show);
-  router.push({ pathname: "/call", params: { name: show.call.name, face, reason: show.call.reason, question: show.call.question, asked: show.sample ? "1" : "", sample: sample ? "1" : "" } });
+  return { pathname: "/call", params: { name: show.call.name, face, reason: show.call.reason, question: show.call.question, asked: show.sample ? "1" : "", sample: sample ? "1" : "" } };
 }
+export const callFrom = (show: Show) => router.push(callHref(show));
 export function AskCard({ show, me }: { show: Show; me: string }) {
   const { face } = callee(show), { question } = show.call;
   useOwnWords(textsOf(show));

@@ -15,6 +15,7 @@ import { Face } from "../ui/face";
 import { Icon, type IconName } from "../ui/icons";
 import { Btn, Card, Dots, Page, Press, Problem, Round, T } from "../ui/kit";
 import { C } from "../ui/theme";
+import { Spot } from "../tour/spot";
 
 const fromAddress = () => (Platform.OS === "web" && typeof window !== "undefined" ? readLink(window.location.hash) : null);
 const NONE: Piece[] = [];
@@ -123,7 +124,7 @@ export default function Bolo() {
   if (broken) return <Page><View style={{ paddingTop: 60, gap: 18 }}><T s={28} w={700}>This link is not complete</T><T s={17} c={C.grey}>Ask your family to send it once more.</T><Btn label="Open Ghar FM" onPress={() => router.replace("/")} /></View></Page>;
   return (
     <Page>
-      <View style={{ alignItems: "center", gap: 14, paddingTop: 10 }}>
+      <Spot id="bolo" style={{ alignItems: "center", gap: 14, paddingTop: 10 }}>
         <T s={30} w={700} style={{ textAlign: "center", lineHeight: 40 }} accessibilityRole="header">{`Hello ${guest.name}!`}</T>
         {step === "sent" ? (
           <Card style={{ alignSelf: "stretch", alignItems: "center", gap: 10, paddingVertical: 24 }}>
@@ -158,7 +159,7 @@ export default function Bolo() {
           </Press>
         ) : null}
         {step === "sent" && !home?.as.family ? <Btn tone="light" label={inside ? "See it in the app" : "Open Ghar FM"} style={{ alignSelf: "stretch" }} onPress={() => router.replace(inside ? "/home" : "/")} /> : null}
-      </View>
+      </Spot>
     </Page>
   );
 }

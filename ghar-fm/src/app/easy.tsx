@@ -11,6 +11,7 @@ import { textIn, tr } from "../lib/words";
 import { Icon } from "../ui/icons";
 import { Btn, Card, Chips, Dots, Field, Head, Page, Problem, T } from "../ui/kit";
 import { C } from "../ui/theme";
+import { Spot, useAct } from "../tour/spot";
 
 /** Makes a link for somebody who will never sign up: they press it, listen, and speak. */
 export default function Easy() {
@@ -33,6 +34,8 @@ export default function Easy() {
     catch (error) { setProblem(error instanceof Error && error.message.startsWith("This is only") ? error.message : "We can't reach Ghar FM. Check the internet and try again."); }
     finally { setBusy(false); }
   };
+  const look = (who: Guest) => { trying.now = who; router.push("/bolo"); };
+  useAct("easy", async () => { look(guest ?? (await guestFor({ name: name.trim() || tr("Dadi"), lang, gender }))); });
   const copy = async () => { await Clipboard.setStringAsync(message); feel.good(); setCopied(true); };
   // The phone's own menu hands the link straight to WhatsApp. A web address for WhatsApp would show it to a server on the way.
   const shares = typeof navigator !== "undefined" && !!navigator.share;
@@ -42,12 +45,12 @@ export default function Easy() {
       ? <>{shares ? <Btn tone="call" icon="send" label="Send on WhatsApp" onPress={send} /> : null}<Btn tone={shares ? "light" : "call"} icon={copied ? "check" : undefined} label={copied ? "Copied" : "Copy the link"} onPress={() => void copy()} /></>
       : busy ? <View style={{ height: 54, alignItems: "center", justifyContent: "center" }}><Dots /></View> : <Btn label="Make the link" onPress={() => void make()} />}>
       <View style={{ gap: 26, paddingTop: 14 }}>
-        <View><T s={23} w={700}>For someone who won't use an app</T><T s={16} c={C.grey} style={{ marginTop: 5 }}>They press your link and hear a question in their language. Then they press one big button and speak. No sign up, no typing.</T></View>
+        <Spot id="easy"><T s={23} w={700}>For someone who won't use an app</T><T s={16} c={C.grey} style={{ marginTop: 5 }}>They press your link and hear a question in their language. Then they press one big button and speak. No sign up, no typing.</T></Spot>
         {guest ? (
           <Card style={{ gap: 12 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><Icon name="check" size={22} color={C.call} /><T s={17} w={600} style={{ flex: 1 }}>The link is ready</T></View>
             <T c={C.grey}>{demo ? "This one opens the demo, on any phone. Nothing is stored." : "The same link works every week. It opens your family's recordings, so send it only to them."}</T>
-            <Btn small tone="pink" label="See what they see" onPress={() => { trying.now = guest; router.push("/bolo"); }} />
+            <Btn small tone="pink" label="See what they see" onPress={() => look(guest)} />
           </Card>
         ) : null}
         <View style={{ gap: 9 }}><T s={17} w={600}>What do you call them?</T><Field accessibilityLabel="Their name" value={name} onChangeText={(next) => change(() => setName(next))} placeholder="What you call them" maxLength={24} /></View>

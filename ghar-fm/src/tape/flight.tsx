@@ -12,9 +12,11 @@ import { useReels } from "./reels";
 import { Solid } from "./solid";
 import { useStand, type Stand } from "./stand";
 import { RATIO, type Label } from "./tape";
-import { tr } from "../lib/words";
+import type { Lang } from "../lib/languages";
+import { tr, useWords } from "../lib/words";
 
-export const labelOf = (show: Pick<Show, "no" | "date" | "title">): Label => ({ lines: onTwoLines(tr(show.title)), show: `Ghar FM, show ${show.no}`, date: show.date });
+/** `_in` is the language the words are in, for whoever remembers a label until that changes. */
+export const labelOf = (show: Pick<Show, "no" | "date" | "title">, _in?: Lang): Label => ({ lines: onTwoLines(tr(show.title)), show: `Ghar FM, show ${show.no}`, date: show.date });
 /** The middle of the tape once it is in the player. The flight has to know it before that screen exists. */
 const middleOf = ({ left, w, deck, u, skin }: Stand) => ({ x: left + w / 2 + (skin.seat.x - 175) * u, y: deck + skin.seat.y * u });
 
@@ -87,7 +89,7 @@ const click = () => feel.door();
  */
 export function FlightLayer() {
   const newest = useStore(newestShow), show = useSyncExternalStore((tell) => (watchers.add(tell), () => watchers.delete(tell)), () => picked, () => null) ?? newest;
-  const stand = useStand(), to = middleOf(stand), reels = useReels(0), wide = stand.skin.seat.w * stand.u, label = useMemo(() => labelOf(show), [show]);
+  const stand = useStand(), to = middleOf(stand), reels = useReels(0), wide = stand.skin.seat.w * stand.u, words = useWords(), label = useMemo(() => labelOf(show, words), [show, words]);
   useEffect(() => { drawn = show; }, [show]);
   // Once the player has the tape, this one stands still and costs nothing.
   const clock = useDerivedValue(() => Math.min(HAND, M.load.value));

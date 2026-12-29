@@ -6,6 +6,7 @@ import { lock, newCode, newId, openFamily } from "../lib/vault";
 import { Btn, Card, Come, Head, Page, Problem, Swap, T } from "../ui/kit";
 import { Cipher, Lock } from "../ui/lockup";
 import { C } from "../ui/theme";
+import { Spot, useAct } from "../tour/spot";
 
 const FACTS = [
   ["Locked before it is saved", "Your phone locks each recording, its words and your name with your family's key. We only store the locked version."],
@@ -23,16 +24,17 @@ export default function Privacy() {
   const [made] = useState(() => { const random = (n: number) => getRandomBytes(n), id = newId(random); return lock(openFamily(newCode(random)), "note", id, EXAMPLE.repeat(3), random); });
   useEffect(() => { if (real) rawNote().then(setBody, () => {}); }, [real]);
   useEffect(() => { const timer = setTimeout(() => setShut(true), 1500); return () => clearTimeout(timer); }, []);
+  useAct("lock", async () => { setShut(false); await new Promise((done) => setTimeout(done, 2600)); setShut(true); await new Promise((done) => setTimeout(done, 900)); });
   const remove = () => { setProblem(false); setSure(false); deleteMine().then((n) => setSaid(n === 1 ? "Your note is deleted." : `Your ${n} notes are deleted.`), () => setProblem(true)); };
   return (
     <Page head={<Head title="Private to your family" />}>
       <Come style={{ marginTop: 14 }}>
-        <Card style={{ gap: 12 }}>
+        <Spot id="lock"><Card style={{ gap: 12 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}><Lock shut={shut} size={60} /><T s={21} w={600} style={{ flex: 1, lineHeight: 27 }}>{shut ? "This is all we can see" : "This is what your family hears"}</T></View>
           <View style={{ backgroundColor: "rgba(240,67,127,0.09)", borderRadius: 16, padding: 14, overflow: "hidden" }}><Cipher plain={real ? real.text : EXAMPLE} locked={(body ?? made).slice(0, 180)} shut={shut} /></View>
           <T s={14} c={C.grey}>{real ? (body ? "Your newest note, exactly as it is stored." : "Your newest note.") : "An example, locked on this phone just now."}</T>
           <Btn small tone="pink" icon="lock" label={shut ? "Show what our family hears" : "Show what the company sees"} onPress={() => setShut(!shut)} />
-        </Card>
+        </Card></Spot>
       </Come>
       <View style={{ gap: 20, marginTop: 26 }}>{FACTS.map(([title, text], i) => <Come key={title} i={i + 1}><T s={18} w={600}>{title}</T><T s={16} c={C.grey} style={{ marginTop: 3 }}>{text}</T></Come>)}</View>
       <View style={{ marginTop: 26, gap: 10 }}>

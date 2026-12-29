@@ -9,6 +9,7 @@ import { Face } from "./face";
 import { Btn, Card, Dots, Problem, Round, T } from "./kit";
 import { SayField } from "./say";
 import { C } from "./theme";
+import { useAct } from "../tour/spot";
 import { useOwnWords } from "../lib/own";
 
 type Moment = { id: string; name: string; face: FaceId; en: string; /** What is shown, when the listener speaks that language too. */ text?: string; voice: Voice };
@@ -32,9 +33,11 @@ export function Find() {
       const { scores } = await ask.find(await pass(), question.trim(), moments.map((one) => one.en.slice(0, 500))), best = Math.max(...scores);
       const close = moments.map((one, i) => ({ one, score: scores[i]! })).filter(({ score }) => score >= CLOSE && score >= best - NEXT_TO_BEST);
       setFound(close.sort((a, b) => b.score - a.score).slice(0, 3).map(({ one }) => one));
-    } catch (error) { setProblem(error instanceof Error ? error.message : "That did not work. Please try again."); } finally { setBusy(false); }
+      return true;
+    } catch (error) { setProblem(error instanceof Error ? error.message : "That did not work. Please try again."); return false; } finally { setBusy(false); }
   };
   useOwnWords((found ?? []).filter((one) => !one.text || one.text === one.en).map((one) => one.en));
+  useAct("find", busy ? null : () => { setAsked("अचार किसने बनाया?"); return look("अचार किसने बनाया?"); });
   const say = useSay((text) => { setAsked(text); void look(text); });
   return (
     <Card style={{ gap: 12 }}>
