@@ -7,6 +7,9 @@ import { lengthOf, pieceAt, type Piece, type Voice } from "./family";
 const sourceOf = async (id: string, voice: Voice) =>
   typeof voice.src !== "string" ? voice.src.asset : { uri: await clipFile(id, voice.src, voice.type ?? "audio/mpeg") };
 
+/** Whoever talks over the page, such as Runner, stops when the page makes a sound of its own. */
+export const others = { hush: () => {} };
+
 const later = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 async function loaded(player: AudioPlayer) {
   for (let i = 0; i < 100 && !player.isLoaded; i++) await later(50);
@@ -32,6 +35,7 @@ export function useTape(id: string, pieces: Piece[], from: number, onEnd: () => 
     show(at);
     state(play);
     if (!play) { player.current?.pause(); now.current.index = -1; return; }
+    others.hush();
     try {
       player.current ??= createAudioPlayer(null, { updateInterval: 100 });
       const tape = player.current;
@@ -94,6 +98,7 @@ export function useSound() {
   }, []);
   const play = useCallback(async (id: string, voice: Voice) => {
     const mine = ++turn.current;
+    others.hush();
     setOn(id);
     try {
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false });
@@ -108,5 +113,5 @@ export function useSound() {
     } catch { /* the button simply goes back */ }
     if (mine === turn.current) setOn(null);
   }, []);
-  return { on, stop, toggle: (id: string, voice: Voice) => (on === id ? stop() : void play(id, voice)) };
+  return { on, stop, toggle: (id: string, voice: Voice) => (on === id ? stop() : void play(id, voice)), /** Comes back when it has been heard. */ whole: play };
 }

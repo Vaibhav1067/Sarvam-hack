@@ -6,7 +6,11 @@ import type { Family } from "./vault";
 /** Null while someone looks around in the demo: they have no family, so the server treats them as a guest. */
 export type Pass = Family | null;
 
+/** Told how long every answer took. The tour shows it, so that nobody has to take our word for it being live. */
+export const answers: { tell: ((path: string, ms: number) => void) | null } = { tell: null };
+
 async function post<T>(path: string, family: Pass, body: Record<string, unknown>): Promise<T> {
+  const from = Date.now();
   let response: Response;
   try {
     response = await fetch(`/api/${path}`, {
@@ -18,6 +22,7 @@ async function post<T>(path: string, family: Pass, body: Record<string, unknown>
   }
   const reply = (await response.json().catch(() => null)) as (T & { message?: string }) | null;
   if (!response.ok || !reply) throw new Error(reply?.message ?? "Something went wrong. Please try again.");
+  answers.tell?.(path, Date.now() - from);
   return reply;
 }
 

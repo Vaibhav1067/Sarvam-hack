@@ -1,4 +1,5 @@
 /** Records one voice note of at most 30 seconds, which is also the most Sarvam listens to at a time. */
+import { others } from "./player";
 import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from "expo-audio";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSharedValue, withTiming } from "react-native-reanimated";
@@ -42,6 +43,7 @@ export function useNote() {
   const start = useCallback(async () => {
     if (busy.current || recording.current) return;
     busy.current = true;
+    others.hush();
     setProblem(null);
     setTake(null);
     setSecs(0);
