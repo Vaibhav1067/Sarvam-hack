@@ -5,6 +5,16 @@ import { ScrollViewStyleReset, useServerDocumentContext } from "expo-router/html
 import type { PropsWithChildren } from "react";
 
 const NAME = "Ghar FM", LINE = "Your family's own radio station";
+/** A slim pink scrollbar for whoever has a mouse. A phone keeps its own, which takes no room. The last line is for Firefox. */
+const BAR = `@media (hover:hover) and (pointer:fine){
+::-webkit-scrollbar{width:14px;height:14px}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none}
+::-webkit-scrollbar-thumb{min-height:56px;border:4px solid transparent;border-radius:7px;background:rgba(212,30,96,.34) padding-box}
+::-webkit-scrollbar-thumb:hover{background-color:rgba(212,30,96,.62)}
+::-webkit-scrollbar-thumb:active{background-color:#D41E60}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:rgba(212,30,96,.45) transparent}}
+}`;
 const ABOUT = "Everyone sends a short voice note. You all get one show, each in your own language, and a good reason to call home.";
 
 export default function Html({ children }: PropsWithChildren) {
@@ -33,7 +43,7 @@ export default function Html({ children }: PropsWithChildren) {
         <meta name="twitter:card" content="summary_large_image" />
         {FIRST.map((file) => <link key={file} rel="preload" as="font" type="font/woff2" href={file} crossOrigin="anonymous" />)}
         {/* A tape that slides in from the side must not make the page wider than the phone. */}
-        <style dangerouslySetInnerHTML={{ __html: `${FACES} html,body{overflow-x:clip} *{-webkit-tap-highlight-color:transparent;touch-action:manipulation} :focus-visible{outline:3px solid #D41E60!important;outline-offset:3px;border-radius:16px} input:focus-visible,textarea:focus-visible{outline:none!important}` }} />
+        <style dangerouslySetInnerHTML={{ __html: `${FACES} html,body{overflow-x:clip} *{-webkit-tap-highlight-color:transparent;touch-action:manipulation} :focus-visible{outline:3px solid #D41E60!important;outline-offset:3px;border-radius:16px} input:focus-visible,textarea:focus-visible{outline:none!important} ${BAR}` }} />
         <ScrollViewStyleReset />
         {headNodes}
       </head>
