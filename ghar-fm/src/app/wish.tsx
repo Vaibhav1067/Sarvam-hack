@@ -15,17 +15,16 @@ const LOOK_EVERY = 5000, GIVE_UP = 8 * 60_000;
 
 /** The same few seconds twice: as they were said, and as Content Studio gave them back. */
 function Sample() {
-  const [heard, setHeard] = useState<"hi" | "en">("hi"), [both, setBoth] = useState(false), over = useRef<(() => void) | null>(null), { wide } = useScreen();
-  // Runner plays the two after each other: first as it was said, then as it is heard. A phone opens a video in its browser, so there it is left to the person.
-  useAct("wish", Platform.OS !== "web" ? null : () => new Promise<void>((done) => { over.current = done; setBoth(true); setHeard("en"); }));
-  const ended = () => { if (!both) return; if (heard === "en") setHeard("hi"); else { setBoth(false); over.current?.(); } };
+  const [heard, setHeard] = useState<"hi" | "en">("hi"), [aloud, setAloud] = useState(false), { wide } = useScreen();
+  // Runner plays what Dadi hears. A phone opens a video in its browser, so there it is left to the person.
+  useAct("wish", Platform.OS !== "web" ? null : () => { setHeard("hi"); setAloud(true); });
   const words = (
     <>
       <View><T s={18} w={600}>Meera said it in English. Dadi hears Hindi.</T><T c={C.grey} style={{ marginTop: 3 }}>Meera is drawn, so no real family is shown. Sarvam Content Studio really did the dubbing.</T></View>
-      <Pick label="What Dadi hears" options={[{ value: "hi", label: "What Dadi hears" }, { value: "en", label: "What Meera said" }]} on={heard} onPick={(which) => { setBoth(false); setHeard(which); over.current?.(); }} />
+      <Pick label="What Dadi hears" options={[{ value: "hi", label: "What Dadi hears" }, { value: "en", label: "What Meera said" }]} on={heard} onPick={(which) => { setAloud(false); setHeard(which); }} />
     </>
   );
-  const screen = <Screen key={heard} uri={sampleWish(heard)} play={both} onEnd={ended} />;
+  const screen = <Screen key={`${heard}-${aloud}`} uri={sampleWish(heard)} play={aloud} />;
   // Upright videos leave room beside them on a computer. The words stand there.
   return wide ? <Card style={{ flexDirection: "row", alignItems: "center", gap: 24 }}><View style={{ width: 300 }}>{screen}</View><View style={{ flex: 1, gap: 16 }}>{words}</View></Card> : <Card style={{ gap: 12 }}>{words}{screen}</Card>;
 }

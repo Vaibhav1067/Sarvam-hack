@@ -11,7 +11,7 @@ import { textIn, tr } from "../lib/words";
 import { Icon } from "../ui/icons";
 import { Btn, Card, Chips, Come, Field, Head, Page, Pick, Problem, T } from "../ui/kit";
 import { C } from "../ui/theme";
-import { scroller, Spot, useAct } from "../tour/spot";
+import { scroller, Spot } from "../tour/spot";
 
 /** Makes a link for somebody who will never sign up: they press it, listen, and speak. */
 export default function Easy() {
@@ -37,7 +37,6 @@ export default function Easy() {
     finally { setBusy(false); }
   };
   const look = (who: Guest) => { trying.now = who; router.push("/bolo"); };
-  useAct("easy", async () => { look(guest ?? (await guestFor({ name: name.trim() || tr("Dadi"), lang, gender }))); });
   const copy = async () => { await Clipboard.setStringAsync(message); feel.good(); setCopied(true); };
   // The phone's own menu hands the link straight to WhatsApp. A web address for WhatsApp would show it to a server on the way.
   const shares = typeof navigator !== "undefined" && !!navigator.share;

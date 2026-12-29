@@ -13,7 +13,7 @@ import { Tape } from "../tape/tape";
 import { Icon } from "../ui/icons";
 import { Btn, Card, Chips, Dots, Head, Page, Problem, Round, Soon, Swap, T } from "../ui/kit";
 import { C, useScreen } from "../ui/theme";
-import { Spot, useAct } from "../tour/spot";
+import { Spot } from "../tour/spot";
 
 const fileOf = (no: number, lang: Lang, { bytes }: Mixed) => new File([bytes], `Ghar-FM-${no}-${LANGS[lang].name}.mp3`, { type: "audio/mpeg" });
 function save(file: File) {
@@ -61,7 +61,6 @@ function SendShow({ show }: { show: Show }) {
   const shares = !!file && typeof navigator !== "undefined" && !!navigator.canShare?.({ files: [file] });
   // Closing the phone's own menu without choosing anybody is not a mistake.
   const send = () => { if (file) { sound.stop(); navigator.share({ files: [file] }).catch((error: Error) => { if (error.name !== "AbortError") save(file); }); } };
-  useAct("send", ready ? () => { if (sound.on !== lang) sound.toggle(lang, ready.voice); } : null);
   const label = labelOf(show);
   return (
     <Page head={<Head title="Send the show" />} foot={shares

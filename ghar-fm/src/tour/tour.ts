@@ -31,14 +31,11 @@ export function visit(href: Href) {
   else router.replace(href);
 }
 /** `there`: the page is already opening by itself. */
-export function toStop(at: number, { there = false, back = false } = {}) {
+export function toStop(at: number, { there = false } = {}) {
   if (!state.on) return;
-  const stops = TOURS[state.on];
-  let next = at;
-  while (stops[next]?.when && !stops[next]!.when!()) next += back ? -1 : 1;
-  const stop = stops[Math.max(0, next)];
+  const next = Math.max(0, at), stop = TOURS[state.on][next];
   if (!stop) { endTour(); return; }
-  set({ at: Math.max(0, next), move: state.move + 1 });
+  set({ at: next, move: state.move + 1 });
   if (there || here.path === stop.path) return;
   const mine = state.move;
   void Promise.resolve(stop.go ? stop.go() : (stop.path as Href)).then((to) => { if (mine === state.move) visit(to); }, () => {});

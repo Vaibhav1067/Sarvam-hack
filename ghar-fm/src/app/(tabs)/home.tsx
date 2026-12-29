@@ -3,8 +3,8 @@ import { useCallback, useMemo, useRef, type ComponentRef } from "react";
 import { View } from "react-native";
 import Animated, { useAnimatedStyle } from "react-native-reanimated";
 import { clock, lengthOf, piecesOf, type Show } from "../../lib/family";
-import { needsCall, newestShow, nextNumber, refresh, setMe, useStore } from "../../lib/store";
-import { speakTo, useWords } from "../../lib/words";
+import { needsCall, newestShow, nextNumber, refresh, useStore } from "../../lib/store";
+import { useWords } from "../../lib/words";
 import { M, REST } from "../../tape/motion";
 import { flyIn, labelOf } from "../../tape/flight";
 import { useStand } from "../../tape/stand";
@@ -42,9 +42,7 @@ export default function Home() {
   const fresh = notes.filter((note) => !show.items.some((item) => item.id === note.id) && (show.sample || Date.parse(note.made) > now - 6048e5));
   const worried = needsCall(notes, me.id, now)[0];
   useAct("play", () => play(show));
-  useAct("language", async () => { const lang = me.lang === "hi-IN" ? "ta-IN" : "hi-IN"; setMe({ lang }); await speakTo(lang); });
   const callWorried = () => { if (worried) router.push({ pathname: "/call", params: { name: worried.name, face: faceFor(worried.name), reason: "Their note sounded serious", question: "Is everything all right now?" } }); };
-  useAct("worried", worried ? callWorried : null);
   const top = (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
       <View style={{ flex: 1 }}><T s={wide ? 32 : 28} w={700} accessibilityRole="header">This week's show</T><T s={wide ? 16.5 : 15} c="#5E3F50">{show.sample || me.demo ? "The Sharma family, a sample" : "Your family"}</T></View>

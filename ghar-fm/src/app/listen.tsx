@@ -148,7 +148,6 @@ function Player({ show, fly }: { show: Show; fly?: string }) {
   const toBack = () => { const { at, i } = here(); wind(ended ? pieces[Math.max(0, pieces.length - 2)]!.at : at - pieces[i]!.at > 2.5 ? pieces[i]!.at : pieces[Math.max(0, i - 1)]!.at); };
   const toNext = () => { const next = pieces[here().i + 1]; if (next) wind(next.at + 0.01); };
   const toggle = () => { if (flipping.current) return; const last = winding.current; if (last) { last.on = !last.on; setWinds(last.on); } else if (ended) { setEnded(false); wind(0); } else if (tape.playing) tape.pause(); else tape.play(); };
-  useAct("resume", ready && !running ? toggle : null);
   useAct("flip", ready && flips ? () => flip(true) : null);
   const live = useRef({ toBack, toNext, toggle });
   useEffect(() => { live.current = { toBack, toNext, toggle }; });

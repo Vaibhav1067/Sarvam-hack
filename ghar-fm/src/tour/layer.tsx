@@ -5,7 +5,7 @@ import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View 
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from "react-native-reanimated";
 import { answers } from "../lib/ask";
 import { feel } from "../lib/feel";
-import { setMe, startDemo, useStore } from "../lib/store";
+import { startDemo, useStore } from "../lib/store";
 import type { Lang } from "../lib/languages";
 import { bookOf, tr, type Words } from "../lib/words";
 import { Icon } from "../ui/icons";
@@ -18,6 +18,7 @@ import { Runner } from "./runner";
 import { actOf, find, scroller, useCan, type Rect } from "./spot";
 import { ANSWERED, PRODUCTS, TOURS, type Kind, type Product, type Stop } from "./stops";
 import { endTour, setPath, startTour, stopNow, toStop, tour, useTour } from "./tour";
+import { LINES } from "./lines";
 import { hush, useVoice } from "./voice";
 
 /** The app's texts in one language, whatever the screen shows. */
@@ -74,12 +75,12 @@ export function TourLayer() {
 
 function Guide({ kind, stop, at, move, of, path, ticks }: { kind: Kind; stop: Stop; at: number; move: number; of: number; path: string; ticks: Ticks }) {
   const size = useWindowDimensions(), { wide, top, bottom } = useScreen(), { guide } = useContext(Frame), here = path === stop.path, [phase, setPhase] = useState<Phase>("ready"), [menu, setMenu] = useState(false), [lost, setLost] = useState(false);
-  const can = useCan(stop.act?.id), [slow, setSlow] = useState(false), lang = useStore((s) => s.me.lang), before = useRef<typeof lang | null>(null);
-  // Runner speaks the person's own language, also where the page around it shows another one.
-  const [held, setHeld] = useState<typeof lang | null>(null), say = useSay(held ?? lang), words = { title: say(stop.title), say: say(stop.say), then: stop.then && say(stop.then), part: say(stop.part), act: stop.act && say(stop.act.label), wait: say(stop.act?.wait ?? "One moment"), next: say("Next"), skip: say("Skip"), start: say("Start") };
+  const can = useCan(stop.act?.id), [slow, setSlow] = useState(false), lang = useStore((s) => s.me.lang);
+  /** The page did its part, or tried to. It does not start by itself again. */
+  const [tried, setTried] = useState(false), auto = stop.act?.auto, say = useSay(lang), words = { title: say(stop.title), say: say(stop.say), part: say(stop.part), act: stop.act && say(stop.act.label), wait: say(stop.act?.wait ?? "One moment"), next: say("Next"), skip: say("Skip"), start: say("Start") };
   // A new stop starts from the beginning.
   const [was, setWas] = useState(move);
-  if (was !== move) { setWas(move); setPhase("ready"); setMenu(false); setSlow(false); setLost(false); setHeld(null); }
+  if (was !== move) { setWas(move); setPhase("ready"); setMenu(false); setSlow(false); setLost(false); setTried(false); }
   useEffect(() => {
     hush();
     const late = setTimeout(() => setSlow(true), 3500);
@@ -140,21 +141,20 @@ function Guide({ kind, stop, at, move, of, path, ticks }: { kind: Kind; stop: St
     void look();
     return () => { alive = false; };
   }, [cx, cy, dim, h, here, move, shown, stop, w, x, y]);
-  // While something moves on the page, the rest of it gets some light back.
-  useEffect(() => { if (here) dim.value = withTiming(phase === "busy" ? 0.35 : 1, { duration: 320 }); }, [dim, here, move, phase]);
+  // While something moves on the page, the rest of it gets some light back. Not while Runner still speaks about it.
+  useEffect(() => { if (here) dim.value = withTiming(phase === "busy" && auto !== "now" ? 0.35 : 1, { duration: 320 }); }, [auto, dim, here, move, phase]);
 
-  const leave = useCallback(() => { if (before.current) { setMe({ lang: before.current }); before.current = null; } }, []);
-  const next = useCallback(() => { feel.tap(); leave(); toStop(at + 1); }, [at, leave]);
-  const back = useCallback(() => { feel.tap(); leave(); toStop(at - 1, { back: true }); }, [at, leave]);
-  const close = useCallback(() => { leave(); hush(); endTour(); }, [leave]);
-  const act = useCallback(async () => {
+  const next = useCallback(() => { feel.tap(); toStop(at + 1); }, [at]);
+  const back = useCallback(() => { feel.tap(); toStop(at - 1); }, [at]);
+  const close = useCallback(() => { hush(); endTour(); }, []);
+  /** `alone`: nobody pressed anything, and Runner goes on with its sentence. */
+  const act = useCallback(async (alone = false) => {
     const mine = tour().move, now = stopNow()?.act, run = now && actOf(now.id);
     if (!now || !run) return;
-    feel.tap();
-    hush();
-    if (now.id === "language") { before.current = lang; setHeld(lang); }
-    if (now.on) { shown.value = withTiming(0, { duration: 180 }); dim.value = withTiming(0, { duration: 220 }); }
-    setCue({ act: "listen", key: [mine, "listen", Date.now()].join("-") });
+    setTried(true);
+    if (!alone) { feel.tap(); hush(); }
+    if (now.on && !alone) { shown.value = withTiming(0, { duration: 180 }); dim.value = withTiming(0, { duration: 220 }); }
+    if (!alone) setCue({ act: "listen", key: [mine, "listen", Date.now()].join("-") });
     setPhase("busy");
     let fine = true;
     try { fine = (await run()) !== false; } catch { fine = false; }
@@ -162,10 +162,20 @@ function Guide({ kind, stop, at, move, of, path, ticks }: { kind: Kind; stop: St
     if (now.on) { toStop(tour().at + 1, { there: true }); return; }
     // When Sarvam did not answer, the page says so, and it can be tried again.
     setPhase(fine ? "done" : "ready");
-    if (fine && !stopNow()?.after) setCue({ act: "cheer", key: [mine, "done", Date.now()].join("-") });
-  }, [dim, lang, shown]);
+    if (fine && !alone && !stopNow()?.after) setCue({ act: "cheer", key: [mine, "done", Date.now()].join("-") });
+  }, [dim, shown]);
 
-  const wantsAct = !!stop.act && phase !== "done", offer = wantsAct && (can || (!slow && !stop.act?.soft)), voice = useVoice(here ? `${stop.id}${phase === "done" && stop.then ? "-then" : ""}` : null, phase !== "busy", (held ?? lang) === "en-IN", useCallback((secs: number) => setCue((now) => ({ ...(now?.act === "point" ? now : { act: "talk" as const }), speak: secs, long: secs || 0.01, key: `${now?.key}-${secs}` })), []));
+  const wantsAct = !!stop.act && phase !== "done", offer = wantsAct && (can || (!slow && !stop.act?.soft)), voice = useVoice(here ? stop.id : null, auto === "now" || (phase === "ready" && !tried), lang === "en-IN", useCallback((secs: number) => setCue((now) => ({ ...(now?.act === "point" ? now : { act: "talk" as const }), speak: secs, long: secs || 0.01, key: `${now?.key}-${secs}` })), []));
+  // The page starts by itself: at once, or when Runner has said its sentence, or when there was time to read it.
+  const came = useRef(0), could = useRef(0), line = voice.has && voice.on ? LINES[stop.id]?.secs : undefined, read = line ? line + 0.9 : 1.2 + words.say.split(" ").length * 0.26;
+  useEffect(() => { if (here) came.current = Date.now(); }, [here, move]);
+  // What the page has just brought can be seen for a moment before it goes on.
+  useEffect(() => { if (can) could.current = Date.now(); }, [can, move]);
+  useEffect(() => {
+    if (!auto || !here || !can || tried || phase !== "ready") return;
+    const late = setTimeout(() => void act(true), Math.max(120, (auto === "now" ? came.current + 900 : Math.max(came.current + read * 1000, could.current + 2600)) - Date.now()));
+    return () => clearTimeout(late);
+  }, [act, auto, can, here, move, phase, read, tried]);
   useEffect(() => {
     if (!web) return;
     const key = (event: KeyboardEvent) => {
@@ -181,7 +191,7 @@ function Guide({ kind, stop, at, move, of, path, ticks }: { kind: Kind; stop: St
   const holeStyle = useAnimatedStyle(() => ({ opacity: dim.value, left: x.value, top: y.value, width: w.value, height: h.value }));
   const cardStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, shown.value * 1.4), transform: [{ translateX: cx.value }, { translateY: cy.value }] }));
   const saidStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, shown.value * 1.4), transform: [{ translateY: (1 - shown.value) * 14 }] }));
-  const away = lost && !here, pick = (to: number) => { setMenu(false); leave(); toStop(to); };
+  const away = lost && !here, pick = (to: number) => { setMenu(false); toStop(to); }, soon = phase === "busy" || (auto === "now" && offer && !tried);
   const tools = (
     <>
       {voice.has ? <Small icon={voice.on ? "speaker" : "mute"} label={voice.on ? "Turn Runner's voice off" : "Turn Runner's voice on"} onPress={voice.toggle} /> : null}
@@ -193,13 +203,13 @@ function Guide({ kind, stop, at, move, of, path, ticks }: { kind: Kind; stop: St
   const keys = (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }}>
       {at ? <Press quiet accessibilityLabel="Back" onPress={back}><View style={{ width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", backgroundColor: C.mist }}><Icon name="back" size={20} /></View></Press> : null}
-      {phase === "busy" ? <View style={{ flex: 1, minHeight: 46, flexDirection: "row", alignItems: "center", gap: 11 }}><Dots /><T raw w={500} c={C.grey} style={{ flex: 1, lineHeight: 20 }}>{words.wait}</T></View>
+      {soon ? <View style={{ flex: 1, minHeight: 46, flexDirection: "row", alignItems: "center", gap: 11 }}><Dots /><T raw w={500} c={C.grey} style={{ flex: 1, lineHeight: 20 }}>{words.wait}</T></View>
         : offer ? <Go label={words.act!} icon={stop.act!.icon} disabled={!can} onPress={() => void act()} />
           : <Go label={at ? words.next : words.start} onPress={next} />}
-      {offer || phase === "busy" ? <Press quiet accessibilityLabel="Skip" onPress={next}><View style={{ height: 46, paddingHorizontal: 12, justifyContent: "center" }}><T raw w={600} c={C.grey}>{words.skip}</T></View></Press> : null}
+      {offer || soon ? <Press quiet accessibilityLabel="Skip" onPress={next}><View style={{ height: 46, paddingHorizontal: 12, justifyContent: "center" }}><T raw w={600} c={C.grey}>{words.skip}</T></View></Press> : null}
     </View>
   );
-  const text = phase === "done" && words.then ? words.then : words.say, step = `${words.part}, ${at + 1} / ${of}`;
+  const step = `${words.part}, ${at + 1} / ${of}`;
   // Around the hole everything gets darker. Without one there is nothing to look at but Runner.
   const light = web ? <Animated.View pointerEvents="none" style={[{ position: "absolute", borderRadius: tall ? 0 : 26, boxShadow: `${tall ? "" : "0 0 0 3px #FFFFFF, 0 0 0 6px #F0437F, "}0 0 0 4000px rgba(43,10,27,${guide ? 0.46 : 0.56})` }, holeStyle]} /> : <Shade whole={tall} far={Math.max(size.width, size.height) + 80} dim={dim} x={x} y={y} w={w} h={h} />;
 
@@ -216,7 +226,7 @@ function Guide({ kind, stop, at, move, of, path, ticks }: { kind: Kind; stop: St
               {away ? <><T s={26} w={700}>Look around as long as you like</T><T s={17} style={{ marginTop: 8, lineHeight: 26 }}>I'll wait here.</T></> : (
                 <Animated.View accessibilityLiveRegion="polite" style={saidStyle}>
                   <T raw s={26} w={700} style={{ marginTop: 14, lineHeight: 31 }} accessibilityRole="header">{words.title}</T>
-                  <T raw s={17} style={{ marginTop: 9, lineHeight: 26 }}>{text}</T>
+                  <T raw s={17} style={{ marginTop: 9, lineHeight: 26 }}>{words.say}</T>
                   {chips}
                 </Animated.View>
               )}
@@ -251,8 +261,8 @@ function Guide({ kind, stop, at, move, of, path, ticks }: { kind: Kind; stop: St
             ) : (
               <>
                 <T raw s={wide ? 22 : 20} w={700} style={{ marginTop: 2, lineHeight: wide ? 28 : 26 }} accessibilityRole="header">{words.title}</T>
-                {phase === "busy" ? null : <><T raw s={wide ? 16 : 15.5} style={{ marginTop: 6, lineHeight: wide ? 24 : 22 }}>{text}</T>{chips}</>}
-                <View style={{ marginTop: phase === "busy" ? 6 : 16 }}>{keys}</View>
+                {phase === "busy" && !auto ? null : <><T raw s={wide ? 16 : 15.5} style={{ marginTop: 6, lineHeight: wide ? 24 : 22 }}>{words.say}</T>{chips}</>}
+                <View style={{ marginTop: phase === "busy" && !auto ? 6 : 16 }}>{keys}</View>
               </>
             )}
           </View>
@@ -318,6 +328,7 @@ function Products({ ticks, wide, high }: { ticks: Ticks; wide: boolean; high: nu
         })}
       </View>
       {Object.keys(ticks).length ? <T s={14} c={C.grey} style={{ marginTop: 12 }}>The green times are how long Sarvam took to answer you, just now.</T> : null}
+      <T s={14} c={C.grey} style={{ marginTop: Object.keys(ticks).length ? 2 : 12 }}>Bulbul speaks for this sample family. In yours, everyone keeps their own voice.</T>
     </>
   );
 }
@@ -374,8 +385,8 @@ function Choose() {
         <View style={{ backgroundColor: "#FFFFFF", borderRadius: 28, padding: wide ? 26 : 18, gap: 14 }}>
           <T s={24} w={700} style={{ textAlign: "center" }}>Which tour would you like?</T>
           <View style={{ flexDirection: wide ? "row" : "column", gap: 12 }}>
-            <Way title="Everything, for judges" about="Five minutes. All 11 Sarvam products and what makes Ghar FM different, live." strong onPress={() => pick("judges")} />
-            <Way title="Just how it works" about="One minute. Listen, flip, record, call." onPress={() => pick("quick")} />
+            <Way title="Everything, for judges" about="Under two minutes. All 11 Sarvam products, live." strong onPress={() => pick("judges")} />
+            <Way title="Just how it works" about="Under a minute. Listen, flip, record, call." onPress={() => pick("quick")} />
           </View>
         </View>
       </Animated.View>
