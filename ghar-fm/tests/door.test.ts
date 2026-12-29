@@ -51,10 +51,10 @@ test("the 61st request of a family in one minute is refused, until the minute is
   assert.equal(await knock("a4"), 200);
 });
 
-test("a guest gets 20 requests a minute, and each address has its own", async (t) => {
+test("a guest gets 40 requests a minute, and each address has its own", async (t) => {
   const { open } = door(t, { guests: true });
   const knock = async (address: string) => (await open(send({ guest: true }, address))).status;
-  for (let i = 1; i <= 20; i++) assert.equal(await knock("192.0.2.6"), 200, `request ${i}`);
+  for (let i = 1; i <= 40; i++) assert.equal(await knock("192.0.2.6"), 200, `request ${i}`);
   assert.equal(await knock("192.0.2.6"), 429);
   assert.equal(await knock("192.0.2.7"), 200);
 });

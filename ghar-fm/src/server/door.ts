@@ -9,8 +9,8 @@ const MAX_LETTERS = 2_000_000;
 const known = new Map<string, number>();
 const visits = new Map<string, { from: number; count: number }>();
 
-/** Someone who only looks around has no family. Each address, and all of them together, get a small share of the credits. */
-const GUEST_PER_MINUTE = 20, GUESTS_PER_DAY = 1500;
+/** Someone who only looks around has no family. Each address, and all of them together, get a small share of the credits. A room full of people on one Wi-Fi is one address. */
+const GUEST_PER_MINUTE = 40, GUESTS_PER_DAY = 1500;
 
 export type Body = Record<string, unknown> & { family: string; token: string };
 type Rules = { /** Open to the demo as well. */ guests?: boolean; /** The longest body, in letters. */ most?: number };
