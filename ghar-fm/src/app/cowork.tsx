@@ -126,7 +126,7 @@ function Planned({ name, question, lang }: { name?: string; question?: string; l
       <View style={{ flex: 1, gap: 2 }}>
         <T s={14} c={C.grey}>For example</T>
         <T s={18} w={600} numberOfLines={1}>{name ? `Call ${name}` : "Call home"}, 6:00 pm</T>
-        <T c={C.grey} style={{ lineHeight: 21 }}>{question ? `Ask “${question}” in ${tongue ?? "their language"}` : `With your first sentence in ${tongue ?? "their language"}`}</T>
+        {tongue ? <T c={C.grey} style={{ lineHeight: 21 }}>{question ? `Ask “${question}” in ${tongue}` : `With your first sentence in ${tongue}`}</T> : null}
       </View>
     </View>
   );
