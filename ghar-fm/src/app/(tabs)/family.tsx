@@ -6,8 +6,7 @@ import { languageName } from "../../lib/languages";
 import { needsCall, refresh, setFree, useStore } from "../../lib/store";
 import { callFrom, faceFor } from "../../ui/askcard";
 import { Face } from "../../ui/face";
-import { Icon } from "../../ui/icons";
-import { Btn, Card, Cols, Come, Page, Press, Problem, Switch, T } from "../../ui/kit";
+import { Btn, Card, Cols, Come, Page, Press, Problem, Switch, T, Way } from "../../ui/kit";
 import { C, useScreen } from "../../ui/theme";
 import { Spot } from "../../tour/spot";
 import { tr } from "../../lib/words";
@@ -40,45 +39,42 @@ export default function Family() {
     { id: "s3", name: "Rupa Mashi", face: "rupa", about: "Good times: evenings" },
     { id: "s4", name: "Ravi Chacha", face: "ravi", about: "Quiet for two weeks" },
   ];
-  const list = (people: Row[], from: number) => people.map((p, i) => (
+  // The people lie on a card like everything else here, so that all faces and all edges stand under each other.
+  const list = (people: Row[], from: number) => <Card style={{ paddingVertical: 4 }}>{people.map((p, i) => (
     <Come key={p.id} i={i + from}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 80, borderBottomWidth: i === people.length - 1 ? 0 : 1, borderColor: C.line }}>
-        <Face id={p.face} size={52} free={p.free} />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 76, borderBottomWidth: i === people.length - 1 ? 0 : 1, borderColor: C.line }}>
+        <Face id={p.face} size={48} free={p.free} />
         <View style={{ flex: 1 }}><T s={17} w={600}>{p.name}</T><T c={C.grey}>{p.about}</T></View>
         {p.call ? <Btn small tone="call" icon="call" label="Call" accessibilityLabel={`Call ${p.name}`} onPress={p.call} /> : null}
       </View>
     </Come>
-  ));
+  ))}</Card>;
   const top = <View style={{ flexDirection: "row", alignItems: "center" }}><T s={wide ? 32 : 28} w={700} style={{ flex: 1 }} accessibilityRole="header">Family</T><Btn small tone="light" label={me.demo ? "Sign up" : "Invite"} onPress={() => router.push(me.demo ? "/join" : "/invite")} /></View>;
   const mineCard = (
-    <>
-      <Press style={{ marginTop: 14 }} accessibilityRole="switch" accessibilityState={{ checked: mine }} aria-checked={mine} accessibilityLabel="Free to talk" onPress={turn}>
+    <View style={{ marginTop: 16, gap: 12 }}>
+      <Press radius={26} accessibilityRole="switch" accessibilityState={{ checked: mine }} aria-checked={mine} accessibilityLabel="Free to talk" onPress={turn}>
         <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <Face id={me.face} size={48} free={mine} />
           <View style={{ flex: 1 }}><T s={17} w={600}>{mine ? "You're free to talk" : "Free to talk?"}</T><T c={C.grey}>{mine ? "Your family sees this for 30 minutes" : "Tap to let your family know"}</T></View>
           <Switch on={mine} label="Free to talk" onChange={turn} />
         </Card>
       </Press>
-      {problem ? <View style={{ marginTop: 12 }}><Problem>Your family was not told. Check the internet and try again.</Problem></View> : null}
-    </>
+      {problem ? <Problem>Your family was not told. Check the internet and try again.</Problem> : null}
+    </View>
   );
   const people = (
-    <>
-      {rows.size ? <View style={{ marginTop: 10 }}>{list([...rows.values()], 0)}</View> : null}
-      <T s={rows.size ? 16 : 15} w={rows.size ? 600 : 400} c={rows.size ? C.ink : C.grey} style={{ marginTop: rows.size ? 18 : 16 }}>{rows.size ? "The sample family" : me.demo ? "This is the demo family. Sign up to start your own." : "These four are a sample. Invite your own family to see them here."}</T>
+    <View style={{ marginTop: wide ? 16 : 12, gap: 12 }}>
+      {rows.size ? <>{list([...rows.values()], 0)}<T s={18} w={600} style={{ marginTop: 12 }}>The sample family</T></> : null}
       {list(samples, rows.size)}
-    </>
+      {rows.size ? null : <T s={14} c={C.grey} style={{ paddingHorizontal: 17 }}>{me.demo ? "This is the demo family. Sign up to start your own." : "These four are a sample. Invite your own family to see them here."}</T>}
+    </View>
   );
   const more = (
-    <>
-      <Press style={{ marginTop: 14 }} onPress={() => router.push("/wish")} accessibilityLabel="Send a video wish">
-        <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="video" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>Send a video wish</T><T c={C.grey}>You speak your language, they hear theirs</T></View><Icon name="next" size={18} color={C.grey} /></Card>
-      </Press>
-      <Press style={{ marginTop: 14 }} onPress={() => router.push("/privacy")} accessibilityLabel="How your recordings are kept private">
-        <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="lock" size={24} color={C.deep} /><T w={600} style={{ flex: 1 }}>How your recordings are kept private</T><Icon name="next" size={18} color={C.grey} /></Card>
-      </Press>
-    </>
+    <View style={{ marginTop: 12, gap: 12 }}>
+      <Way icon="video" tint="#A81550" title="Send a video wish" about="You speak, they hear theirs" onPress={() => router.push("/wish")} />
+      <Way icon="lock" tint="#17786C" title="Private to your family" about="See what we can and can't open" onPress={() => router.push("/privacy")} />
+    </View>
   );
-  if (wide) return <Page tab span={full}>{top}<Cols first={people} second={<><Spot id="invite" style={{ marginTop: 12 }}>{mineCard}</Spot>{more}</>} /></Page>;
+  if (wide) return <Page tab span={full}>{top}<Cols first={people} second={<><Spot id="invite">{mineCard}</Spot>{more}</>} /></Page>;
   return <Page tab><Spot id="invite">{top}{mineCard}</Spot>{people}{more}</Page>;
 }
