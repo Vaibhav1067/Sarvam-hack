@@ -33,7 +33,7 @@ export default function Html({ children }: PropsWithChildren) {
         <meta name="twitter:card" content="summary_large_image" />
         {FIRST.map((file) => <link key={file} rel="preload" as="font" type="font/woff2" href={file} crossOrigin="anonymous" />)}
         {/* A tape that slides in from the side must not make the page wider than the phone. */}
-        <style dangerouslySetInnerHTML={{ __html: `${FACES} html,body{overflow-x:clip}` }} />
+        <style dangerouslySetInnerHTML={{ __html: `${FACES} html,body{overflow-x:clip} *{-webkit-tap-highlight-color:transparent;touch-action:manipulation} :focus-visible{outline:3px solid #D41E60!important;outline-offset:3px;border-radius:16px} input:focus-visible,textarea:focus-visible{outline:none!important}` }} />
         <ScrollViewStyleReset />
         {headNodes}
       </head>

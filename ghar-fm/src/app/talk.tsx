@@ -37,7 +37,7 @@ export default function TalkToHost() {
   return (
     <Page head={<Head title="Talk to the host" />}>
       {state === "done" ? (
-        <Card style={{ marginTop: 14, gap: 14 }}>
+        <Card style={{ marginTop: 14, gap: 12 }}>
           {take ? (
             <>
               <View><T s={23} w={700} style={{ lineHeight: 31 }}>{`${Math.max(1, Math.round(take.secs))} seconds, in your own voice`}</T><T s={16} c={C.grey} style={{ marginTop: 4, lineHeight: 23 }}>Only your own words are on the tape, without the host.</T></View>
@@ -57,7 +57,7 @@ export default function TalkToHost() {
       <Spot id="talk" style={{ alignItems: "center", gap: 10, marginTop: 24 }}>
         <View style={{ width: 184, height: 184, alignItems: "center", justifyContent: "center" }}>
           <Animated.View style={[{ position: "absolute", width: 160, height: 160, borderRadius: 80, backgroundColor: "#FF9DBE" }, ring]} />
-          {live || busy ? face : <Press onPress={() => void begin()} accessibilityLabel={big.label}>{face}</Press>}
+          {live || busy ? face : <Press radius={74} onPress={() => void begin()} accessibilityLabel={big.label}>{face}</Press>}
         </View>
         <View accessibilityLiveRegion="polite" style={{ alignItems: "center", gap: 4 }}><T s={24} w={700} style={{ textAlign: "center", lineHeight: 33 }}>{big.label}</T><T s={16} c={C.grey} style={{ textAlign: "center", lineHeight: 23 }}>{big.about}</T></View>
         {live || state === "ringing" ? <Btn tone="red" icon="stop" label="End the talk" style={{ alignSelf: "stretch", marginTop: 8 }} onPress={talk.stop} /> : null}
@@ -68,7 +68,7 @@ export default function TalkToHost() {
           <View style={{ gap: 12 }}>{lines.slice(-3).map(({ who: by, text }, i) => <View key={`${lines.length}-${i}`}><T s={14} w={600} c={by === "me" ? C.deep : C.grey}>{by === "me" ? "You" : "The host"}</T><T raw s={17} style={{ lineHeight: 25 }}>{text}</T></View>)}</View>
         </Swap>
       ) : null}
-      {state === "idle" || state === "done" ? <View style={{ marginTop: 20, gap: 6 }}><T s={14} c={C.grey} style={{ lineHeight: 21 }}>The host is an AI, made with Sarvam Voice Agents.</T><T s={14} c={C.grey} style={{ lineHeight: 21 }}>Sarvam keeps the sound and the words of this talk in our account. Nothing goes in the show until you say so.</T></View> : null}
+      {state === "idle" || state === "done" ? <View style={{ marginTop: 24, gap: 4, paddingHorizontal: 12 }}><T s={14} c={C.grey} style={{ lineHeight: 21, textAlign: "center" }}>The host is an AI, made with Sarvam Voice Agents.</T><T s={14} c={C.grey} style={{ lineHeight: 21, textAlign: "center" }}>Sarvam keeps the sound and the words of this talk in our account. Nothing goes in the show until you say so.</T></View> : null}
     </Page>
   );
 }

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, Platform, View } from "react-native";
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { FadeIn, LinearTransition, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import { ask, type Spoken } from "../lib/ask";
 import { COACH, SAMPLE, type FaceId } from "../lib/family";
 import { LANG_CODES, languageOf, LANGS, type Lang } from "../lib/languages";
@@ -10,7 +10,7 @@ import { useSay } from "../lib/say";
 import { pass, useStore } from "../lib/store";
 import { Face } from "../ui/face";
 import { LOOK } from "../ui/glass";
-import { Btn, Card, Come, Dots, Head, Page, Pill, Press, Problem, Round, T } from "../ui/kit";
+import { Btn, Card, Come, Head, Page, Problem, Round, Soon, T, Way } from "../ui/kit";
 import { SayField } from "../ui/say";
 import { C, useScreen } from "../ui/theme";
 import { Spot, useAct } from "../tour/spot";
@@ -55,16 +55,16 @@ export default function Call() {
   const head = <Head title={`Call ${name}`} />;
   const foot = (
     <>
-        <T c={C.grey} style={{ textAlign: "center" }}>{number ? (Platform.OS === "web" ? "This opens your computer's calling app, if it has one." : "This opens your phone.") : sample || known ? `${name} is a sample, so nobody is really called.` : `Add ${name}'s number under Family, Invite.`}</T>
         {number || sample || known ? <Btn tone="call" icon="call" label={number ? `Call ${name}` : "Try a sample call"} onPress={dial} /> : null}
         {number || sample || known ? <Btn tone="light" icon="send" label="Say it on WhatsApp" onPress={write} /> : <Btn label={`Add ${name}'s number`} onPress={() => router.push("/invite")} />}
       </>
   );
   const person = (
-      <View style={{ alignItems: "center", marginTop: 14 }}>
+      <View style={{ alignItems: "center", marginTop: 24 }}>
         <View style={{ alignItems: "center", justifyContent: "center" }}>{[0, 0.33, 0.66].map((at) => <Ring key={at} at={at} beat={beat} />)}<Face id={face as FaceId} size={124} free={!!asked || reason.startsWith("Free")} ring={4} /></View>
-        <T s={28} w={700} style={{ marginTop: 14 }}>{name}</T>
-        <T s={17} c={C.grey} style={{ textAlign: "center" }}>{reason}</T>
+        <T s={28} w={700} style={{ marginTop: 24 }}>{name}</T>
+        {reason ? <T s={17} c={C.grey} style={{ textAlign: "center" }}>{reason}</T> : null}
+        <T s={14} c={C.grey} style={{ textAlign: "center", marginTop: 4, maxWidth: 320 }}>{number ? (Platform.OS === "web" ? "This opens your computer's calling app, if it has one." : "This opens your phone.") : sample || known ? `${name} is a sample, so nobody is really called.` : `Add ${name}'s number under Family, Invite.`}</T>
       </View>
   );
   const words = (
@@ -72,14 +72,14 @@ export default function Call() {
       <Come i={1} style={{ marginTop: 20 }}>
         <Spot id="coach"><Card>
           <T c={C.grey}>{asked ? `${name} asked you` : "Start with this"}</T>
-          <T s={21} w={600} style={{ marginTop: 2, lineHeight: 27 }}>“{tr(question || "How was your day?")}”</T>
+          <T s={21} w={600} style={{ marginTop: 4, lineHeight: 27 }}>“{tr(question || "How was your day?")}”</T>
           <View style={{ height: 1, backgroundColor: "rgba(26,22,38,0.12)", marginVertical: 16 }} />
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <T c={C.grey} style={{ flex: 1 }}>Say it in {LANGS[lang].name}</T>
-            <Press onPress={turn} accessibilityLabel="Choose another language"><Pill label={LANGS[lang].own} high={36} /></Press>
+            <Btn small tone="pink" icon="flip" label={LANGS[lang].own} accessibilityLabel="Choose another language" disabled={busy} onPress={turn} />
           </View>
-          {line ? (
-            <Animated.View key={line.id} entering={LOOK === "native" ? undefined : FadeIn.duration(260)} style={{ flexDirection: "row", gap: 12, marginTop: 8 }}>
+          {busy ? <View style={{ marginTop: 12 }}><Soon lines={2} high={24} /></View> : line ? (
+            <Animated.View key={line.id} entering={LOOK === "native" ? undefined : FadeIn.duration(260)} style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: 12 }}>
               <View style={{ flex: 1 }}>
                 <T raw s={21} w={600} style={{ lineHeight: 30 }}>{line.text}</T>
                 {lang !== me.lang && line.sounds && line.sounds !== line.text ? <T s={16} c={C.grey}>{line.sounds}</T> : null}
@@ -88,12 +88,13 @@ export default function Call() {
               <Round icon={sound.on === line.id ? "pause" : "speaker"} label={sound.on === line.id ? "Stop" : "Hear how it sounds"} size={48} tint={sound.on === line.id ? C.deep : C.ink} onPress={() => sound.toggle(line.id, line.id === "coach" ? COACH : { text: line.text, secs: line.secs, src: line.audio })} />
             </Animated.View>
           ) : null}
-          <View style={{ marginTop: 14 }}><SayField say={say} accessibilityLabel="What do you want to say?" value={typed} onChangeText={setTyped} placeholder="Type or say it, any language" maxLength={160} returnKeyType="go" onSubmitEditing={() => void coach()} /></View>
-          <View style={{ marginTop: 10, minHeight: 44, justifyContent: "center" }}>{busy ? <View style={{ alignItems: "center" }}><Dots /></View> : <Btn small tone="pink" icon="speaker" label={`Teach me to say it in ${LANGS[lang].name}`} onPress={() => void coach()} />}</View>
+          <Animated.View layout={LOOK === "native" ? undefined : LinearTransition.duration(220)} style={{ marginTop: 12, gap: 12 }}><SayField say={say} accessibilityLabel="What do you want to say?" value={typed} onChangeText={setTyped} placeholder="Your own words" maxLength={160} returnKeyType="go" onSubmitEditing={() => void coach()} />
+            <Btn small tone="pink" icon="speaker" busy={busy} label={`Teach me to say it in ${LANGS[lang].name}`} onPress={() => void coach()} />
+          </Animated.View>
         </Card></Spot>
       </Come>
       {problem ?? say.problem ? <View style={{ marginTop: 12 }}><Problem>{problem ?? say.problem}</Problem></View> : null}
-      <Come i={2} style={{ marginTop: 12 }}><Btn small tone="light" icon="calendar" label="Can't call now? Plan it with Cowork" onPress={() => router.push({ pathname: "/cowork", params: { name, question, lang } })} /></Come>
+      <Come i={2} style={{ marginTop: 12 }}><Way icon="calendar" title="Plan a call" about="Cowork finds the time" onPress={() => router.push({ pathname: "/cowork", params: { name, question, lang } })} /></Come>
     </>
   );
   if (wide) return (
@@ -108,6 +109,6 @@ export default function Call() {
 }
 /** Rings that leave the picture, like a phone that is ringing. */
 function Ring({ at, beat }: { at: number; beat: { value: number } }) {
-  const style = useAnimatedStyle(() => { const k = (beat.value + at) % 1; return { opacity: 0.5 * (1 - k), transform: [{ scale: 0.95 + k * 0.65 }] }; });
+  const style = useAnimatedStyle(() => { const k = (beat.value + at) % 1; return { opacity: 0.5 * (1 - k), transform: [{ scale: 0.98 + k * 0.36 }] }; });
   return <Animated.View style={[{ position: "absolute", width: 124, height: 124, borderRadius: 62, borderWidth: 2, borderColor: C.pink }, style]} />;
 }

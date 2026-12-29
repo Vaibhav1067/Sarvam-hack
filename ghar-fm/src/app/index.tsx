@@ -27,7 +27,7 @@ export default function Welcome() {
   const drop = useSharedValue(0), sway = useSharedValue(0);
   useEffect(() => {
     reels.speed.value = withDelay(700, withTiming(1, { duration: 900 }));
-    drop.value = withDelay(80, withSpring(1, { stiffness: 120, damping: 14 }));
+    drop.value = withDelay(80, withSpring(1, { stiffness: 120, damping: 21 }));
     sway.value = withRepeat(withTiming(1, { duration: 3600, easing: Easing.inOut(Easing.sin) }), -1, true);
   }, [drop, reels, sway]);
   const fall = useAnimatedStyle(() => ({ opacity: Math.min(1, drop.value * 2), transform: [{ translateY: (1 - drop.value) * -150 + sway.value * 5 }, { rotateZ: `${(1 - drop.value) * -9 - 1.5 + sway.value * 1.5}deg` }] }));

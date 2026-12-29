@@ -7,25 +7,27 @@ import { LANG_CODES, LANGS, type Lang } from "../lib/languages";
 import { ensureFamily, useStore } from "../lib/store";
 import { Filmer, LONGEST_WISH, Screen } from "../ui/film";
 import { sampleWish } from "../lib/wishes";
-import { Btn, Card, Chips, Come, Dots, Head, Page, Problem, T } from "../ui/kit";
-import { C } from "../ui/theme";
+import { Btn, Card, Chips, Come, Dots, Head, Page, Pick, Problem, T } from "../ui/kit";
+import { C, useScreen } from "../ui/theme";
 import { Spot, useAct } from "../tour/spot";
 
 const LOOK_EVERY = 5000, GIVE_UP = 8 * 60_000;
 
 /** The same few seconds twice: as they were said, and as Content Studio gave them back. */
 function Sample() {
-  const [heard, setHeard] = useState<"hi" | "en">("hi"), [both, setBoth] = useState(false), over = useRef<(() => void) | null>(null);
+  const [heard, setHeard] = useState<"hi" | "en">("hi"), [both, setBoth] = useState(false), over = useRef<(() => void) | null>(null), { wide } = useScreen();
   // Runner plays the two after each other: first as it was said, then as it is heard. A phone opens a video in its browser, so there it is left to the person.
   useAct("wish", Platform.OS !== "web" ? null : () => new Promise<void>((done) => { over.current = done; setBoth(true); setHeard("en"); }));
   const ended = () => { if (!both) return; if (heard === "en") setHeard("hi"); else { setBoth(false); over.current?.(); } };
-  return (
-    <Card style={{ gap: 12 }}>
-      <View><T s={18} w={600}>Meera said it in English. Dadi hears Hindi.</T><T c={C.grey} style={{ marginTop: 3, lineHeight: 21 }}>Meera is drawn, so no real family is shown. Sarvam Content Studio really did the dubbing.</T></View>
-      <Chips options={[{ value: "hi", label: "What Dadi hears" }, { value: "en", label: "What Meera said" }]} on={[heard]} onPick={(which) => { setBoth(false); setHeard(which); over.current?.(); }} />
-      <Screen key={heard} uri={sampleWish(heard)} play={both} onEnd={ended} />
-    </Card>
+  const words = (
+    <>
+      <View><T s={18} w={600}>Meera said it in English. Dadi hears Hindi.</T><T c={C.grey} style={{ marginTop: 3 }}>Meera is drawn, so no real family is shown. Sarvam Content Studio really did the dubbing.</T></View>
+      <Pick label="What Dadi hears" options={[{ value: "hi", label: "What Dadi hears" }, { value: "en", label: "What Meera said" }]} on={heard} onPick={(which) => { setBoth(false); setHeard(which); over.current?.(); }} />
+    </>
   );
+  const screen = <Screen key={heard} uri={sampleWish(heard)} play={both} onEnd={ended} />;
+  // Upright videos leave room beside them on a computer. The words stand there.
+  return wide ? <Card style={{ flexDirection: "row", alignItems: "center", gap: 24 }}><View style={{ width: 300 }}>{screen}</View><View style={{ flex: 1, gap: 16 }}>{words}</View></Card> : <Card style={{ gap: 12 }}>{words}{screen}</Card>;
 }
 /** Fifteen seconds of you, speaking the language of the one you miss. */
 export default function VideoWish() {
@@ -60,8 +62,8 @@ export default function VideoWish() {
         ) : (
           <>
             <T s={17} style={{ lineHeight: 25 }}>Say happy new year in your language, in {LONGEST_WISH} seconds or less. They see your face and hear the words in theirs, in a ready-made voice.</T>
-            {me.demo ? <Come><Spot id="wish"><Sample /></Spot></Come> : null}
-            <Come><Card style={{ gap: 12 }}><T w={600}>They understand</T><Chips raw options={LANG_CODES.map((value) => ({ value, label: LANGS[value].own }))} on={[to]} onPick={setTo} /></Card></Come>
+            {/* The demo can't make one, so there it is not asked for a language either. */}
+            {me.demo ? <Come><Spot id="wish"><Sample /></Spot></Come> : <Come><Card style={{ gap: 12 }}><T s={18} w={600}>They understand</T><Chips raw options={LANG_CODES.map((value) => ({ value, label: LANGS[value].own }))} on={[to]} onPick={setTo} /></Card></Come>}
             {me.demo ? <Card style={{ gap: 12 }}><T c={C.grey}>A video costs much more to make than a voice note, so this one needs your own family.</T><Btn label="Sign up" onPress={() => router.push("/join")} /></Card>
               : film ? <View style={{ gap: 10 }}><T s={18} w={600}>Got your wish</T><Btn icon="flip" label={`Put it in ${LANGS[to].name}`} onPress={() => void dub()} /><Btn tone="light" label="Record it again" onPress={() => setFilm(null)} /></View>
                 : <Filmer onFilm={(got) => { setProblem(null); setFilm(got); }} onProblem={setProblem} />}

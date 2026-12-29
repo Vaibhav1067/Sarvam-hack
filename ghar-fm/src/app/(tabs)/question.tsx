@@ -5,7 +5,7 @@ import { JOBS, SAMPLE, WEEKLY, type FaceId, type Voice } from "../../lib/family"
 import { useSound } from "../../lib/player";
 import { useStore } from "../../lib/store";
 import { Face } from "../../ui/face";
-import { Btn, Cols, Come, Page, Round, T } from "../../ui/kit";
+import { Btn, Card, Cols, Come, Page, Round, T } from "../../ui/kit";
 import { C, useScreen } from "../../ui/theme";
 import { useOwnWords } from "../../lib/own";
 
@@ -25,18 +25,19 @@ export default function Question() {
       </Come>
   );
   const answers = (
-    <>
-      <T s={18} w={600} style={{ marginTop: wide ? 20 : 26, marginBottom: 4 }}>{all.length} have answered</T>
+    // Its top edge is the top edge of the question beside it.
+    <Card style={{ marginTop: 16, paddingBottom: 4 }}>
+      <T s={18} w={600}>{all.length} have answered</T>
       {all.map((one, i) => (
         <Come key={one.id} i={i + 1}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 12, minHeight: 76, borderBottomWidth: i === all.length - 1 ? 0 : 1, borderColor: C.line }}>
             <Face id={one.face} size={48} />
             <View style={{ flex: 1 }}><T s={16.5} w={600}>{one.name}</T><T c={C.grey} numberOfLines={2}>{one.text}</T></View>
-            <Round icon={sound.on === one.id ? "pause" : "play"} label={sound.on === one.id ? "Stop" : `Play the answer from ${one.name}`} size={46} tint={sound.on === one.id ? C.ink : undefined} onPress={() => sound.toggle(one.id, one.voice)} />
+            <Round icon={sound.on === one.id ? "pause" : "play"} label={sound.on === one.id ? "Stop" : `Play the answer from ${one.name}`} size={48} tint={sound.on === one.id ? C.ink : undefined} onPress={() => sound.toggle(one.id, one.voice)} />
           </View>
         </Come>
       ))}
-    </>
+    </Card>
   );
   if (wide) return <Page tab span={full}>{top}<Cols first={question} second={answers} side={440} /></Page>;
   return <Page tab>{top}{question}{answers}</Page>;

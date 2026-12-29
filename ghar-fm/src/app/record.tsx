@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { toBase64 } from "../lib/bytes";
 import { DADI_FELL, pending, sampleNote } from "../lib/pending";
 import { Spot, useAct } from "../tour/spot";
@@ -13,11 +14,14 @@ import type { KeyDef } from "../tape/key";
 import { useReels, useRun } from "../tape/reels";
 import { HEAD, useStand } from "../tape/stand";
 import { Strip } from "../tape/strip";
-import { Icon } from "../ui/icons";
-import { Card, Chips, goBack, Head, Page, Press, Problem, Swap, T } from "../ui/kit";
+import { Icon, type IconName } from "../ui/icons";
+import { Chips, goBack, Head, Page, Problem, Swap, T, Way } from "../ui/kit";
 import { Mic } from "../ui/mic";
 import { C } from "../ui/theme";
 import { tr } from "../lib/words";
+
+/** One line of small print, with its picture at the edge where the cards above it begin. */
+const Small = ({ icon, children }: { icon: IconName; children: string }) => <View style={{ flexDirection: "row", gap: 10 }}><View style={{ height: 20, justifyContent: "center" }}><Icon name={icon} size={17} color={C.deep} /></View><T s={14} c={C.grey} style={{ flex: 1, lineHeight: 20 }}>{children}</T></View>;
 
 export default function Record() {
   const { prompt } = useLocalSearchParams<{ prompt?: string }>(), { u, deck, top, skin, wide, full, w } = useStand(), me = useStore((s) => s.me), no = useStore(nextNumber);
@@ -39,6 +43,10 @@ export default function Record() {
   const live = useRef(act);
   useEffect(() => { live.current = act; });
   const { state } = note;
+  // The other ways to take part step back while somebody speaks. They keep their place, so nothing jumps.
+  const aside = useSharedValue(0);
+  useEffect(() => { aside.value = withTiming(state === "on" ? 1 : 0, { duration: 260 }); }, [aside, state]);
+  const back = useAnimatedStyle(() => ({ opacity: 1 - 0.75 * aside.value }));
   const keys = useMemo<KeyDef[]>(() => [
     { id: "rec", icon: "dot", label: state === "done" ? "Again" : "Record", tone: "red", down: state === "on", onPress: () => live.current.rec() },
     { id: "stop", icon: "stop", label: "Stop", off: state !== "on", onPress: () => live.current.stop() },
@@ -57,35 +65,32 @@ export default function Record() {
   const player = <Spot id="recorder"><Deck skin={skin} flights={false} u={u} label={label} side="A" reels={reels} keys={keys} strip={<Strip skin={skin} on={state === "on"} count={note.secs} no={no} title={label.lines.map(tr).join(" ").trim()} u={u} />} /></Spot>;
   const talk = (
     <>
-      <Swap glass id={state === "done" ? "done" : "take"} style={{ marginTop: wide ? 0 : 26 * u }}>
+      <Swap glass id={state === "done" ? "done" : "take"} style={{ marginTop: wide ? 0 : 24 }}>
         {state === "done" ? (
           <View style={{ gap: 12 }}>
-            <View><T s={21} w={600}>Got {Math.max(1, Math.round(note.secs))} seconds. Ask someone something?</T><T c={C.grey} style={{ marginTop: 4 }}>If you asked a question in your note, say who it is for. It gives them a reason to call.</T></View>
+            <View><T s={21} w={600}>Got {Math.max(1, Math.round(note.secs))} seconds. Ask someone something?</T><T c={C.grey} style={{ marginTop: 6 }}>If you asked a question in your note, say who it is for. It gives them a reason to call.</T></View>
             <Chips options={people.map((value) => ({ value, label: value }))} on={ask ? [ask] : []} onPick={(name) => setAsk(ask === name ? null : name)} />
           </View>
         ) : (
-          <View>
-            <View style={{ flexDirection: "row", gap: 16 }}>
-              <View style={{ flex: 1 }}><T s={21} w={600}>{prompt || "What did you cook today?"}</T><T c={C.grey} style={{ marginTop: 6 }}>Speak any language, as you would at home.</T></View>
-              <Mic level={note.level} on={state === "on"} onPress={() => live.current.rec()} />
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
+            <View style={{ flex: 1 }}>
+              <T s={21} w={600}>{prompt || "What did you cook today?"}</T>
+              <T c={C.grey} style={{ marginTop: 6 }}>Speak any language, as you would at home.</T>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}><Icon name="clock" size={18} color={state === "on" ? C.deep : C.ink} /><T s={16} w={600} c={state === "on" ? C.deep : C.ink} style={{ flex: 1, fontVariant: ["tabular-nums"] }}>{state === "on" ? `${Math.max(0, Math.ceil(LONGEST - note.secs))} seconds left` : `Up to ${LONGEST} seconds`}</T></View>
             </View>
-            <T s={21} w={600} style={{ marginTop: 14 }}>{state === "on" ? `${Math.max(0, Math.ceil(LONGEST - note.secs))} seconds left` : `Up to ${LONGEST} seconds`}</T>
+            <Mic level={note.level} on={state === "on"} onPress={() => live.current.rec()} />
           </View>
         )}
       </Swap>
-      {canTalk && state === "idle" ? (
-        <Press style={{ marginTop: 18 }} onPress={() => router.replace({ pathname: "/talk", params: prompt ? { prompt } : {} })} accessibilityLabel="Talk to the host">
-          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="call" size={24} color={C.call} /><View style={{ flex: 1 }}><T w={600}>Not sure what to say?</T><T c={C.grey}>Talk to the host. It asks, you answer</T></View><Icon name="next" size={20} color={C.grey} /></Card>
-        </Press>
-      ) : null}
-      {state === "idle" && !prompt ? (
-        <Press style={{ marginTop: 18 }} onPress={() => router.push("/letter")} accessibilityLabel="Add an old letter">
-          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="photo" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>Have an old letter?</T><T c={C.grey}>Take a photo, and hear it on the show</T></View><Icon name="next" size={18} color={C.grey} /></Card>
-        </Press>
-      ) : null}
-      {me.demo && state === "idle" && !prompt ? <T s={14} c={C.grey} style={{ marginTop: 16, lineHeight: 20 }}>Try this too: “Don't worry, I just fell in the bathroom.” Sarvam Prism notices, and the family is asked to call you first.</T> : null}
-      {note.problem ? <View style={{ marginTop: 14 }}><Problem>{note.problem}</Problem></View> : null}
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 9, marginTop: 18 }}><Icon name="lock" size={17} color={C.deep} /><T s={14} c={C.grey} style={{ flex: 1 }}>{me.demo ? "The demo is live, and stores nothing you say." : "Saved locked. Only your family can open it."}</T></View>
+      {note.problem ? <View style={{ marginTop: 16 }}><Problem>{note.problem}</Problem></View> : null}
+      <Animated.View pointerEvents={state === "on" ? "none" : "auto"} aria-hidden={state === "on"} style={[{ marginTop: 24, gap: 12 }, back]}>
+        {canTalk && state !== "done" ? <Way icon="call" tint={C.call} title="Not sure what to say?" about="Talk to the host. It asks, you answer" onPress={() => router.replace({ pathname: "/talk", params: prompt ? { prompt } : {} })} /> : null}
+        {state !== "done" && !prompt ? <Way icon="photo" title="Have an old letter?" about="Take a photo, and hear it on the show" onPress={() => router.push("/letter")} /> : null}
+        <View style={{ gap: 8, marginTop: 4 }}>
+          {me.demo && state !== "done" && !prompt ? <Small icon="heart">Try this too: “Don't worry, I just fell in the bathroom.” Sarvam Prism notices, and the family is asked to call you first.</Small> : null}
+          <Small icon="lock">{me.demo ? "The demo is live, and stores nothing you say." : "Saved locked. Only your family can open it."}</Small>
+        </View>
+      </Animated.View>
     </>
   );
   if (wide) return <Page span={full} head={head}><View style={{ flexDirection: "row", gap: 44, marginTop: Math.min(30, Math.max(0, deck - top - HEAD - 14)) }}><View style={{ width: w - 40 }}>{player}</View><View style={{ flex: 1, minHeight: 372 * u, justifyContent: "center" }}>{talk}</View></View></Page>;

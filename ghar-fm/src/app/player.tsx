@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { feel } from "../lib/feel";
 import { newestShow, setMe, useStore } from "../lib/store";
 import { Art, loadPlayer } from "../tape/art";
@@ -75,13 +76,16 @@ export default function Player() {
 }
 
 function Choice({ id, name, on, width, onPress }: { id: SkinId; name: string; on: boolean; width: number; onPress: () => void }) {
-  const high = (width - 20) * (410 / 378);
+  const high = (width - 20) * (410 / 378), k = useSharedValue(on ? 1 : 0);
+  useEffect(() => { k.value = withSpring(on ? 1 : 0, { stiffness: 380, damping: 26 }); }, [k, on]);
+  const ring = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, k.value)) })), tick = useAnimatedStyle(() => ({ transform: [{ scale: Math.max(0, k.value) }] }));
   return (
-    <Press quiet onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={name} style={{ width }}>
-      <View style={{ borderRadius: 20, paddingTop: 10, paddingBottom: 9, alignItems: "center", backgroundColor: on ? "#FFE0EA" : "#F6F3F8", boxShadow: on ? `0 0 0 2.5px ${C.pink}` : "0 0 0 1px rgba(26,22,38,0.06)" }}>
+    <Press quiet radius={20} onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on} accessibilityLabel={name} style={{ width }}>
+      <View style={{ borderRadius: 20, paddingTop: 10, paddingBottom: 9, alignItems: "center", backgroundColor: "#F6F3F8", boxShadow: "0 0 0 1px rgba(26,22,38,0.06)" }}>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 20, backgroundColor: "#FFE0EA", boxShadow: `0 0 0 2.5px ${C.pink}` }, ring]} />
         <Art name={`${id}-thumb`} style={{ width: width - 20, height: high }} />
         <T s={13.5} w={600} numberOfLines={1} style={{ marginTop: 3 }}>{name}</T>
-        {on ? <View style={{ position: "absolute", right: 7, top: 7, width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: C.deep, boxShadow: "0 0 0 2px #FFFFFF" }}><Icon name="check" size={14} color="#FFFFFF" /></View> : null}
+        <Animated.View style={[{ position: "absolute", right: 7, top: 7, width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: C.deep, boxShadow: "0 0 0 2px #FFFFFF" }, tick]}><Icon name="check" size={14} color="#FFFFFF" /></Animated.View>
       </View>
     </Press>
   );

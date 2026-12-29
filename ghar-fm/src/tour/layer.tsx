@@ -268,7 +268,7 @@ function Brand() {
   return <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}><Tape width={46} label={{ lines: ["", ""], show: "", date: "" }} reels={reels} /><T s={20} w={700}>Ghar FM</T></View>;
 }
 const Small = ({ icon, label, onPress }: { icon: "list" | "close" | "speaker" | "mute"; label: string; onPress: () => void }) => (
-  <Press quiet accessibilityLabel={label} onPress={onPress}><View style={{ width: 40, height: 36, alignItems: "center", justifyContent: "center" }}><Icon name={icon} size={19} color={C.grey} /></View></Press>
+  <Press quiet accessibilityLabel={label} onPress={onPress}><View style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}><Icon name={icon} size={19} color={C.grey} /></View></Press>
 );
 /** The one button that always leads on. */
 function Go({ label, icon, disabled, onPress }: { label: string; icon?: React.ComponentProps<typeof Icon>["name"]; disabled?: boolean; onPress: () => void }) {

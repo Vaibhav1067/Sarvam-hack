@@ -3,12 +3,13 @@ import * as Clipboard from "expo-clipboard";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { Linking, View } from "react-native";
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { ask, type Plan } from "../lib/ask";
 import { feel } from "../lib/feel";
 import { LANGS, type Lang } from "../lib/languages";
 import { ensureFamily, pass, setMe, useStore } from "../lib/store";
 import { Icon } from "../ui/icons";
-import { Btn, Card, Come, Dots, Head, Page, Press, Problem, T } from "../ui/kit";
+import { Btn, Card, Come, Head, Page, Press, Problem, Soon, Swap, T } from "../ui/kit";
 import { C } from "../ui/theme";
 import { Spot, useAct } from "../tour/spot";
 import { tr } from "../lib/words";
@@ -22,7 +23,7 @@ export default function Cowork() {
   const [key, setKey] = useState<string | null>(null), [copied, setCopied] = useState<What | null>(null), [problem, setProblem] = useState<string | null>(null);
   const [tries, setTries] = useState(0);
   // Whoever has taken their key to Cowork before only needs the words. Decided once, so that nothing moves while they copy.
-  const [known] = useState(() => !!family && me.cowork === family), [setup, setSetup] = useState(!known);
+  const [known] = useState(() => !!family && me.cowork === family), [setup, setSetup] = useState(false);
   useEffect(() => {
     let alive = true;
     ensureFamily().then(ask.coworkKey).then((got) => { if (alive) setKey(got.key); }, (error: Error) => { if (alive) setProblem(error.message); });
@@ -49,19 +50,25 @@ export default function Cowork() {
     : tr("Every Sunday morning, ask me who in my family I want to call this week. Use Ghar FM to plan the call, find 15 free minutes in my calendar, and add it once I say yes.");
 
   const askIt = (
-    <Come key="ask" i={known ? 2 : 3}>
+    <Swap key="ask" id="ask">
       <Card style={{ gap: 12 }}>
         <T s={18} w={600}>{name ? `Ask it to plan your call to ${name}` : "Ask it for a call every week"}</T>
         <T raw selectable style={{ lineHeight: 22 }}>{words}</T>
         <Btn small tone="pink" label={copied === "words" ? "Copied" : "Copy these words"} icon={copied === "words" ? "check" : "copy"} onPress={() => void copy("words", words)} />
       </Card>
-    </Come>
+    </Swap>
   );
   const connect = (
-    <Come key="connect" i={known ? 3 : 2}>
-      {setup ? (
-        <Card style={{ gap: 18 }}>
-          <T s={18} w={600}>Connect it once</T>
+    // The steps are needed once in a lifetime, so they stay folded until somebody asks for them.
+    <Swap key="connect" id="connect">
+      <Card style={{ padding: 0 }}>
+        <Press radius={26} onPress={() => setSetup(!setup)} accessibilityLabel="Connect it once" accessibilityState={{ expanded: setup }} aria-expanded={setup}>
+          <View style={{ minHeight: 72, padding: 17, flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <View style={{ flex: 1 }}><T s={18} w={600}>Connect it once</T>{setup ? null : <T c={C.grey}>Show the address, the key and the steps</T>}</View>
+            <Turn on={setup} />
+          </View>
+        </Press>
+        {setup ? <Animated.View entering={FadeIn.duration(220)} style={{ gap: 16, paddingHorizontal: 17, paddingBottom: 17 }}>
           <Step no={1}><T style={{ lineHeight: 22 }}>In Cowork, open Connectors and choose Add Custom MCP.</T></Step>
           <Step no={2}>
             <T style={{ lineHeight: 22 }}>Paste this address.</T>
@@ -74,31 +81,29 @@ export default function Cowork() {
           </Step>
           <Step no={4}><T style={{ lineHeight: 22 }}>Connect your calendar there too.</T></Step>
           <View style={{ flexDirection: "row", gap: 9, alignItems: "center" }}><Icon name="lock" size={18} color={C.deep} /><T s={14} c={C.grey} style={{ flexShrink: 1 }}>This key can't open your recordings. Cowork only knows what you tell it.</T></View>
-        </Card>
-      ) : (
-        <Press onPress={() => setSetup(true)} accessibilityLabel="Show the address and key again">
-          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="lock" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>Not connected yet?</T><T c={C.grey}>Show the address and key again</T></View><Icon name="next" size={18} color={C.grey} /></Card>
-        </Press>
-      )}
-    </Come>
+        </Animated.View> : null}
+      </Card>
+    </Swap>
   );
   return (
     <Page head={<Head title="Plan calls with Cowork" />} foot={<Btn label="Open Sarvam Cowork" onPress={() => void Linking.openURL(COWORK).catch(() => setProblem("We could not open Cowork. Go to indus.sarvam.ai."))} />}>
       <View style={{ gap: 16, paddingTop: 14 }}>
         <T s={17} style={{ lineHeight: 25 }}>Sarvam Cowork can find a free time in your calendar and add a call home, with the first sentence ready in their language.</T>
-        <Come><Planned name={name} question={question} lang={lang} /></Come>
-        <Come i={1}><Spot id="cowork">
+        <Come><Spot id="cowork">
           <Card style={{ gap: 12 }}>
-            <View><T s={18} w={600}>See what Cowork gets from us</T><T c={C.grey} style={{ marginTop: 3, lineHeight: 21 }}>This asks the same tool that Cowork uses, live. Cowork then adds the time from your calendar.</T></View>
+            <Planned name={name} question={question} lang={lang} />
+            <View style={{ height: 1, backgroundColor: C.line }} />
+            <View><T s={18} w={600}>See what Cowork gets from us</T><T c={C.grey} style={{ marginTop: 3 }}>This asks the same tool that Cowork uses, live. Cowork then adds the time from your calendar.</T></View>
+            {asked && !plan ? <Soon lines={3} /> : null}
             {plan ? (
-              <View style={{ borderRadius: 18, padding: 14, gap: 4, backgroundColor: "#FFF0F5", borderLeftWidth: 5, borderLeftColor: C.pink }}>
+              <Come><View style={{ borderRadius: 16, padding: 14, gap: 4, backgroundColor: "#FFF0F5" }}>
                 <T w={600} s={17}>{`Call ${name ?? "Dadi"}`}</T><T c={C.grey}>{plan.minutes} minutes, when your calendar is free</T>
                 <T raw s={18} w={600} style={{ marginTop: 8, lineHeight: 27 }}>{plan.say}</T>
                 {plan.say_in_english_letters !== plan.say ? <T raw c={C.grey}>{plan.say_in_english_letters}</T> : null}
-              </View>
+              </View></Come>
             ) : null}
             {missed ? <Problem>{missed}</Problem> : null}
-            {asked ? <View style={{ minHeight: 44, justifyContent: "center", alignItems: "center" }}><Dots /></View> : <Btn small tone="pink" label={plan ? "Ask it again" : "Try it now"} onPress={() => void attempt()} />}
+            <Btn small tone="pink" busy={asked} label={plan ? "Ask it again" : "Try it now"} onPress={() => void attempt()} />
           </Card>
         </Spot></Come>
         {known ? [askIt, connect] : [connect, askIt]}
@@ -113,7 +118,7 @@ function Planned({ name, question, lang }: { name?: string; question?: string; l
   const [day] = useState(() => { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), now.getDate() + (7 - now.getDay())); });
   const tongue = lang && LANGS[lang] ? LANGS[lang].name : null;
   return (
-    <Card style={{ flexDirection: "row", gap: 15, alignItems: "center" }}>
+    <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
       <View style={{ width: 62, borderRadius: 16, overflow: "hidden", backgroundColor: C.mist, alignItems: "center" }}>
         <View style={{ alignSelf: "stretch", alignItems: "center", backgroundColor: C.deep, paddingVertical: 3 }}><T s={13} w={600} c="#FFFFFF">Sun</T></View>
         <T s={27} w={700} style={{ paddingVertical: 6 }}>{day.getDate()}</T>
@@ -121,10 +126,17 @@ function Planned({ name, question, lang }: { name?: string; question?: string; l
       <View style={{ flex: 1, gap: 2 }}>
         <T s={14} c={C.grey}>For example</T>
         <T s={18} w={600} numberOfLines={1}>{name ? `Call ${name}` : "Call home"}, 6:00 pm</T>
-        <T c={C.grey} style={{ lineHeight: 21 }}>{question ? `Ask “${question}” in ${tongue ?? "their language"}` : `With your first sentence in ${tongue ?? "their language"}`}</T>
+        {tongue ? <T c={C.grey} style={{ lineHeight: 21 }}>{question ? `Ask “${question}” in ${tongue}` : `With your first sentence in ${tongue}`}</T> : null}
       </View>
-    </Card>
+    </View>
   );
+}
+/** The arrow of a part that folds: to the right when it is shut, down when it is open. */
+function Turn({ on }: { on: boolean }) {
+  const k = useSharedValue(on ? 1 : 0);
+  useEffect(() => { k.value = withSpring(on ? 1 : 0, { stiffness: 320, damping: 26 }); }, [k, on]);
+  const turn = useAnimatedStyle(() => ({ transform: [{ rotate: `${k.value * 90}deg` }] }));
+  return <Animated.View style={turn}><Icon name="next" size={20} color={C.grey} /></Animated.View>;
 }
 function Step({ no, children }: { no: number; children: ReactNode }) {
   return (

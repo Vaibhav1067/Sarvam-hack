@@ -16,7 +16,7 @@ export default function Talked() {
     <Page scroll={false} head={<Head title="After the call" onBack={() => router.replace("/home")} />} foot={<><Btn label="Yes, we talked" onPress={() => router.replace({ pathname: "/bonus", params: { name } })} /><Btn tone="light" label="Not this time" onPress={() => router.replace("/home")} /></>}>
       <View style={{ flex: 1, justifyContent: "center", paddingBottom: 40 }}>
         <View style={{ flexDirection: "row", justifyContent: "center" }}><Animated.View style={left}><Face id={me.face} size={112} ring={4} /></Animated.View><Animated.View style={[{ marginLeft: -24 }, right]}><Face id={face as FaceId} size={112} ring={4} /></Animated.View></View>
-        <Come i={2} style={{ marginTop: 26 }}><T s={28} w={700} style={{ textAlign: "center" }}>Did you and {name} talk?</T><T s={17} c={C.grey} style={{ textAlign: "center", marginTop: 8 }}>If you did, the host tells the family on the next show.</T></Come>
+        <Come i={2} style={{ marginTop: 24, alignItems: "center" }}><T s={28} w={700} style={{ textAlign: "center" }}>Did you and {name} talk?</T><T s={17} c={C.grey} style={{ textAlign: "center", marginTop: 8, maxWidth: 300 }}>If you did, the host tells the family on the next show.</T></Come>
       </View>
     </Page>
   );

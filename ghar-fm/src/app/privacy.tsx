@@ -30,14 +30,14 @@ export default function Privacy() {
     <Page head={<Head title="Private to your family" />}>
       <Come style={{ marginTop: 14 }}>
         <Spot id="lock"><Card style={{ gap: 12 }}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 14 }}><Lock shut={shut} size={60} /><T s={21} w={600} style={{ flex: 1, lineHeight: 27 }}>{shut ? "This is all we can see" : "This is what your family hears"}</T></View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Lock shut={shut} size={60} /><T s={21} w={600} style={{ flex: 1, lineHeight: 27 }}>{shut ? "This is all we can see" : "This is what your family hears"}</T></View>
           <View style={{ backgroundColor: "rgba(240,67,127,0.09)", borderRadius: 16, padding: 14, overflow: "hidden" }}><Cipher plain={real ? real.text : EXAMPLE} locked={(body ?? made).slice(0, 180)} shut={shut} /></View>
           <T s={14} c={C.grey}>{real ? (body ? "Your newest note, exactly as it is stored." : "Your newest note.") : "An example, locked on this phone just now."}</T>
           <Btn small tone="pink" icon="lock" label={shut ? "Show what our family hears" : "Show what the company sees"} onPress={() => setShut(!shut)} />
         </Card></Spot>
       </Come>
-      <View style={{ gap: 20, marginTop: 26 }}>{FACTS.map(([title, text], i) => <Come key={title} i={i + 1}><T s={18} w={600}>{title}</T><T s={16} c={C.grey} style={{ marginTop: 3 }}>{text}</T></Come>)}</View>
-      <View style={{ marginTop: 26, gap: 10 }}>
+      <View style={{ gap: 24, marginTop: 24 }}>{FACTS.map(([title, text], i) => <Come key={title} i={i + 1}><T s={18} w={600}>{title}</T><T s={16} c={C.grey} style={{ marginTop: 3 }}>{text}</T></Come>)}</View>
+      <View style={{ marginTop: 24, gap: 12 }}>
         <T c={C.grey}>If your family loses its code, the recordings can't be opened again, not even by us.</T>
         {said ? <T w={600}>{said}</T> : null}
         {problem ? <Problem>Not everything was deleted. Check the internet and try again.</Problem> : null}

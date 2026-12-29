@@ -66,13 +66,13 @@ export default function Home() {
   );
   const langs = me.demo ? <Come style={{ marginTop: 18 }}><Spot id="langs"><Card style={{ gap: 11 }}><T s={17} w={600}>Hear it in your language</T><LangRow /></Card></Spot></Come> : null;
   const around = wide ? null : (
-    <Press accessibilityLabel="Show me around" onPress={openTour} style={{ marginBottom: 10 }}>
-      <Card style={{ flexDirection: "row", alignItems: "center", gap: 32, paddingVertical: 14 }}>{focused ? <Runner size={52} /> : <View style={{ width: 52, height: 52 }} />}<View style={{ flex: 1 }}><T s={17} w={600}>Show me around</T><T c={C.grey}>Runner shows you everything</T></View><Icon name="next" size={20} /></Card>
+    <Press radius={26} accessibilityLabel="Show me around" onPress={openTour} style={{ marginBottom: 10 }}>
+      <Card style={{ flexDirection: "row", alignItems: "center", gap: 32, paddingVertical: 12 }}>{focused ? <Runner size={52} /> : <View style={{ width: 52, height: 52 }} />}<View style={{ flex: 1 }}><T s={17} w={600}>Show me around</T></View><Icon name="next" size={20} /></Card>
     </Press>
   );
   const everything = me.demo ? (
     <>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: wide ? 34 : 20, marginBottom: wide ? 14 : 10 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12, marginTop: wide ? 34 : 28, marginBottom: wide ? 14 : 12 }}>
         <View style={{ flex: 1 }}><T s={wide ? 22 : 18} w={wide ? 700 : 600}>Try everything</T><T c={C.grey}>This is a demo family. Nothing is stored.</T></View>
         <Btn small label="Sign up" onPress={() => router.push("/join")} />
       </View>
@@ -103,7 +103,7 @@ export default function Home() {
   );
   const ask = <Come i={1} style={{ marginTop: 16 }}><AskCard show={show} me={me.name} /></Come>;
   const weekly = (
-    <Come i={2} style={{ marginTop: 20 }}>
+    <Come i={2} style={{ marginTop: 22 }}>
       <Press onPress={() => { router.push({ pathname: "/record", params: { prompt: "What was your first job?" } }); }} accessibilityLabel="Answer the question of the week">
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <View style={{ flex: 1 }}><T s={14} c={C.grey}>Question of the week</T><T s={17} w={600}>What was your first job?</T></View>
@@ -120,5 +120,5 @@ export default function Home() {
       {everything}{others}
     </Page>
   );
-  return <Page tab>{top}{tape}{news}{langs}{everything}{ask}{weekly}{others}</Page>;
+  return <Page tab>{top}{tape}{news}{ask}{langs}{weekly}{everything}{others}</Page>;
 }
