@@ -34,6 +34,9 @@ const ICONS = {
   close: (c) => <Path d="M6 6l12 12M18 6 6 18" {...stroke(c, 2.4)} />,
   list: (c) => <Path d="M4 6.500h16M4 12h16M4 17.500h10" {...stroke(c, 2.3)} />,
   mute: (c) => line(<><Path d="M4 9.500v5h3.500l5 4v-13l-5 4z" fill={c} /><Path d="m16.500 9.500 5 5M21.500 9.500l-5 5" {...stroke(c, 2)} /></>),
+  again: (c) => <Path d="M4.500 12.500a7.500 7.500 0 1 0 2.600-5.700L4.500 9M4.500 4.200V9h4.800" {...stroke(c, 2.4)} />,
+  full: (c) => <Path d="M4.500 9V4.500H9M15 4.500h4.500V9M19.500 15v4.500H15M9 19.500H4.500V15" {...stroke(c, 2.3)} />,
+  small: (c) => <Path d="M9 4.500V9H4.500M19.500 9H15V4.500M15 19.500V15h4.500M4.500 15H9v4.500" {...stroke(c, 2.3)} />,
   next: (c) => <Path d="m9 5 7 7-7 7" {...stroke(c, 2.4)} />,
 } satisfies Record<string, Draw>;
 
