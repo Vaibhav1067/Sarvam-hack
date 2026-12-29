@@ -290,7 +290,8 @@
   "Reads old letters": "পুরোনো চিঠি পড়ে",
   "Dubs a video wish": "ভিডিও শুভেচ্ছা ডাব করে",
   "Talks with the shy ones": "লাজুকদের সঙ্গে কথা বলে",
-  "Every Sarvam feature in under 2 minutes": "প্রতিটি Sarvam ফিচার, ২ মিনিটের কমে"
+  "Every Sarvam feature in under 2 minutes": "প্রতিটি Sarvam ফিচার, ২ মিনিটের কমে",
+  "The video did not open.": "ভিডিওটি খোলেনি।"
  },
  "mr-IN": {
   "Dadi": "आजी",
@@ -776,7 +777,8 @@
   "What Dadi hears": "ਦਾਦੀ ਜੋ ਸੁਣਦੇ ਹਨ",
   "What Meera said": "ਮੀਰਾ ਨੇ ਜੋ ਕਿਹਾ",
   "You speak, they hear theirs": "ਤੁਸੀਂ ਆਪਣੀ ਭਾਸ਼ਾ ਬੋਲੋ, ਉਹ ਆਪਣੀ ਵਿੱਚ ਸੁਣਨਗੇ",
-  "Plan a call": "ਕਾਲ ਦਾ ਸਮਾਂ ਤੈਅ ਕਰੋ"
+  "Plan a call": "ਕਾਲ ਦਾ ਸਮਾਂ ਤੈਅ ਕਰੋ",
+  "Time in the video": "ਵੀਡੀਓ ਵਿੱਚ ਸਮਾਂ"
  },
  "od-IN": {
   "Show {0}": "ଶୋ {0}",
@@ -852,7 +854,9 @@
   "What Dadi hears": "ଜେଜେମା ଯାହା ଶୁଣନ୍ତି",
   "What Meera said": "ମୀରା ଯାହା କହିଲା",
   "Plan a call": "କଲ୍‌ର ସମୟ ଠିକ୍ କରନ୍ତୁ",
-  "Cowork finds the time": "ସମୟ Cowork ଖୋଜିବ"
+  "Cowork finds the time": "ସମୟ Cowork ଖୋଜିବ",
+  "Full screen": "ଫୁଲ୍ ସ୍କ୍ରିନ୍",
+  "Time in the video": "ଭିଡିଓରେ ସମୟ"
  },
  "hi-IN": {
   "Runner shows you everything": "रनर आपको सब कुछ दिखाएगा",
