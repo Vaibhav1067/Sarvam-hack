@@ -3,7 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router, useIsFocused } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch as SystemSwitch, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from "react-native";
-import Animated, { Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, LinearTransition } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, FadeOut, interpolateColor, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming, LinearTransition } from "react-native-reanimated";
 import { feel } from "../lib/feel";
 import { tr, useWords } from "../lib/words";
 import { Glass, LOOK, Panes } from "./glass";
@@ -53,16 +53,17 @@ const TONES: Record<Tone, { tint?: string; fg: string }> = {
   dark: { tint: C.ink, fg: "#FFFFFF" }, light: { fg: C.ink }, pink: { tint: ROSE, fg: "#9C1548" }, call: { tint: C.call, fg: "#FFFFFF" }, red: { tint: C.red, fg: "#FFFFFF" }, warn: { fg: "#B3172F" },
 };
 const FLAT = LOOK === "solid" ? { boxShadow: "none" } : null;
-type BtnProps = { label: string; tone?: Tone; icon?: IconName; small?: boolean; onPress: () => void; disabled?: boolean; style?: StyleProp<ViewStyle>; accessibilityLabel?: string };
-export function Btn({ label, tone = "dark", icon, small, onPress, disabled, style, accessibilityLabel }: BtnProps) {
+type BtnProps = { label: string; tone?: Tone; icon?: IconName; small?: boolean; onPress: () => void; disabled?: boolean; /** It is at work. The dots stand where the words were, so nothing around it moves. */ busy?: boolean; style?: StyleProp<ViewStyle>; accessibilityLabel?: string };
+export function Btn({ label, tone = "dark", icon, small, onPress, disabled, busy, style, accessibilityLabel }: BtnProps) {
   const high = small ? 44 : 54, off = real && disabled, tint = off ? undefined : TONES[tone].tint, fg = off ? "#8B8599" : TONES[tone].fg;
   return (
-    <Press still={real} radius={high / 2} onPress={onPress} disabled={disabled} accessibilityLabel={accessibilityLabel ?? label} style={style}>
+    <Press radius={high / 2} onPress={onPress} disabled={disabled || busy} still={real || busy} accessibilityState={{ busy, disabled: disabled || busy }} accessibilityLabel={accessibilityLabel ?? label} style={style}>
       <Glass radius={high / 2} tint={tint} interactive={!disabled} style={tone === "pink" ? FLAT : null}>
-        <View style={{ minHeight: high, paddingHorizontal: small ? 17 : 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 }}>
+        <View style={{ minHeight: high, paddingHorizontal: small ? 17 : 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, opacity: busy ? 0 : 1 }}>
           {icon ? <Icon name={icon} size={small ? 18 : 20} color={fg} /> : null}
           <T s={small ? 15 : 16.5} w={600} c={fg} numberOfLines={2} style={{ textAlign: "center", flexShrink: 1 }}>{label}</T>
         </View>
+        {busy ? <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }]}><Dots color={fg} /></View> : null}
       </Glass>
     </Press>
   );
@@ -299,6 +300,14 @@ function OwnSwitch({ on }: { on: boolean }) {
       <Animated.View style={[{ height: 26, borderRadius: 13, backgroundColor: "#FFFFFF", boxShadow: "0 1px 3px rgba(0,0,0,0.3)" }, knob]} />
     </Animated.View>
   );
+}
+
+/** Stands where words are about to come, as high as they will be, so that the page does not jump when they arrive. */
+export function Soon({ lines = 2, high = 18 }: { lines?: number; high?: number }) {
+  const k = useSharedValue(0);
+  useEffect(() => { k.value = withRepeat(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) }), -1, true); }, [k]);
+  const breathe = useAnimatedStyle(() => ({ opacity: 0.45 + 0.55 * k.value }));
+  return <Animated.View accessibilityLabel={tr("Working")} style={[{ gap: 9, paddingVertical: 4 }, breathe]}>{Array.from({ length: lines }, (_, i) => <View key={i} style={{ height: high, borderRadius: high / 2, width: i === lines - 1 && lines > 1 ? "62%" : "100%", backgroundColor: ROSE }} />)}</Animated.View>;
 }
 
 /** Three dots that take turns, while something is being made. */
