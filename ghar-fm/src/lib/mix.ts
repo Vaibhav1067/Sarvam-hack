@@ -42,9 +42,10 @@ export async function pack(whole: Int16Array, hz: number, kbps: number): Promise
 }
 
 export async function mix(voices: Voice[]): Promise<Mixed> {
-  // Opening a sound also brings it to our sample rate and to one channel.
+  // Opening a sound also brings it to our sample rate. One opener does for all: a phone has little room for eleven.
+  const opener = new OfflineAudioContext(1, 1, HZ);
   const sounds = await Promise.all(voices.map(async (voice) => {
-    const opened = await new OfflineAudioContext(1, 1, HZ).decodeAudioData(await bytesOf(voice)), one = new Float32Array(opened.length);
+    const opened = await opener.decodeAudioData(await bytesOf(voice)), one = new Float32Array(opened.length);
     for (let c = 0; c < opened.numberOfChannels; c++) opened.getChannelData(c).forEach((s, i) => { one[i]! += s / opened.numberOfChannels; });
     return level(one);
   }));
