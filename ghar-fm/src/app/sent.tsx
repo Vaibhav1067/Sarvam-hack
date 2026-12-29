@@ -14,7 +14,7 @@ import { useReels, useRun } from "../tape/reels";
 import { useStand } from "../tape/stand";
 import { Tape } from "../tape/tape";
 import { Icon } from "../ui/icons";
-import { Badge, Btn, Card, Dots, Head, Page, Problem, Soon, Swap, T } from "../ui/kit";
+import { Badge, Btn, Card, Dots, Head, Page, Press, Problem, Soon, Swap, T } from "../ui/kit";
 import { Cipher, Lock } from "../ui/lockup";
 import { C, tapeOn } from "../ui/theme";
 import { textsOf, useOwnWords } from "../lib/own";
@@ -26,9 +26,8 @@ const MAKING: [ShowStep | "ready", string][] = [["writing", "The host is writing
 /** Nothing leaves the phone in the demo, so it does not say so. */
 const DEMO_SENDING: [SendStep, string][] = [SENDING[0]!, ["locking", "Putting it on the tape"], ["saved", "Ready. The demo stores nothing"]];
 /** What Sarvam Prism heard in a note, and what the station does about it. */
-const HEARD: Record<Feeling["mood"], [string, string]> = {
+const HEARD: Partial<Record<Feeling["mood"], [string, string]>> = {
   happy: ["Prism heard good news", "Nothing to worry about, so it plays in its turn."],
-  ordinary: ["Prism heard everyday news", "Nobody needs to hurry. It waits for the next show."],
   serious: ["Prism heard something serious", "The host will be gentle and make no jokes about it."],
 };
 const DEMO_MAKING = MAKING.map(([id, text]) => [id, id === "locking" ? "Winding the tape" : text] as [ShowStep | "ready", string]);
@@ -107,11 +106,12 @@ export default function Sent() {
   const gone = useAnimatedStyle(() => ({ opacity: M.phase.value === REST ? 1 : 0 }));
   const play = () => { if (show) box.current?.measureInWindow((x, y, width, height) => void flyIn(show, { x, y, width, height }, stand)); };
   const failedMaking = making && !!problem;
-  // The same two buttons from the first moment on, so nothing moves. They wait while a note is on its way.
+  // The same button from the first moment on, so nothing moves. It waits while a note is on its way.
+  const silent = !!problem?.startsWith("We could not hear any words");
   const foot = (
     <>
-      {show ? <Btn icon="play" label={`Play show ${show.no}`} onPress={play} /> : problem ? <Btn label="Try again" onPress={() => void (failedMaking ? build() : send())} /> : <Btn icon="shows" label={`Make show ${no} now`} busy={busy} onPress={() => void build()} />}
-      <Btn tone="light" label="Back to home" disabled={busy && !making} onPress={() => router.replace("/home")} />
+      {show ? <Btn icon="play" label={`Play show ${show.no}`} onPress={play} /> : silent && !who ? <Btn icon="mic" label="Record it again" onPress={() => router.replace({ pathname: "/record", params: work.current?.prompt ? { prompt: work.current.prompt } : {} })} /> : problem ? <Btn label="Try again" onPress={() => void (failedMaking ? build() : send())} /> : <Btn icon="shows" label={`Make show ${no} now`} busy={busy} onPress={() => void build()} />}
+      <Press radius={22} disabled={busy && !making} accessibilityLabel="Back to home" onPress={() => router.replace("/home")} style={{ alignSelf: "center" }}><View style={{ minHeight: 44, paddingHorizontal: 20, justifyContent: "center" }}><T s={16} w={600} c={C.grey}>Back to home</T></View></Press>
     </>
   );
   const head = <Head title={who || making ? "This week's show" : "Your voice note"} />;
@@ -139,14 +139,15 @@ export default function Sent() {
             </Card>
           </Animated.View>
         ) : null}
-        {note?.feeling ? (
+        {/* Everyday news needs no card. */}
+        {note?.feeling && (note.feeling.worried || HEARD[note.feeling.mood]) ? (
           <Animated.View entering={FadeIn.duration(320).delay(160)}>
             <Card style={{ flexDirection: "row", gap: 13 }}>
               <Badge icon="heart" tint={note.feeling.worried ? C.deep : "#8B8599"} size={40} />
               <View style={{ flex: 1, gap: 3 }}>
                 {note.feeling.worried ? <T s={14} c={C.deep} w={600}>Sarvam Prism noticed this</T> : null}
-                <T s={note.feeling.worried ? 17 : 16} w={600}>{!note.feeling.worried ? HEARD[note.feeling.mood][0] : who ? `It sounds like ${who} may need someone` : "It sounds like you may need someone"}</T>
-                <T c={C.grey}>{!note.feeling.worried ? HEARD[note.feeling.mood][1] : who ? `The whole family is now asked to call ${who} first.` : me.demo ? "In your own family, everyone would now be asked to call you first." : "Your family sees that on their phones and is asked to call you first. In danger, call 112 now."}</T>
+                <T s={note.feeling.worried ? 17 : 16} w={600}>{!note.feeling.worried ? HEARD[note.feeling.mood]?.[0] : who ? `It sounds like ${who} may need someone` : "It sounds like you may need someone"}</T>
+                <T c={C.grey}>{!note.feeling.worried ? HEARD[note.feeling.mood]?.[1] : who ? `The whole family is now asked to call ${who} first.` : me.demo ? "In your own family, everyone would now be asked to call you first." : "Your family sees that on their phones and is asked to call you first. In danger, call 112 now."}</T>
               </View>
             </Card>
           </Animated.View>
