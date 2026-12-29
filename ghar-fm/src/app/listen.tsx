@@ -137,12 +137,13 @@ export default function Listen() {
       : !voiced ? <View style={{ gap: 14 }}><T s={21} w={600}>Putting your show in {LANGS[lang].name}</T><T c={C.grey}>Sarvam is translating the host and everyone's words. It takes a few seconds, once.</T><Dots /></View>
         : (
           <>
-            <View style={wide ? { minHeight: 236 } : { flex: 1 }}><Swap id={piece.key}><Said piece={piece} into={tape.pos - piece.at} side={side} order={show.items.findIndex((item) => item.id === piece.who?.id) + 1} of={show.items.length} wide={wide} /></Swap></View>
+            {/* The wave belongs to the player and stays where it is. Only the words under it change, and what is free lies below them. */}
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <T s={14} w={500} style={{ width: 32, fontVariant: ["tabular-nums"] }}>{clock(tape.pos)}</T>
               <Wave pieces={pieces} total={tape.total} pos={tape.pos} onSeek={(at) => { if (ready) wind(at); }} />
               <T s={14} w={500} style={{ width: 32, textAlign: "right", fontVariant: ["tabular-nums"] }}>{clock(tape.total)}</T>
             </View>
+            <View style={{ marginTop: 16, minHeight: wide ? 236 : undefined }}><Swap id={piece.key}><Said piece={piece} into={tape.pos - piece.at} side={side} order={show.items.findIndex((item) => item.id === piece.who?.id) + 1} of={show.items.length} wide={wide} tall={h >= 800} /></Swap></View>
           </>
         );
   // On a computer the words stand beside the player, in the middle of its height.
@@ -164,15 +165,15 @@ export default function Listen() {
       <View style={{ flex: 1, width: w, alignSelf: "center", paddingTop: top, paddingHorizontal: 20 }}>
         <View style={{ height: HEAD }}>{head}</View>
         <View style={{ marginTop: deck - top - HEAD, alignItems: "center", zIndex: 2 }}>{player}</View>
-        <Animated.View style={[{ flex: 1, paddingTop: 26 * u, paddingBottom: bottom + 4 }, rising]}><Spot id="words" style={{ flex: 1 }}>{below}</Spot></Animated.View>
+        <Animated.View style={[{ flex: 1, paddingTop: 18 * u, paddingBottom: bottom + 4 }, rising]}><Spot id="words" style={{ flex: 1 }}>{below}</Spot></Animated.View>
       </View>
     </View>
   );
 }
 
 /** Who speaks, and their words as they are said. */
-function Said({ piece, into, side, order, of, wide }: { wide?: boolean; piece: ReturnType<typeof useTape>["piece"]; into: number; side: Side; order: number; of: number }) {
-  const { who } = piece, words = piece.text.split(" "), said = into <= 0 ? 0 : Math.ceil((into / piece.secs) * words.length * 1.1), long = piece.text.length > 150, size = wide ? (long ? 21 : 28) : long ? 17 : 21, line = Math.round(size * (long ? 1.41 : 1.43));
+function Said({ piece, into, side, order, of, wide, tall }: { wide?: boolean; /** There is room for larger words. */ tall?: boolean; piece: ReturnType<typeof useTape>["piece"]; into: number; side: Side; order: number; of: number }) {
+  const { who } = piece, words = piece.text.split(" "), said = into <= 0 ? 0 : Math.ceil((into / piece.secs) * words.length * 1.1), long = piece.text.length > 150, few = piece.text.length + (piece.sub?.length ?? 0) < 170, size = wide ? (long ? 21 : 28) : long ? 17 : tall && few ? 24 : 21, line = Math.round(size * (long ? 1.41 : 1.43));
   return (
     <View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -183,8 +184,8 @@ function Said({ piece, into, side, order, of, wide }: { wide?: boolean; piece: R
         </View>
         {who ? <T c={C.grey}>{order} of {of}</T> : null}
       </View>
-      <T s={size} w={600} raw c="#827C91" numberOfLines={5} style={{ marginTop: wide ? 16 : 10, lineHeight: line }}><T raw s={size} w={600} style={{ lineHeight: line }}>{words.slice(0, said).join(" ")}</T>{said ? " " : ""}{words.slice(said).join(" ")}</T>
-      {piece.sub ? <T raw s={wide ? 17.5 : 16} c={C.grey} numberOfLines={3} style={{ marginTop: 6 }}>{piece.sub}</T> : null}
+      <T s={size} w={600} raw c="#827C91" numberOfLines={5} style={{ marginTop: wide ? 16 : 12, lineHeight: line }}><T raw s={size} w={600} style={{ lineHeight: line }}>{words.slice(0, said).join(" ")}</T>{said ? " " : ""}{words.slice(said).join(" ")}</T>
+      {piece.sub ? <T raw s={wide ? 17.5 : 16} c={C.grey} numberOfLines={3} style={{ marginTop: 8 }}>{piece.sub}</T> : null}
     </View>
   );
 }
