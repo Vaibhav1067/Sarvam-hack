@@ -15,7 +15,7 @@ import { newCode, newId, openFamily, readCode, type Family } from "./vault";
 
 const random = (count: number) => getRandomBytes(count);
 
-export type Me = { id: string; name: string; lang: Lang; gender: Gender; face: FaceId; times: string[]; joined: boolean; /** Looking around in the sample family. Nothing is saved or sent. */ demo?: boolean; /** The player they chose. The pink one without it. */ player?: SkinId };
+export type Me = { id: string; name: string; lang: Lang; gender: Gender; face: FaceId; times: string[]; joined: boolean; /** Looking around in the sample family. Nothing is saved or sent. */ demo?: boolean; /** The player they chose. The pink one without it. */ player?: SkinId; /** The family whose key they have copied for Cowork. */ cowork?: string };
 /** A voice note as it is locked. */
 export type Note = {
   by: string; name: string; face?: FaceId; gender: Gender; listens: Lang; audio: string; type: string; secs: number;
@@ -192,7 +192,7 @@ export function voicedFor(show: Show, lang: Lang, as?: As): Promise<Voiced> {
       const [host, items] = await Promise.all([
         Promise.all(show.script.map((line) => speak(line, "host"))),
         // Someone who already speaks the listener's language is never replaced by a ready-made voice.
-        Promise.all(show.items.map((item) => (item.spoken === lang ? item.own : speak(item.en, item.gender)))),
+        Promise.all(show.items.map((item) => (item.spoken === lang ? item.own : (item.sample && SAMPLE_SHOW.voiced[lang]?.items[SAMPLE_ITEMS.findIndex(({ id }) => id === item.id)]) || speak(item.en, item.gender)))),
       ]);
       const voiced = { host, items };
       show.voiced[lang] = voiced;
@@ -251,7 +251,9 @@ export async function makeShow(onStep: (step: ShowStep) => void): Promise<Show> 
   // Everyone's newest note, and the newest old letter that each has added.
   for (const note of state.notes) { const id = `${note.by}/${!!note.letter}`; if (Date.now() - Date.parse(note.made) < WEEK && !newest.has(id)) newest.set(id, note); }
   const real = [...newest.values()].slice(0, 6).map(toItem);
-  const items = real.some((item) => !item.me) ? real.reverse() : [...SAMPLE_ITEMS.slice(0, 2), ...real, SAMPLE_ITEMS[2]!];
+  // In the demo the rest of the sample family stays on the show, whoever sent something new.
+  const others = SAMPLE_ITEMS.filter((item) => !real.some(({ name }) => name === item.name));
+  const items = me.demo ? [...others.slice(0, 2), ...real, ...others.slice(2)] : real.some((item) => !item.me) ? real.reverse() : [...SAMPLE_ITEMS.slice(0, 2), ...real, SAMPLE_ITEMS[2]!];
   onStep("writing");
   const script = await ask.host(family, items.map((item) => ({ name: item.name, text: item.letter ? `Here is an old letter from ${item.letter}, read aloud: ${item.en}` : item.en, me: item.me, mood: item.feeling?.mood, worried: item.feeling?.worried })), state.bonus);
   const show: Show = {

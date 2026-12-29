@@ -11,6 +11,7 @@ export const CLIPS = {
   "dadi-en": { src: require("../../assets/audio/dadi-en.mp3") as number, secs: 4.94 },
   "kavin-en": { src: require("../../assets/audio/kavin-en.mp3") as number, secs: 4.78 },
   "rupa-en": { src: require("../../assets/audio/rupa-en.mp3") as number, secs: 4 },
+  "dadi-fell": { src: require("../../assets/audio/dadi-fell.mp3") as number, secs: 4.15 },
   "coach-hi": { src: require("../../assets/audio/coach-hi.mp3") as number, secs: 2.14 },
   "job-rupa": { src: require("../../assets/audio/job-rupa.mp3") as number, secs: 3.74 },
   "job-kavin": { src: require("../../assets/audio/job-kavin.mp3") as number, secs: 3.5 },

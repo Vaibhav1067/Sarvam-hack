@@ -7,9 +7,9 @@ export async function clipFile(id: string, base64: string, type: string): Promis
   if (!url) made.set(id, (url = URL.createObjectURL(new Blob([Uint8Array.from(fromBase64(base64))], { type }))));
   return url;
 }
-export async function readRecording(uri: string): Promise<{ bytes: Uint8Array; type: string }> {
+export async function readRecording(uri: string, keep = false): Promise<{ bytes: Uint8Array; type: string }> {
   const blob = await (await fetch(uri)).blob();
-  URL.revokeObjectURL(uri);
+  if (!keep) URL.revokeObjectURL(uri);
   return { bytes: new Uint8Array(await blob.arrayBuffer()), type: blob.type || "audio/webm" };
 }
 export function clearClips() {

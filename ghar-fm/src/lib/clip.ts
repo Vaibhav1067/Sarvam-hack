@@ -8,10 +8,11 @@ export async function clipFile(id: string, base64: string, type: string): Promis
   if (!file.exists) await file.write(fromBase64(base64));
   return file.uri;
 }
-export async function readRecording(uri: string): Promise<{ bytes: Uint8Array; type: string }> {
+/** A recording is deleted once it was read. `keep` is for a sound that came with the app. */
+export async function readRecording(uri: string, keep = false): Promise<{ bytes: Uint8Array; type: string }> {
   const file = new File(uri);
   const bytes = await file.bytes();
-  file.delete();
+  if (!keep) file.delete();
   return { bytes, type: "audio/mp4" };
 }
 export function clearClips() {

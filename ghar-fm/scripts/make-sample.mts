@@ -20,6 +20,7 @@ const LINES: Record<string, [Lang, "host" | Gender, string]> = {
   "dadi-en": ["en-IN", "female", "Today I made carrot pickle, just the way your grandfather liked it."],
   "kavin-en": ["en-IN", "male", "Dadi, I made sambar for the first time today. A little too much salt!"],
   "rupa-en": ["en-IN", "female", "It is very cold today. I am sitting alone, having my tea."],
+  "dadi-fell": ["hi-IN", "female", "बेटा, चिंता मत करना। मैं बाथरूम में फिसल गई थी, अब ठीक हूँ।"],
   "coach-hi": ["hi-IN", "female", "हाँ दादी, मैंने अच्छे से खाया।"],
   "job-rupa": ["bn-IN", "female", "আমার প্রথম কাজ ছিল ট্রাম অফিসে টাইপিস্টের।"],
   "job-kavin": ["ta-IN", "male", "என் முதல் வேலை, என் மாமாவுக்காக பைக் சரி செய்வது."],
