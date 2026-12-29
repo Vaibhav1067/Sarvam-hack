@@ -32,7 +32,8 @@ export default function Html({ children }: PropsWithChildren) {
         <meta property="og:image:alt" content="A pink cassette player with this week's family show in it" />
         <meta name="twitter:card" content="summary_large_image" />
         {FIRST.map((file) => <link key={file} rel="preload" as="font" type="font/woff2" href={file} crossOrigin="anonymous" />)}
-        <style dangerouslySetInnerHTML={{ __html: FACES }} />
+        {/* A tape that slides in from the side must not make the page wider than the phone. */}
+        <style dangerouslySetInnerHTML={{ __html: `${FACES} html,body{overflow-x:clip}` }} />
         <ScrollViewStyleReset />
         {headNodes}
       </head>
