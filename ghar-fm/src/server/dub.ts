@@ -2,12 +2,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Gender, Lang } from "../lib/languages";
 import { ask, Refused } from "./sarvam";
+import { secret } from "./secret";
 
 /** Preset voices that dubbing accepts. A family member's own voice is never copied. */
 const VOICES: Record<Gender, string> = { female: "shreya", male: "dev" };
 
 /** A job is only shown to the family that started it, and the server remembers nothing, so its name carries the proof. */
-const proof = (job: string, family: string) => createHmac("sha256", process.env.SARVAM_API_KEY ?? "").update(`wish/${family}/${job}`).digest("hex").slice(0, 40);
+const proof = (job: string, family: string) => createHmac("sha256", secret()).update(`wish/${family}/${job}`).digest("hex").slice(0, 40);
 const seal = (job: string, family: string) => `${job}.${proof(job, family)}`;
 function open(ticket: string, family: string): string {
   const cut = ticket.lastIndexOf("."), job = ticket.slice(0, cut), given = Buffer.from(ticket.slice(cut + 1)), right = Buffer.from(proof(job, family));

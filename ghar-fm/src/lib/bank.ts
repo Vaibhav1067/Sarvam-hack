@@ -1,9 +1,9 @@
 /** Supabase, where locked rows are kept. Everything that leaves through here is already locked. */
 import { lock, newId, unlock, type Family, type Random } from "./vault";
 
-/** Made to be public. On its own it opens nothing: every function asks for the family's token. */
-const URL = "https://yandzqcsaxnrnlqjdkwx.supabase.co";
-const PUBLISHABLE = "sb_publishable_M9GLqjy1qMbR_lMZqubGKQ_gSW4v7WG";
+/** Made to be public. On its own it opens nothing: every function asks for the family's token. Your own copy can have its own storage. */
+const URL = process.env.EXPO_PUBLIC_SUPABASE_URL || "https://yandzqcsaxnrnlqjdkwx.supabase.co";
+const PUBLISHABLE = process.env.EXPO_PUBLIC_SUPABASE_KEY || "sb_publishable_M9GLqjy1qMbR_lMZqubGKQ_gSW4v7WG";
 
 export type Kind = "note" | "member" | "show";
 type Row = { id: string; body: string; created_at: string };

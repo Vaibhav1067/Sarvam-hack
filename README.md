@@ -64,7 +64,7 @@ npx expo start --port 8092
 
 Press `w` for the browser, or scan the code with Expo Go. The sample show plays without a key. Everything new needs one.
 
-`npm test` checks the parts that would hurt a family if they broke: the lock on the recordings, Dadi's link, who gets through the door, who is to be called first, and that no voice is ever cloned. It needs no key and spends nothing. Here is [what the 62 tests promise](docs/how-it-works.md#what-the-tests-promise). Vercel runs it before every deploy, and a failing test stops the deploy.
+`npm test` checks the parts that would hurt a family if they broke: the lock on the recordings, Dadi's link, who gets through the door, who is to be called first, and that no voice is ever cloned. It needs no key and spends nothing. Here is [what the 64 tests promise](docs/how-it-works.md#what-the-tests-promise). Vercel runs it before every deploy, and a failing test stops the deploy.
 
 To put your own copy on Vercel, import the repository, choose `ghar-fm` as the root directory, and add `SARVAM_API_KEY`.
 
@@ -96,3 +96,7 @@ Expo SDK 58 and React, one code base for web, iPhone and Android. The app calls 
 - The people in the films are invented. In the demo film and the walkthrough all voices are Sarvam Bulbul. The first film uses other computer voices.
 
 built for families.
+
+## License
+
+[MIT](LICENSE). The fonts have licenses of their own.

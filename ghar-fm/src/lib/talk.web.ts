@@ -95,7 +95,7 @@ export function useTalk(): Talk {
       };
       agent = new ConversationAgent({
         // The key is added by our server. The ids are, too: these only fill the path.
-        apiKey: "", baseUrl: "/api/talk/", customHeaders: family ? { "x-family": family.id, "x-token": family.token } : {},
+        apiKey: "", baseUrl: "/api/talk/", customHeaders: { "x-ghar-fm": "1", ...(family ? { "x-family": family.id, "x-token": family.token } : {}) },
         config: {
           org_id: "ghar", workspace_id: "fm", app_id: "host", user_identifier: "listener", user_identifier_type: "custom", interaction_type: InteractionType.CALL,
           input_sample_rate: HZ, output_sample_rate: HZ, agent_variables: { user_name: name, question, language: LANGS[lang].name },

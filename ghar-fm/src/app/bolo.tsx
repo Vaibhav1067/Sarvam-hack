@@ -34,8 +34,10 @@ export default function Bolo() {
   });
   const { lang } = guest, inside = useStore((s) => !!s.me.demo);
   useWords();
-  const [home, setHome] = useState<{ as: As; show: Show | null; asked: string } | null>(null), [question, setQuestion] = useState<Piece[]>(NONE), [show, setShow] = useState<Piece[]>(NONE);
+  const [home, setHome] = useState<{ as: As; show: Show | null; /** Null until it is in their language. */ asked: string | null; weekly: boolean } | null>(null), [question, setQuestion] = useState<Piece[]>(NONE), [show, setShow] = useState<Piece[]>(NONE);
   const [step, setStep] = useState<Step>("listen"), [problem, setProblem] = useState<string | null>(null), [tries, setTries] = useState(0), [loading, setLoading] = useState(false);
+  /** They pressed "listen" before the voice was here. It starts as soon as it is. */
+  const [early, setEarly] = useState(false);
   const note = useNote(), thanks = useSound();
   const asking = useTape(`ask-${guest.id}`, question, 0, useCallback(() => setStep((now) => (now === "listen" ? "speak" : now)), []));
   const radio = useTape(`whole-${home?.show?.id ?? ""}-${lang}`, show, 0, useCallback(() => {}, []));
@@ -51,42 +53,55 @@ export default function Bolo() {
         const { as, asked, show: newest } = await homeOf(guest), name = guest.name, from = asked?.name ?? guest.from;
         const hello = tr(asked ? `Hello ${name}! ${from} asked you something. Listen.` : `Hello ${name}! ${from} wants to know: ${WEEKLY} Press the big button and speak.`);
         const say = async (text: string, by: string, who: "host" | "female" | "male") => { const { audio, secs, text: said } = await ask.speak(as.family, { text, from: by, lang, who }); return { text: said, secs, src: audio, type: "audio/mpeg" } satisfies Voice; };
-        const [first, own] = await Promise.all([say(hello, lang, "host"), asked && asked.spoken !== lang ? say(asked.en, "en-IN", asked.gender) : null]);
         if (!alive) return;
-        setQuestion(inLine([first, ...(asked ? [{ text: asked.text, secs: asked.secs, src: asked.audio, type: asked.type }] : []), ...(own ? [own] : [])]));
-        setHome({ as, show: newest, asked: asked ? own?.text ?? asked.text : tr(WEEKLY) });
+        const foreign = !!asked && asked.spoken !== lang;
+        // The question can be read, and answered, while its voice is still on the way.
+        setHome({ as, show: newest, asked: !asked ? tr(WEEKLY) : foreign ? null : asked.text, weekly: !asked });
+        // Without a voice there is still the written question and the button.
+        const [first, own] = await Promise.all([say(hello, lang, "host").catch(() => null), foreign ? say(asked.en, "en-IN", asked.gender).catch(() => null) : null]);
+        if (!alive) return;
+        const voices = [...(first ? [first] : []), ...(asked ? [{ text: asked.text, secs: asked.secs, src: asked.audio, type: asked.type }] : []), ...(own ? [own] : [])];
+        setQuestion(inLine(voices));
+        if (foreign) setHome({ as, show: newest, asked: own?.text ?? asked.text, weekly: false });
+        if (!voices.length) setStep((now) => (now === "listen" ? "speak" : now));
       } catch (error) { if (alive) setProblem(error instanceof Error && !error.message.startsWith("Storage") ? error.message : "We can't reach Ghar FM. Check the internet and try again."); }
     })();
     return () => { alive = false; };
   }, [broken, guest, lang, tries]);
 
-  const { take } = note, as = home?.as, sent = useRef<typeof take>(null);
+  const { play: askNow } = asking;
+  useEffect(() => { if (early && question.length) askNow(0); }, [askNow, early, question]);
+
+  const { take } = note, as = home?.as, weekly = home?.weekly, sent = useRef<typeof take>(null);
   const send = useCallback(async () => {
     if (!take || !as) return;
     setProblem(null);
     setStep("sending");
     try {
-      await sendNote({ ...take, prompt: question.length === 1 ? WEEKLY : undefined }, () => {}, as);
-      feel.good();
-      setStep("sent");
+      await sendNote({ ...take, prompt: weekly ? WEEKLY : undefined }, () => {}, as);
+    } catch (error) { setStep("speak"); setProblem(error instanceof Error ? error.message : "That did not work. Please try again."); return; }
+    feel.good();
+    setStep("sent");
+    try {
       const text = tr(`Thank you, ${guest.name}! Everyone at home will hear your voice.`), { audio, secs } = await ask.speak(as.family, { text, from: lang, lang, who: "host" });
       thanks.toggle("thanks", { text, secs, src: audio, type: "audio/mpeg" });
-    } catch (error) { setStep((now) => (now === "sent" ? now : "speak")); setProblem((now) => now ?? (error instanceof Error ? error.message : "That did not work. Please try again.")); }
-  }, [as, guest.name, lang, question.length, take, thanks]);
+    } catch { /* The note has arrived, and the page says so. Only the spoken thank you is missing. */ }
+  }, [as, guest.name, lang, take, thanks, weekly]);
   // Stopping is sending. One thing less to find.
   useEffect(() => { if (take && sent.current !== take) { sent.current = take; void send(); } }, [send, take]);
 
   const on = note.state === "on";
-  const speak = () => { asking.pause(); radio.pause(); thanks.stop(); setProblem(null); setStep("speak"); void note.start(); };
+  const speak = () => { setEarly(false); asking.pause(); radio.pause(); thanks.stop(); setProblem(null); setStep("speak"); void note.start(); };
   const press = () => {
     feel.tap();
     if (on) void note.stop();
-    else if (step === "listen" && !asking.playing) { radio.pause(); asking.play(0); }
+    else if (step === "listen" && !asking.playing) { radio.pause(); if (question.length) asking.play(0); else setEarly(true); }
     else speak();
   };
   const tune = async () => {
     if (!home?.show) return;
     if (radio.playing) return radio.pause();
+    setEarly(false);
     asking.pause();
     thanks.stop();
     if (show.length) return radio.play(radio.pos >= radio.total - 0.1 ? 0 : undefined);
@@ -119,8 +134,8 @@ export default function Bolo() {
         ) : (
           <Card style={{ alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 14, paddingVertical: 20 }}>
             <Face id={guest.fromFace} size={58} />
-            <View style={{ flex: 1 }}><T s={16} c={C.grey}>{`${from} asks`}</T>{home ? <T raw s={22} w={600} style={{ lineHeight: 31 }}>{shownQuestion}</T> : problem ? null : <View style={{ marginTop: 10 }}><Dots /></View>}</View>
-            {step === "speak" && !on ? <Round icon={asking.playing ? "pause" : "speaker"} label="Listen again" size={50} onPress={() => { if (asking.playing) asking.pause(); else { radio.pause(); asking.play(0); } }} /> : null}
+            <View style={{ flex: 1 }}><T s={16} c={C.grey}>{`${from} asks`}</T>{shownQuestion ? <T raw s={22} w={600} style={{ lineHeight: 31 }}>{shownQuestion}</T> : problem ? null : <View style={{ marginTop: 10 }}><Dots /></View>}</View>
+            {step === "speak" && !on && question.length ? <Round icon={asking.playing ? "pause" : "speaker"} label="Listen again" size={50} onPress={() => { if (asking.playing) asking.pause(); else { radio.pause(); asking.play(0); } }} /> : null}
           </Card>
         )}
         {problem || note.problem ? <View style={{ alignSelf: "stretch", gap: 12 }}><Problem>{(problem ?? note.problem)!}</Problem>{home ? (problem && take && step === "speak" ? <Btn label="Send it again" onPress={() => void send()} /> : null) : <Btn label="Try again" onPress={() => { setProblem(null); setTries(tries + 1); }} />}</View> : null}
@@ -131,7 +146,7 @@ export default function Bolo() {
               <Press onPress={press} accessibilityLabel={big.label}><View style={{ width: 164, height: 164, borderRadius: 82, alignItems: "center", justifyContent: "center", backgroundColor: big.color, boxShadow: "inset 0 3px 2px rgba(255,255,255,0.35), 0 14px 28px rgba(138,31,74,0.35)" }}><Icon name={big.icon} size={78} color="#FFFFFF" /></View></Press>
             </View>
             <T s={25} w={700} style={{ textAlign: "center", lineHeight: 34 }}>{big.label}</T>
-            <T s={17} c={C.grey} style={{ textAlign: "center" }}>{big.about}</T>
+            {early && !question.length ? <Dots /> : <T s={17} c={C.grey} style={{ textAlign: "center" }}>{big.about}</T>}
           </View>
         ) : step === "sending" ? <View style={{ alignItems: "center", gap: 16, paddingVertical: 60 }}><Dots /><T s={21} w={600}>Sending your voice</T></View> : null}
         {home?.show && !on && step !== "sending" ? (

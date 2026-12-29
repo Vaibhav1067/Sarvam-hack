@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, test } from "node:test";
+import { GET } from "../src/app/api/talk/orgs/[org]/workspaces/[workspace]/apps/[agent]/url+api";
 import { Refused } from "../src/server/sarvam";
 import { openTalk } from "../src/server/talk";
 import { network } from "./stub";
@@ -36,4 +37,12 @@ test("a host that is busy says so in plain words", async (t) => {
 test("a talk only starts over a locked connection", async (t) => {
   network(t, () => ({ json: { url: "ws://talk.example/once", reference_id: "r1" } }));
   await assert.rejects(openTalk, refused(502, /try again/));
+});
+
+test("a link that is only opened, by a bot or another site, does not ring the host", async (t) => {
+  const asked = network(t, () => ({ json: { url: "wss://talk.example/once", reference_id: "r1" } }));
+  const knock = (headers: Record<string, string>) => GET(new Request("http://localhost/api/talk/orgs/ghar/workspaces/fm/apps/host/url", { headers }));
+  assert.equal((await knock({})).status, 403);
+  assert.equal(asked.length, 0);
+  assert.equal((await knock({ "x-ghar-fm": "1" })).status, 200);
 });
