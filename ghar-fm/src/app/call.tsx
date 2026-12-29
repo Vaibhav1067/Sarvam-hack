@@ -55,7 +55,6 @@ export default function Call() {
   const head = <Head title={`Call ${name}`} />;
   const foot = (
     <>
-        <T c={C.grey} style={{ textAlign: "center" }}>{number ? (Platform.OS === "web" ? "This opens your computer's calling app, if it has one." : "This opens your phone.") : sample || known ? `${name} is a sample, so nobody is really called.` : `Add ${name}'s number under Family, Invite.`}</T>
         {number || sample || known ? <Btn tone="call" icon="call" label={number ? `Call ${name}` : "Try a sample call"} onPress={dial} /> : null}
         {number || sample || known ? <Btn tone="light" icon="send" label="Say it on WhatsApp" onPress={write} /> : <Btn label={`Add ${name}'s number`} onPress={() => router.push("/invite")} />}
       </>
@@ -64,7 +63,8 @@ export default function Call() {
       <View style={{ alignItems: "center", marginTop: 24 }}>
         <View style={{ alignItems: "center", justifyContent: "center" }}>{[0, 0.33, 0.66].map((at) => <Ring key={at} at={at} beat={beat} />)}<Face id={face as FaceId} size={124} free={!!asked || reason.startsWith("Free")} ring={4} /></View>
         <T s={28} w={700} style={{ marginTop: 24 }}>{name}</T>
-        <T s={17} c={C.grey} style={{ textAlign: "center" }}>{reason}</T>
+        {reason ? <T s={17} c={C.grey} style={{ textAlign: "center" }}>{reason}</T> : null}
+        <T s={14} c={C.grey} style={{ textAlign: "center", marginTop: 4, maxWidth: 320 }}>{number ? (Platform.OS === "web" ? "This opens your computer's calling app, if it has one." : "This opens your phone.") : sample || known ? `${name} is a sample, so nobody is really called.` : `Add ${name}'s number under Family, Invite.`}</T>
       </View>
   );
   const words = (
@@ -88,7 +88,7 @@ export default function Call() {
               <Round icon={sound.on === line.id ? "pause" : "speaker"} label={sound.on === line.id ? "Stop" : "Hear how it sounds"} size={48} tint={sound.on === line.id ? C.deep : C.ink} onPress={() => sound.toggle(line.id, line.id === "coach" ? COACH : { text: line.text, secs: line.secs, src: line.audio })} />
             </Animated.View>
           ) : null}
-          <Animated.View layout={LOOK === "native" ? undefined : LinearTransition.duration(220)} style={{ marginTop: 12, gap: 12 }}><SayField say={say} accessibilityLabel="What do you want to say?" value={typed} onChangeText={setTyped} placeholder="Type or say it, any language" maxLength={160} returnKeyType="go" onSubmitEditing={() => void coach()} />
+          <Animated.View layout={LOOK === "native" ? undefined : LinearTransition.duration(220)} style={{ marginTop: 12, gap: 12 }}><SayField say={say} accessibilityLabel="What do you want to say?" value={typed} onChangeText={setTyped} placeholder="Your own words" maxLength={160} returnKeyType="go" onSubmitEditing={() => void coach()} />
             <Btn small tone="pink" icon="speaker" busy={busy} label={`Teach me to say it in ${LANGS[lang].name}`} onPress={() => void coach()} />
           </Animated.View>
         </Card></Spot>
