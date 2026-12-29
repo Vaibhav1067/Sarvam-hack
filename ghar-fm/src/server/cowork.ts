@@ -9,15 +9,14 @@ import { fromText, toHex } from "../lib/bytes";
 import { LANG_CODES, LANGS } from "../lib/languages";
 import { gender, lang, words } from "./door";
 import { hostScript } from "./host";
-import { Refused, spell, translate } from "./sarvam";
+import { spell, translate } from "./sarvam";
+import { secret } from "./secret";
 
 const HOME = `${SITE}/home`;
 
 /** Made from the server's own secret, so nothing has to be stored. It opens the two tools below and nothing else. */
 function sign(family: string): string {
-  const secret = process.env.SARVAM_API_KEY?.trim();
-  if (!secret) throw new Refused("The server has no Sarvam key yet.", 503);
-  return toHex(hmac(sha256, fromText(secret), fromText(`ghar-fm/cowork/v1/${family}`))).slice(0, 48);
+  return toHex(hmac(sha256, fromText(secret()), fromText(`ghar-fm/cowork/v1/${family}`))).slice(0, 48);
 }
 export const coworkKey = (family: string) => `gharfm_${family.replace(/-/g, "")}_${sign(family)}`;
 
