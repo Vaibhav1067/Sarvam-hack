@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { View } from "react-native";
-import Animated, { FadeInDown, useAnimatedStyle } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { feel } from "../lib/feel";
 import type { Feeling, Show } from "../lib/family";
 import { languageName } from "../lib/languages";
@@ -14,7 +14,7 @@ import { useReels, useRun } from "../tape/reels";
 import { useStand } from "../tape/stand";
 import { Tape } from "../tape/tape";
 import { Icon } from "../ui/icons";
-import { Btn, Card, Dots, Page, Problem, T } from "../ui/kit";
+import { Badge, Btn, Card, Dots, Head, Page, Problem, Soon, Swap, T } from "../ui/kit";
 import { Cipher, Lock } from "../ui/lockup";
 import { C, tapeOn } from "../ui/theme";
 import { textsOf, useOwnWords } from "../lib/own";
@@ -48,6 +48,24 @@ function Steps<S extends string>({ list, at }: { list: [S, string][]; at: S }) {
       })}
     </View>
   );
+}
+
+/** Sending is quick, and what was said matters more. So its three steps take turns on one line, under a bar that fills. */
+function Now<S extends string>({ list, at }: { list: [S, string][]; at: S }) {
+  const now = Math.max(0, list.findIndex(([id]) => id === at)), done = now === list.length - 1;
+  return (
+    <View accessibilityLiveRegion="polite" style={{ gap: 10 }}>
+      <View style={{ flexDirection: "row", gap: 6 }}>{list.map(([id], i) => <Part key={id} full={done || i < now} now={i === now} />)}</View>
+      <Swap id={String(now)} style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 24 }}>{done ? <Icon name="check" size={18} color={C.call} /> : null}<T s={16} w={600} c={done ? C.call : C.ink} style={{ flex: 1 }}>{list[now]![1]}</T></Swap>
+    </View>
+  );
+}
+function Part({ full, now }: { full: boolean; now: boolean }) {
+  const k = useSharedValue(0);
+  // The bar of the step at work creeps on without getting to its end, for nobody knows how long it takes.
+  useEffect(() => { k.value = withTiming(full ? 1 : now ? 0.7 : 0, { duration: full ? 260 : 2600, easing: Easing.out(Easing.quad) }); }, [full, k, now]);
+  const fill = useAnimatedStyle(() => ({ width: `${k.value * 100}%` }));
+  return <View style={{ flex: 1, height: 6, borderRadius: 3, overflow: "hidden", backgroundColor: "rgba(26,22,38,0.1)" }}><Animated.View style={[{ height: 6, borderRadius: 3, backgroundColor: C.call }, fill]} /></View>;
 }
 
 export default function Sent() {
@@ -89,48 +107,61 @@ export default function Sent() {
   const gone = useAnimatedStyle(() => ({ opacity: M.phase.value === REST ? 1 : 0 }));
   const play = () => { if (show) box.current?.measureInWindow((x, y, width, height) => void flyIn(show, { x, y, width, height }, stand)); };
   const failedMaking = making && !!problem;
-  const foot = show ? <><Btn icon="play" label={`Play show ${show.no}`} onPress={play} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></>
-        : problem ? <><Btn label="Try again" onPress={() => void (failedMaking ? build() : send())} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></>
-          : at === "saved" ? <><Btn icon="shows" label={`Make show ${no} now`} onPress={() => void build()} /><Btn tone="light" label="Back to home" onPress={() => router.replace("/home")} /></> : null;
-  const tape = <Animated.View ref={box} collapsable={false} style={[{ marginTop: wide ? 0 : 6 }, gone]}><Tape width={wide ? tapeOn(full) : w - 40} label={label} reels={reels} lying /></Animated.View>;
+  // The same two buttons from the first moment on, so nothing moves. They wait while a note is on its way.
+  const foot = (
+    <>
+      {show ? <Btn icon="play" label={`Play show ${show.no}`} onPress={play} /> : problem ? <Btn label="Try again" onPress={() => void (failedMaking ? build() : send())} /> : <Btn icon="shows" label={`Make show ${no} now`} busy={busy} onPress={() => void build()} />}
+      <Btn tone="light" label="Back to home" disabled={busy && !making} onPress={() => router.replace("/home")} />
+    </>
+  );
+  const head = <Head title={who || making ? "This week's show" : "Your voice note"} />;
+  const tape = <Animated.View ref={box} collapsable={false} style={[{ marginTop: wide ? 0 : 14, alignSelf: "center" }, gone]}><Tape width={wide ? tapeOn(full) : Math.max(210, Math.min(w - 40, Math.round(h * 0.31)))} label={label} reels={reels} lying /></Animated.View>;
   const words = (
     <>
       <Spot id="steps">
       <T s={28} w={700} style={{ marginTop: wide ? 0 : 24 }} accessibilityRole="header">{show ? "Your show is ready" : making ? `Making show ${no}` : at === "saved" ? (who ? `${who} is on the next show` : "You're on the next show") : who ? `${who} sent a voice note` : "Sending your note"}</T>
-      <View style={{ marginTop: 14, gap: 16 }}>
-        {problem ? <Problem>{problem}</Problem> : making ? <Steps list={me.demo ? DEMO_MAKING : MAKING} at={at as ShowStep | "ready"} /> : <Steps list={me.demo ? DEMO_SENDING : SENDING} at={at as SendStep} />}
+      <View style={{ marginTop: 12, gap: 16 }}>
+        {problem ? <Problem>{problem}</Problem> : making ? <Steps list={me.demo ? DEMO_MAKING : MAKING} at={at as ShowStep | "ready"} /> : <Now list={(me.demo ? DEMO_SENDING : SENDING).map(([id, text]) => [id, id === "hearing" && who ? `Writing down ${who}'s words` : text])} at={at as SendStep} />}
         {show ? <T s={17} c={C.grey}>{show.title}. When it ends, it tells you who to call: {show.call.name}.</T> : null}
       </View>
       </Spot>
-      {making ? null : <Spot id="heard" style={{ marginTop: 16, gap: 16 }}>
-        {!making && note ? (
-          <Animated.View entering={FadeInDown.duration(320)}>
-            <Card style={{ gap: 8 }}>
+      {making ? null : <Spot id="heard" style={{ marginTop: 16, gap: 12 }}>
+        {!note && !problem ? <Card><Soon lines={3} high={20} /></Card> : null}
+        {note ? (
+          <Animated.View entering={FadeIn.duration(320)}>
+            <Card style={{ gap: 6 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
                 <View style={{ flex: 1 }}><T c={C.grey}>{at === "saved" && !me.demo ? "What we store" : who ? `${who} spoke ${languageName(note.spoken)}` : `You spoke ${languageName(note.spoken)}`}</T></View>{me.demo ? null : <Lock shut={at === "saved"} size={40} />}
               </View>
-              <Cipher plain={note.text} locked={stored} shut={at === "saved" && !me.demo} lines={3} />
+              {/* Only words that will be locked need the room for the locked letters. */}
+              {me.demo ? <T raw s={18} w={500} style={{ lineHeight: 26 }}>{note.text}</T> : <Cipher plain={note.text} locked={stored} shut={at === "saved"} lines={3} />}
               {note.en !== note.text ? <T c={C.grey}>In English: {note.en}</T> : null}
             </Card>
           </Animated.View>
         ) : null}
-        {!making && note?.feeling && !note.feeling.worried ? (
-          <Card style={{ flexDirection: "row", alignItems: "center", gap: 12 }}><Icon name="heart" size={24} color={C.deep} /><View style={{ flex: 1 }}><T w={600}>{HEARD[note.feeling.mood][0]}</T><T c={C.grey}>{HEARD[note.feeling.mood][1]}</T></View></Card>
+        {note?.feeling ? (
+          <Animated.View entering={FadeIn.duration(320).delay(160)}>
+            <Card style={{ flexDirection: "row", gap: 13 }}>
+              <Badge icon="heart" tint={note.feeling.worried ? C.deep : "#8B8599"} size={40} />
+              <View style={{ flex: 1, gap: 3 }}>
+                {note.feeling.worried ? <T s={14} c={C.deep} w={600}>Sarvam Prism noticed this</T> : null}
+                <T s={note.feeling.worried ? 17 : 16} w={600}>{!note.feeling.worried ? HEARD[note.feeling.mood][0] : who ? `It sounds like ${who} may need someone` : "It sounds like you may need someone"}</T>
+                <T c={C.grey}>{!note.feeling.worried ? HEARD[note.feeling.mood][1] : who ? `The whole family is now asked to call ${who} first.` : me.demo ? "In your own family, everyone would now be asked to call you first." : "Your family sees that on their phones and is asked to call you first. In danger, call 112 now."}</T>
+              </View>
+            </Card>
+          </Animated.View>
         ) : null}
-        {!making && note?.feeling?.worried ? (
-          <Card style={{ gap: 4 }}><T c={C.deep} w={600}>Sarvam Prism noticed this</T><T s={17} w={600}>{who ? `It sounds like ${who} may need someone` : "It sounds like you may need someone"}</T><T c={C.grey} style={{ lineHeight: 21 }}>{who ? `The whole family is now asked to call ${who} first.` : me.demo ? "In your own family, everyone would now be asked to call you first." : "Your family sees that on their phones and is asked to call you first. In danger, call 112 now."}</T></Card>
-        ) : null}
-        {at === "saved" && !making ? <T c={C.grey}>{who ? `Everyone hears ${who}'s real voice first, then the same words in their language.` : "Everyone hears your real voice first, then your words in their language."}</T> : null}
+        {at === "saved" ? <T c={C.grey}>{who ? `Everyone hears ${who}'s real voice first, then the same words in their language.` : "Everyone hears your real voice first, then your words in their language."}</T> : null}
       </Spot>}
     </>
   );
   if (wide) return (
-    <Page span={full}>
-      <View style={{ minHeight: h - 104, flexDirection: "row", alignItems: "center", gap: 48 }}>
+    <Page span={full} head={head}>
+      <View style={{ minHeight: h - 150, flexDirection: "row", alignItems: "center", gap: 48 }}>
         {tape}
         <View style={{ flex: 1 }}>{words}<View style={{ gap: 10, marginTop: 22, maxWidth: 400 }}>{foot}</View></View>
       </View>
     </Page>
   );
-  return <Page foot={foot}>{tape}{words}</Page>;
+  return <Page head={head} foot={foot}>{tape}{words}</Page>;
 }
