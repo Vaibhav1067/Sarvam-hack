@@ -374,7 +374,12 @@
   "What Dadi hears": "आजी काय ऐकते",
   "What Meera said": "मीरा काय म्हणाली",
   "You speak, they hear theirs": "तुम्ही तुमच्या भाषेत बोला, ते त्यांच्या भाषेत ऐकतील",
-  "Plan a call": "कॉलची वेळ ठरवा"
+  "Plan a call": "कॉलची वेळ ठरवा",
+  "Bulbul speaks for this sample family. In yours, everyone keeps their own voice.": "या नमुना कुटुंबाचा आवाज Bulbul आहे. तुमच्या कुटुंबात प्रत्येकाचा स्वतःचाच आवाज ऐकू येतो.",
+  "Prism hears what she hides": "दादी जे लपवतात, ते Prism ऐकतो",
+  "Side A is how they said it, and side B is the same show in your language.": "साइड A त्यांच्या स्वतःच्या भाषेत आहे, आणि साइड B तोच शो तुमच्या भाषेत.",
+  "Meera said this in English, and Content Studio lets Dadi hear it in Hindi.": "मीरा हे इंग्रजीत म्हणाली, आणि Content Studio मुळे दादींना ते हिंदीत ऐकू येते.",
+  "Find any moment": "कोणताही क्षण शोधा"
  },
  "gu-IN": {
   "Shows": "શો",
@@ -899,6 +904,12 @@
   "Types for whoever can't": "जो टाइप नहीं करते, उनके लिए लिखता है",
   "Reads old letters": "पुरानी चिट्ठियाँ पढ़ता है",
   "Dubs a video wish": "वीडियो बधाई डब करता है",
-  "Talks with the shy ones": "शर्मीले लोगों से बात करता है"
+  "Talks with the shy ones": "शर्मीले लोगों से बात करता है",
+  "Bulbul speaks for this sample family. In yours, everyone keeps their own voice.": "इस सैंपल परिवार की आवाज़ Bulbul है। आपके परिवार में सब अपनी ही आवाज़ में सुनाई देते हैं।",
+  "Ask in any language, and Token Factory finds it by its meaning.": "किसी भी भाषा में पूछिए, Token Factory मतलब समझकर ढूँढ लेता है।",
+  "She fell but says not to worry, so the new show is gentle about it.": "दादी गिर गई थीं, पर कहती हैं कि चिंता मत करना, इसलिए नया शो इस बात को नरमी से कहता है।",
+  "Side A is how they said it, and side B is the same show in your language.": "साइड A उनकी अपनी भाषा में है, और साइड B वही शो आपकी भाषा में।",
+  "She opens a link, presses one big button and speaks.": "वे एक लिंक खोलती हैं, एक बड़ा बटन दबाती हैं और बोलती हैं।",
+  "Side A is their real voices, and side B is the same words in your language.": "साइड A उनकी असली आवाज़ें हैं, और साइड B वही बातें आपकी भाषा में।"
  }
 }
