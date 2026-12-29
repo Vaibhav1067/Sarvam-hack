@@ -26,18 +26,22 @@ export function T({ s = 15, w = 400, c = C.ink, raw, style, children, ...rest }:
 }
 
 /** Gives under the finger and springs back. Real glass does that by itself, so there it is `still`. */
-export function Press({ children, style, onPress, quiet, still, ...rest }: Omit<PressableProps, "style" | "children"> & { style?: StyleProp<ViewStyle>; children?: ReactNode; quiet?: boolean; still?: boolean }) {
-  const down = useSharedValue(0);
+export function Press({ children, style, onPress, quiet, still, radius, fill, ...rest }: Omit<PressableProps, "style" | "children"> & { style?: StyleProp<ViewStyle>; children?: ReactNode; quiet?: boolean; still?: boolean; /** How round it is. With it a soft shade comes up under the finger. */ radius?: number; /** What is inside gets as high as the row it stands in. */ fill?: boolean }) {
+  const down = useSharedValue(0), over = useSharedValue(0);
   useWords();
-  const give = useAnimatedStyle(() => ({ transform: [{ scale: 1 - down.value * 0.035 }] }));
+  // A mouse lifts it a little before it is pressed, so that a computer also shows what answers.
+  const give = useAnimatedStyle(() => ({ transform: [{ translateY: -2 * over.value * (1 - down.value) }, { scale: 1 - down.value * 0.035 }] }));
+  const shade = useAnimatedStyle(() => ({ opacity: down.value * 0.1 }));
   return (
     <Animated.View style={[give, style, rest.disabled && !still ? { opacity: 0.55 } : null]}>
       <Pressable
-        accessibilityRole="button" {...rest} accessibilityLabel={rest.accessibilityLabel && tr(rest.accessibilityLabel)}
+        accessibilityRole="button" {...rest} style={fill ? { flex: 1 } : undefined} accessibilityLabel={rest.accessibilityLabel && tr(rest.accessibilityLabel)}
+        onHoverIn={() => { if (!still && !rest.disabled) over.value = withTiming(1, { duration: 140 }); }}
+        onHoverOut={() => { over.value = withTiming(0, { duration: 180 }); }}
         onPressIn={() => { if (!still) down.value = withTiming(1, { duration: 90 }); }}
         onPressOut={() => { if (!still) down.value = withSpring(0, { stiffness: 420, damping: 17, mass: 0.7 }); }}
         onPress={(event) => { if (!quiet) feel.tap(); onPress?.(event); }}
-      >{children}</Pressable>
+      >{children}{radius && !still ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: radius, backgroundColor: C.ink, zIndex: 2 }, shade]} /> : null}</Pressable>
     </Animated.View>
   );
 }
@@ -53,7 +57,7 @@ type BtnProps = { label: string; tone?: Tone; icon?: IconName; small?: boolean; 
 export function Btn({ label, tone = "dark", icon, small, onPress, disabled, style, accessibilityLabel }: BtnProps) {
   const high = small ? 44 : 54, off = real && disabled, tint = off ? undefined : TONES[tone].tint, fg = off ? "#8B8599" : TONES[tone].fg;
   return (
-    <Press still={real} onPress={onPress} disabled={disabled} accessibilityLabel={accessibilityLabel ?? label} style={style}>
+    <Press still={real} radius={high / 2} onPress={onPress} disabled={disabled} accessibilityLabel={accessibilityLabel ?? label} style={style}>
       <Glass radius={high / 2} tint={tint} interactive={!disabled} style={tone === "pink" ? FLAT : null}>
         <View style={{ minHeight: high, paddingHorizontal: small ? 17 : 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 }}>
           {icon ? <Icon name={icon} size={small ? 18 : 20} color={fg} /> : null}
@@ -66,7 +70,7 @@ export function Btn({ label, tone = "dark", icon, small, onPress, disabled, styl
 /** A round glass button with only a picture on it. */
 export function Round({ icon, label, size = 44, tint, quiet, onPress }: { icon: IconName; label: string; size?: number; tint?: string; quiet?: boolean; onPress: () => void }) {
   return (
-    <Press still={real} quiet={quiet} onPress={onPress} accessibilityLabel={label}>
+    <Press still={real} quiet={quiet} radius={size / 2} onPress={onPress} accessibilityLabel={label}>
       <Glass radius={size / 2} tint={tint} interactive style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}><Icon name={icon} size={Math.round(size * 0.46)} color={tint ? "#FFFFFF" : C.ink} /></Glass>
     </Press>
   );
@@ -95,7 +99,7 @@ function Chip({ label, on, many, raw, onPress }: { label: string; on: boolean; m
   const dark = useAnimatedStyle(() => ({ opacity: k.value }));
   const ink = useAnimatedStyle(() => ({ color: interpolateColor(k.value, [0, 1], [C.ink, "#FFFFFF"]) }));
   return (
-    <Press still={real} onPress={onPress} accessibilityRole={many ? "checkbox" : "radio"} accessibilityState={{ checked: on }} aria-checked={on}>
+    <Press still={real} radius={22} onPress={onPress} accessibilityRole={many ? "checkbox" : "radio"} accessibilityState={{ checked: on }} aria-checked={on}>
       <Glass radius={22} interactive tint={real && on ? C.ink : undefined} style={[{ minHeight: 44, paddingHorizontal: 17, justifyContent: "center" }, LOOK === "solid" ? { boxShadow: "0 0 0 1px rgba(26,22,38,0.10)" } : null]}>
         {/* Real glass changes its own colour. Elsewhere a dark pane fades in on the clear one. */}
         {real ? null : <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, dark]}><Glass radius={22} tint={C.ink} style={{ flex: 1 }} /></Animated.View>}
@@ -104,6 +108,41 @@ function Chip({ label, on, many, raw, onPress }: { label: string; on: boolean; m
     </Press>
   );
 }
+
+/** One of two or three things. The dark pill slides to the one you press. */
+export function Pick<V extends string>({ options, on, onPick, label }: { options: { value: V; label: string }[]; on: V; onPick: (value: V) => void; /** What is chosen here, for a screen reader. */ label?: string }) {
+  const [wide, setWide] = useState(0), at = Math.max(0, options.findIndex((one) => one.value === on)), cell = Math.max(0, wide - 8) / options.length, x = useSharedValue(at);
+  useWords();
+  useEffect(() => { x.value = withSpring(at, { stiffness: 320, damping: 30 }); }, [at, x]);
+  const pill = useAnimatedStyle(() => ({ width: cell, transform: [{ translateX: x.value * cell }] }));
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={label && tr(label)} onLayout={(event) => setWide(event.nativeEvent.layout.width)} style={{ flexDirection: "row", padding: 4, borderRadius: 26, backgroundColor: "#FFFFFF", boxShadow: "0 0 0 1px rgba(26,22,38,0.10)" }}>
+      {wide ? <Animated.View pointerEvents="none" style={[{ position: "absolute", left: 4, top: 4, bottom: 4, borderRadius: 22, backgroundColor: C.ink }, pill]} /> : null}
+      {options.map((one) => (
+        <Press key={one.value} fill accessibilityRole="radio" accessibilityLabel={one.label} accessibilityState={{ checked: one.value === on }} aria-checked={one.value === on} onPress={() => onPick(one.value)} style={{ flex: 1, minWidth: 0 }}>
+          <View style={{ flex: 1, minHeight: 44, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" }}><T w={600} c={one.value === on ? "#FFFFFF" : C.ink} numberOfLines={2} style={{ textAlign: "center" }}>{one.label}</T></View>
+        </Press>
+      ))}
+    </View>
+  );
+}
+
+/** A card that leads to another page. All of them have the same height, icon and arrow. */
+export function Way({ icon, tint = C.deep, title, about, onPress, style }: { icon: IconName; tint?: string; title: string; about?: string; onPress: () => void; style?: StyleProp<ViewStyle> }) {
+  return (
+    <Press radius={24} accessibilityLabel={title} onPress={onPress} style={style}>
+      <Card style={{ minHeight: 72, borderRadius: 24, paddingVertical: 13, paddingHorizontal: 15, flexDirection: "row", alignItems: "center", gap: 13 }}>
+        <Badge icon={icon} tint={tint} size={40} />
+        <View style={{ flex: 1 }}><T s={16} w={600}>{title}</T>{about ? <T s={14} c={C.grey}>{about}</T> : null}</View>
+        <Icon name="next" size={20} color={C.grey} />
+      </Card>
+    </Press>
+  );
+}
+/** A picture in a coloured circle. */
+export const Badge = ({ icon, tint, size = 42 }: { icon: IconName; tint: string; size?: number }) => (
+  <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: "center", justifyContent: "center", backgroundColor: tint, boxShadow: "inset 0 1.5px 1px rgba(255,255,255,0.5), 0 3px 7px rgba(74,16,43,0.22)" }}><Icon name={icon} size={Math.round(size / 2)} color="#FFFFFF" /></View>
+);
 
 export function Field({ style, ...rest }: TextInputProps) {
   const [on, setOn] = useState(false);
@@ -129,7 +168,7 @@ function Fade({ at, high }: { at: "top" | "bottom"; high: number }) {
   const top = at === "top";
   return (
     <LinearGradient
-      pointerEvents="none" colors={top ? ["#FFD1E1", "rgba(255,213,227,0.97)", "rgba(255,216,229,0)"] : ["rgba(255,236,242,0)", "rgba(255,234,241,0.96)", "#FFE7EF"]} locations={top ? [0, 0.7, 1] : [0, 0.22, 1]}
+      pointerEvents="none" colors={top ? ["#FFD1E1", "#FFD5E3", "rgba(255,216,229,0)"] : ["rgba(255,236,242,0)", "rgba(255,234,241,0.96)", "#FFE7EF"]} locations={top ? [0, 0.84, 1] : [0, 0.22, 1]}
       style={[{ position: "absolute", left: 0, right: 0, height: high }, top ? { top: 0 } : { bottom: 0 }]} />
   );
 }
@@ -156,7 +195,7 @@ function WidePage({ children, foot, head, tab, span = 620 }: PageProps) {
         <ScrollView {...scroll} keyboardShouldPersistTaps="handled" contentContainerStyle={{ width: Math.min(full, span), alignSelf: "center", paddingTop: 24, paddingBottom: 56 }}>
           {head ? <View style={{ marginBottom: 14 }}>{head}</View> : null}
           {children}
-          {foot ? <View style={{ gap: 10, marginTop: 24, width: "100%", maxWidth: 440, alignSelf: "center" }}>{foot}</View> : null}
+          {foot ? <View style={{ gap: 10, marginTop: 24 }}>{foot}</View> : null}
         </ScrollView>
       </Animated.View>
     </View>
@@ -193,7 +232,7 @@ function OwnPage({ children, foot, head, scroll = true, tab, style }: PageProps)
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <Animated.View style={[{ flex: 1, width: w, maxWidth: WIDEST, alignSelf: "center" }, move]}>
           {scroll ? <ScrollView {...moving} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={[pad, style]}>{children}</ScrollView> : <View style={[{ flex: 1 }, pad, style]}>{children}</View>}
-          <Fade at="top" high={head ? top + 56 : top + 8} />
+          <Fade at="top" high={head ? top + 60 : top + 8} />
           {head ? <View pointerEvents="box-none" style={{ position: "absolute", left: 20, right: 20, top }}>{head}</View> : null}
           {foot ? (
             <View pointerEvents="box-none" onLayout={(event) => setHigh(event.nativeEvent.layout.height)} style={{ position: "absolute", left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 10, paddingBottom: bottom + 6 }}>

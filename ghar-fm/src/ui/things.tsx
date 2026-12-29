@@ -4,8 +4,8 @@ import { Platform, View } from "react-native";
 import { TINT, type Show } from "../lib/family";
 import { canTalk } from "../lib/talk";
 import { callFrom } from "./askcard";
-import { Icon, type IconName } from "./icons";
-import { Come, Press, T } from "./kit";
+import type { IconName } from "./icons";
+import { Badge, Come, Press, T } from "./kit";
 import { C, useScreen } from "./theme";
 
 export function Things({ show }: { show: Show }) {
@@ -28,9 +28,9 @@ export function Things({ show }: { show: Show }) {
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: wide ? 14 : 10 }}>
       {all.map(({ icon, tint, title, about, go }, i) => (
         <Come key={title} i={i} style={{ flexBasis: wide && full > 900 ? "23%" : "47%", flexGrow: 1 }}>
-          <Press onPress={go} accessibilityLabel={title} style={{ flex: 1 }}>
-            <View style={{ minHeight: 128, borderRadius: 24, padding: 15, justifyContent: "space-between", gap: 12, backgroundColor: "#FFFFFF", boxShadow: "0 4px 16px rgba(138,31,74,0.12)" }}>
-              <View style={{ width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center", backgroundColor: tint, boxShadow: "inset 0 1.5px 1px rgba(255,255,255,0.5), 0 3px 7px rgba(74,16,43,0.22)" }}><Icon name={icon} size={21} color="#FFFFFF" /></View>
+          <Press fill radius={24} onPress={go} accessibilityLabel={title} style={{ flex: 1 }}>
+            <View style={{ flex: 1, minHeight: 128, borderRadius: 24, padding: 15, gap: 12, backgroundColor: "#FFFFFF", boxShadow: "0 4px 16px rgba(138,31,74,0.12)" }}>
+              <Badge icon={icon} tint={tint} />
               <View><T s={16} w={600}>{title}</T><T s={14} c={C.grey}>{about}</T></View>
             </View>
           </Press>

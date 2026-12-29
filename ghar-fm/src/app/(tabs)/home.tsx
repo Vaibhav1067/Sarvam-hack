@@ -120,5 +120,5 @@ export default function Home() {
       {everything}{others}
     </Page>
   );
-  return <Page tab>{top}{tape}{news}{langs}{everything}{ask}{weekly}{others}</Page>;
+  return <Page tab>{top}{tape}{news}{ask}{langs}{weekly}{everything}{others}</Page>;
 }

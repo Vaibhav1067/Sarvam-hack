@@ -77,15 +77,15 @@ export function Bar() {
           }} />
         ))}
       </Glass>
-      <View pointerEvents="box-none" style={{ position: "absolute", left: PAD + 2 * cell, width: cell, top: -16, alignItems: "center" }}>
-        <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, width: 60, height: 60, borderRadius: 30, backgroundColor: C.pink }, ring]} />
-        <Press accessibilityLabel="Record a voice note" onPress={() => { glow.value = 1; glow.value = withTiming(0, { duration: 420 }); router.push("/record"); }}>
-          <View style={{ width: 60, height: 60, borderRadius: 30, overflow: "hidden", boxShadow: "0 7px 16px rgba(212,30,96,0.42)" }}>
+      <View pointerEvents="box-none" style={{ position: "absolute", left: PAD + 2 * cell, width: cell, top: -20, alignItems: "center" }}>
+        <Animated.View pointerEvents="none" style={[{ position: "absolute", top: 0, width: 56, height: 56, borderRadius: 28, backgroundColor: C.pink }, ring]} />
+        <Press radius={28} accessibilityLabel="Record a voice note" onPress={() => { glow.value = 1; glow.value = withTiming(0, { duration: 420 }); router.push("/record"); }}>
+          <View style={{ width: 56, height: 56, borderRadius: 28, overflow: "hidden", boxShadow: "0 7px 16px rgba(212,30,96,0.42)" }}>
             <LinearGradient colors={["#FF7FA9", "#F0437F", "#DB2C6B"]} locations={[0, 0.5, 1]} style={{ flex: 1, alignItems: "center", justifyContent: "center" }}><Icon name="mic" size={26} color="#FFFFFF" /></LinearGradient>
-            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 30, boxShadow: "inset 0 2px 2px rgba(255,255,255,0.75), inset 0 -3px 5px rgba(130,10,55,0.45), inset 0 0 0 2.5px rgba(255,255,255,0.55)" }]} />
+            <View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 28, boxShadow: "inset 0 2px 2px rgba(255,255,255,0.75), inset 0 -3px 5px rgba(130,10,55,0.45), inset 0 0 0 2.5px rgba(255,255,255,0.55)" }]} />
           </View>
         </Press>
-        <T s={11.5} w={500} c={C.grey} style={{ marginTop: 1, lineHeight: 15 }}>Record</T>
+        <T s={11.5} w={500} c={C.grey} style={{ marginTop: 3.5, lineHeight: 15 }}>Record</T>
       </View>
     </Animated.View>
   );
