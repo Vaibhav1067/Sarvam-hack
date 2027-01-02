@@ -1,6 +1,6 @@
 /** The looks: every shot is a function of time that gives a scene, a camera and lamps. */
-import { Scene, at, add, back, clamp, drift, lerp, seg, soft, Place } from "./engine.js";
-import { dadi, kavin, voice, ORCHID, WHITE } from "./characters.js";
+import { Scene, at, add, back, clamp, drift, lerp, seg, soft } from "./engine.js";
+import { dadi, kavin, voice, WHITE } from "./characters.js";
 import { balcony, metro } from "./sets.js";
 
 const screens = "/film/assets/screens/";
@@ -9,17 +9,17 @@ export const PAGES = { recording: screens + "recording.webp", home: screens + "h
 export const MORNING = {
   keyDir: [0.62, 0.72, 0.62], keyCol: ["#ffe7c4", 2.1], keySize: 0.13, rimDir: [-0.5, 0.45, -0.75], rimCol: ["#ffb0d8", 0.6],
   zenith: ["#ffe6d2", 0.8], horizon: ["#ffd2a0", 0.85], ground: ["#e8946a", 0.5], bounce: ["#ffd9c0", 0.62],
-  sunDir: [0.24, 0.16, -1], sunCol: ["#ffcf70", 0.8], skyTop: ["#ffb9cf", 1.15], skyLow: ["#ffe2bd", 1.55], haze: ["#ffd0be", 1.4], hazeFrom: 8, hazeDepth: 9, exposure: 0.86, vignette: 0.45,
+  sunDir: [0.24, 0.16, -1], sunCol: ["#ffcf70", 0.8], skyTop: ["#ffb9cf", 1.15], skyLow: ["#ffdcae", 1.6], haze: ["#ffc6b4", 1.4], hazeFrom: 9, hazeDepth: 17, exposure: 0.86, vignette: 0.45,
 };
 export const NIGHT = {
-  keyDir: [-0.5, 0.55, 0.85], keyCol: ["#e58ad0", 0.4], keySize: 0.2, rimDir: [0.5, 0.5, -0.8], rimCol: ["#d99bff", 0.55],
-  zenith: ["#6e2a78", 0.42], horizon: ["#8a3590", 0.36], ground: ["#5a2360", 0.35], bounce: ["#a45a9c", 0.3],
-  sunDir: [-0.1, 0.3, -1], sunCol: ["#ff9ac8", 0.1], skyTop: ["#57206c", 0.6], skyLow: ["#c75a94", 0.75], haze: ["#9a4590", 0.6], hazeFrom: 8, hazeDepth: 12, exposure: 1.2, vignette: 1.1,
+  keyDir: [-0.5, 0.55, 0.85], keyCol: ["#d79af0", 0.42], keySize: 0.2, rimDir: [0.5, 0.5, -0.8], rimCol: ["#d99bff", 0.55],
+  zenith: ["#6e2a78", 0.42], horizon: ["#8a3590", 0.3], ground: ["#5a2360", 0.35], bounce: ["#a45a9c", 0.2],
+  sunDir: [-0.1, 0.3, -1], sunCol: ["#ff9ac8", 0.1], skyTop: ["#57206c", 0.6], skyLow: ["#c75a94", 0.75], haze: ["#9a4590", 0.6], hazeFrom: 8, hazeDepth: 12, exposure: 1.27, vignette: 1.1,
 };
 export const METRO = {
   keyDir: [0.45, 0.8, 0.85], keyCol: ["#fff0dc", 1.75], keySize: 0.22, rimDir: [-0.45, 0.6, -0.55], rimCol: ["#ffc48a", 0.9],
   zenith: ["#fff0e6", 0.85], horizon: ["#ffd3b0", 0.8], ground: ["#a868b8", 0.45], bounce: ["#ffe0d6", 0.6],
-  sunDir: [-0.4, 0.25, -1], sunCol: ["#ffd27a", 0.8], skyTop: ["#ffb8b0", 1.15], skyLow: ["#ffe2b8", 1.55], haze: ["#ffd0b8", 1.4], hazeFrom: 8.5, hazeDepth: 7, exposure: 0.88, vignette: 0.45,
+  sunDir: [-0.4, 0.25, -1], sunCol: ["#ffd27a", 0.8], skyTop: ["#ffa9b4", 1.3], skyLow: ["#ffd3b0", 1.6], haze: ["#ffc8b4", 1.4], hazeFrom: 8.5, hazeDepth: 11, exposure: 0.88, vignette: 0.45,
 };
 
 /** How a mouth moves when somebody talks, without words. */
@@ -28,21 +28,21 @@ const blinks = (t, times) => 1 - Math.max(0, ...times.map((b) => 1 - Math.abs(cl
 
 /** Dadi tells her phone about her day. t = 0 is the still. */
 function morning(t, live = 0) {
-  const s = new Scene(), say = live * talk(t), beat = live * drift(t * 2.4, 1), slow = live * drift(t, 3);
+  const s = new Scene(), say = live * talk(t), beat = live * drift(t * 2.4, 1), slow = live * drift(t, 3), follow = live * soft(seg(t, 1, 1.4)) * (1 - soft(seg(t, 2.25, 2.7)));
   balcony(s, { t });
   const lids = live ? clamp(blinks(t, [0.55, 2.3]), 0, 1) : 1;
   dadi(s, {
     at: [-0.55, 0, 0.1], yaw: 40, lean: 7 + beat * 2.5, tilt: slow * 2, twist: beat * 5, squash: 1 + beat * 0.012, sway: slow,
-    head: [-17 + slow * 5, -4 + beat * 4, -5 + slow * 4],
-    face: { look: [9, 0], lids: lids * 0.9, cheer: 0.55, brows: 0.75 + beat * 0.3, worry: 0.15, open: live ? 0.12 + say * 0.88 : 0.8, wide: live ? 0.75 - say * 0.25 : 0.62, smile: 0.62 },
+    head: [-17 + slow * 6 + follow * 13, -4 + beat * 5 - follow * 5, -5 + slow * 4],
+    face: { look: [9 + follow * 8, follow * 14], lids: lids * 0.9, cheer: 0.55, brows: 0.75 + beat * 0.3, worry: 0.15, open: live ? 0.12 + say * 0.88 : 0.8, wide: live ? 0.75 - say * 0.25 : 0.62, smile: 0.62 },
     hands: [
-      { M: (R) => R.t(-0.5 - 0.05 * beat, 1.42 + 0.11 * beat, 0.42).rz(14 + beat * 14).rx(-14).ry(38), curl: 0.16 + 0.1 * slow, spread: 0.9, thumb: 1, flip: -1 },
+      { M: (R) => R.t(-0.5 - 0.09 * beat, 1.42 + 0.17 * beat, 0.42 + 0.06 * beat).rz(14 + beat * 20).rx(-14).ry(38), curl: 0.16 + 0.1 * slow, spread: 0.9, thumb: 1, flip: -1 },
       { M: (R) => R.t(0.27, 1.5 + 0.02 * beat, 0.93).ry(180 + 8).rx(-48 + beat * 3), phone: 1, side: -1 },
     ],
     phone: { lamp: 0.55 },
   });
   // the voice hops out
-  const go = live ? seg((t - 0.9) % 10, 0, 1.5) : 0.5, jump = live ? go : 0.4, start = [0.12, 1.8, 0.7], end = [2.7, 2.2, 0.1];
+  const go = live ? seg((t - 0.9) % 10, 0, 1.5) : 0.5, jump = live ? go : 0.4, start = [0.12, 1.8, 0.7], end = [2.7, 2.14, 0.1];
   if (jump > 0) {
     const p = add(lerp(start, end, jump), [0, Math.sin(jump * Math.PI) * 0.4, 0]), size = back(seg(jump, 0, 0.22), 2.2), fast = Math.cos(jump * Math.PI);
     // drops of voice between the phone and the ball
@@ -52,7 +52,7 @@ function morning(t, live = 0) {
     }
     voice(s, at(...p).rz(-18 * fast), 0.2 * Math.max(0.05, size), { squash: 1 + 0.16 * Math.abs(fast) * (jump > 0.05 ? 1 : -1), look: [-6, 4], happy: 1 });
   }
-  return { scene: s, page: "recording", lamps: MORNING, camera: { from: [0.5, 1.85, 6.6], to: [0.36, 1.76, 0], fov: 21, lens: 0.08, focus: [-0.4, 1.9, 0.35] } };
+  return { scene: s, page: "recording", lamps: MORNING, camera: { from: [0.5, 1.85, 6.6], to: [0.36, 1.76, 0], fov: 21, lens: 0.055, focus: [-0.4, 1.9, 0.35] } };
 }
 
 /** Kavin smiles at his phone. Three voices wait. */
@@ -82,17 +82,17 @@ function roof(t) {
   dadi(s, {
     at: [0.2, 0.6, 0], yaw: 12, lean: -3, tilt: 5 + wave, tiptoe: 1, sway: 0.6 + wave * 0.4,
     head: [2, -15, 9 + wave * 2],
-    face: { look: [12, 17], lids: 1, cheer: 0.12, brows: 1, worry: 0.75, open: 0.16, wide: 0.12, smile: -0.12 },
+    face: { look: [12, 17], lids: 1, cheer: 0.12, brows: 1, worry: 0.75, open: 0.3, wide: 0, smile: -0.3 },
     hands: [
       { M: (R) => R.t(-0.56, 1.36 + wave * 0.04, 0.16).rz(62).ry(30), curl: 0.12, spread: 1, thumb: 1, flip: -1 },
       { M: (R) => R.t(0.62 + wave * 0.03, 2.62, 0.3).ry(-52).rx(24).rz(-10 + wave * 5), phone: 1, side: 1, raise: 1 },
     ],
-    phone: { lamp: 2.2, glow: 1.15, colour: "#ff9cc6" },
+    phone: { lamp: 2.2, glow: 1.15, colour: "#ffb0d0" },
   });
-  s.light([0.72, 2.95, 0.85], "#ff94bd", 1.5, 0.6);
-  s.light([-0.75, 2.5, 1.5], "#ffb06a", 1.15, 0.75);
-  s.group().ball(at(3.3, 6.0, -20), 0.8, { c: "#ffe7b0", emit: 1.4 });
-  s.light([3.3, 6.0, -20], "#ffd9a0", 0.9, 0.5, 1.7);
+  s.light([0.72, 2.95, 0.85], "#ffd0dc", 2.1, 0.58);
+  s.light([-0.75, 2.5, 1.5], "#ffbe88", 1.0, 0.7);
+  s.group().ball(at(4.5, 5.8, -20), 0.7, { c: "#ffe7b0", emit: 1.4 });
+  s.light([4.5, 5.8, -20], "#ffd9a0", 0.9, 0.5, 1.7);
   return { scene: s, page: "home", lamps: NIGHT, camera: { from: [0.1, 1.35, 7.6], to: [0.34, 1.8, 0], fov: 27.6, lens: 0.07, focus: [0.25, 2.2, 0.25] } };
 }
 
@@ -103,4 +103,3 @@ export const SHOTS = {
   dadi: (t) => morning(t), kavin: train, night: roof, test: (t) => morning(t, 1),
   dadiClose: close((t) => morning(t), [-0.4, 1.95, 0.3], [0.42, 1.95, 6.6]), kavinClose: close(train, [-0.8, 1.85, 0.2], [0.4, 1.85, 6.4]),
 };
-void ORCHID; void soft; void Place;

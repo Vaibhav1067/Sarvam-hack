@@ -72,11 +72,11 @@ function face(s, H, e, f) {
   s.tube(M, ...up, m.lip * 0.75, m.lip * 0.75, { ...e.skin, c: e.lips, k: 0.028, blend: 1 });
   s.tube(M, ...down, m.lip, m.lip, { ...e.skin, c: e.lips, k: 0.03, blend: 1 });
   s.ball(M.t(0, -h * 0.35, 0), [w, h, 0.15], { op: "cut", c: "#4a0d2c", gloss: 0.3, k: 0.01, bend, trim: [0, 1, 0, h * 0.42], trimK: h * 0.5 + 0.004 });
-  both((i) => s.ball(M.t(i * (w + 0.012), bend * w * w * 1.1, m.back + 0.02), 0.013 + 0.006 * smile, { ...e.skin, op: "cut", c: e.fold, k: 0.03, blend: 1 }));
+  both((i) => s.ball(M.t(i * (w + 0.012), bend * w * w * 1.1, m.back + 0.035), 0.012, { ...e.skin, op: "cut", c: e.fold, k: 0.045, blend: 1 }));
   for (const [i, x, y, z, r] of [[-1, ...e.blush], [1, ...e.blush]]) s.ball(H.t(i * x, y, z), r, { ...e.skin, op: "paint", c: e.rose, k: 0.1, blend: 1 });
   if (open > 0.12) {
     s.group().ball(M.t(0, -h * 1.12, -0.03), [w * 0.6, h * 0.5, 0.075], { c: "#f0607c", gloss: 0.4 });
-    s.box(M.t(0, h * 0.02, -0.03), [w * 0.78, Math.min(0.03, h * 0.45), 0.035], 0.012, { c: "#fff8ee", gloss: 0.5, bend, emit: 0.35 });
+    s.box(M.t(0, h * 0.02, -0.03), [w * 0.78, Math.min(0.03, h * 0.45), 0.035], 0.012, { c: "#fff8ee", gloss: 0.5, bend, emit: 0.75 });
   }
   // the eyes
   eyes.forEach((E, n) => {
@@ -111,7 +111,7 @@ function arm(s, a, w, hint, l1, l2, skin, sleeve) {
 const D_SKIN = { c: "#c98d66", skin: 1, gloss: 0.18 }, HAIR = "#f4ebe6";
 const D_FACE = {
   eye: [0.163, 0.045, 0.335], turn: 13, r: 0.105, tall: 1.05, iris: 0.66, brown: "#4a2114", amber: "#8a4a22", lid: "#bd8059", lash: "#4b2330", lashSize: 0.012, skin: D_SKIN,
-  lips: "#b9584f", fold: "#a95f3d", rose: "#ec7a62", hair: HAIR, blush: [0.285, -0.12, 0.33, 0.075],
+  lips: "#b9584f", fold: "#bd7a55", rose: "#ec7a62", hair: HAIR, blush: [0.285, -0.12, 0.33, 0.075],
   brow: [0.075, 0.235, 0.435, 0.2, 0.075, 0.021], mouth: { at: [0, -0.262, 0.37], w: 0.135, h: 0.085, lip: 0.019, front: 0.062, back: 0.02 },
 };
 const BLOUSE = "#a84fd6";
@@ -153,7 +153,7 @@ function dadiHead(s, H, f) {
   s.group();
   both((i) => {
     s.ring(G.t(i * 0.172, 0, 0.475).ry(i * 14), 0.152, 0.0145, 180, { c: INK, gloss: 0.7 });
-    s.limb(G, [i * 0.318, 0.02, 0.435], [i * 0.46, 0.035, 0.03], 0.012, 0.011, { c: INK, gloss: 0.7, k: 0.01 });
+    s.limb(G, [i * 0.314, 0.055, 0.437], [i * 0.432, 0.085, 0.1], 0.012, 0.011, { c: INK, gloss: 0.7, k: 0.01 });
   });
   s.tube(G, [-0.028, 0.03, 0.51], [0, 0.062, 0.525], [0.028, 0.03, 0.51], 0.0125, 0.0125, { c: INK, gloss: 0.7, k: 0.01 });
 }
@@ -207,7 +207,7 @@ export function dadi(s, p) {
 const K_SKIN = { c: "#a8653c", skin: 1, gloss: 0.18 }, K_HAIR = "#2b1220";
 const K_FACE = {
   eye: [0.158, 0.02, 0.318], turn: 12, r: 0.112, tall: 1.08, iris: 0.66, brown: "#3a1710", amber: "#7a3f1f", lid: "#9b5934", lash: "#240b18", lashSize: 0.017, skin: K_SKIN,
-  lips: "#a0504a", fold: "#844a2c", rose: "#d9694c", hair: K_HAIR, blush: [0.265, -0.14, 0.32, 0.06],
+  lips: "#a0504a", fold: "#9a5a36", rose: "#d9694c", hair: K_HAIR, blush: [0.265, -0.14, 0.32, 0.06],
   brow: [0.07, 0.185, 0.43, 0.21, 0.055, 0.03], mouth: { at: [0, -0.265, 0.345], w: 0.125, h: 0.08, lip: 0.019, front: 0.068, back: 0.03 },
 };
 const HOOD = { c: YELLOW, gloss: 0.08 };

@@ -9,25 +9,25 @@ export function balcony(s, { night = 0, stool = null, t = 0 } = {}) {
   s.group().box(O.t(0, -0.2, 0.6), [6, 0.2, 2.2], 0.02, { c: "#ffe9d2", c2: "#f7b48c", mode: [2, 0.62] });
   // the wall and its opening with petals
   const inside = { op: "cut", c: "#fff4e6", k: 0.03 };
-  s.group().box(O.t(-0.5, 2.5, WALL), [6, 3, 0.17], 0.02, { c: "#ffd2b0" });
+  s.group().box(O.t(-0.5, 2.5, WALL), [6, 3, 0.17], 0.02, { c: night ? "#d79aa6" : "#ffd2b0" });
   s.box(O.t(ARCH, 1.0, WALL), [1.2, 1.1, 0.5], 0.02, inside);
   for (const [x, y, r] of [[-0.86, 2.18, 0.34], [0.86, 2.18, 0.34], [-0.56, 2.58, 0.36], [0.56, 2.58, 0.36], [0, 2.84, 0.42]]) s.drum(O.t(ARCH + x, y, WALL).rx(90), 0.5, r, r, 0.02, inside);
   s.box(O.t(ARCH, 2.2, WALL), [0.8, 0.45, 0.5], 0.02, inside);
-  s.box(O.t(-0.5, 0.2, WALL + 0.2), [7, 0.56, 0.2], 0.01, { op: "paint", c: "#f58a55", k: 0.004 });
+  s.box(O.t(-0.5, 0.2, WALL + 0.2), [7, 0.56, 0.2], 0.01, { op: "paint", c: night ? "#a8486a" : "#f58a55", k: 0.004 });
   s.box(O.t(-0.5, 0.79, WALL + 0.2), [7, 0.022, 0.2], 0.01, { op: "paint", c: WHITE, k: 0.004 });
   // the green door
-  const D = O.t(-1.62, 0, WALL + 0.17);
+  const D = O.t(-1.62, 0, WALL + 0.17), door = night ? "#57a83e" : "#2fb872", hollow = night ? "#478f33" : "#27a263";
   s.group().box(D.t(0, 1.0, 0), [0.62, 1.1, 0.06], 0.03, { c: WHITE }).drum(D.t(0, 2.08, 0).rx(90), 0.06, 0.62, 0.62, 0.03, { c: WHITE });
-  s.box(D.t(0, 0.98, 0.05), [0.5, 1.08, 0.04], 0.02, { c: "#2fb872" }).drum(D.t(0, 2.05, 0.05).rx(90), 0.04, 0.5, 0.5, 0.02, { c: "#2fb872" });
-  for (const x of [-0.24, 0.24]) for (const y of [0.52, 1.2, 1.84]) s.box(D.t(x, y, 0.1), [0.17, 0.26, 0.03], 0.03, { op: "cut", c: "#27a263", k: 0.02 });
-  s.box(D.t(0, 1.2, 0.1), [0.008, 1.3, 0.03], 0.004, { op: "cut", c: "#1f8a53", k: 0.01 });
+  s.box(D.t(0, 0.98, 0.05), [0.5, 1.08, 0.04], 0.02, { c: door }).drum(D.t(0, 2.05, 0.05).rx(90), 0.04, 0.5, 0.5, 0.02, { c: door });
+  for (const x of [-0.24, 0.24]) for (const y of [0.52, 1.2, 1.84]) s.box(D.t(x, y, 0.1), [0.17, 0.26, 0.03], 0.03, { op: "cut", c: hollow, k: 0.02 });
+  s.box(D.t(0, 1.2, 0.1), [0.008, 1.3, 0.03], 0.004, { op: "cut", c: night ? "#2f6622" : "#1f8a53", k: 0.01 });
   s.ball(D.t(0.07, 1.12, 0.12), 0.035, { c: YELLOW, gloss: 0.8 });
   // the railing
   const L = O.t(ARCH, 0, WALL + 0.02), rail = { c: WHITE };
   s.group().box(L.t(0, 0.98, 0), [1.25, 0.05, 0.1], 0.045, rail).box(L.t(0, 0.09, 0), [1.25, 0.05, 0.08], 0.03, rail);
   s.drum(L.t(0, 0.5, 0), 0.44, 0.03, 0.03, 0.01, { ...rail, rep: [0.24, 5] }).ball(L.t(0, 0.42, 0), [0.066, 0.2, 0.066], { ...rail, k: 0.05, rep: [0.24, 5] }).ball(L.t(0, 0.76, 0), [0.05, 0.05, 0.05], { ...rail, k: 0.03, rep: [0.24, 5] });
   // marigolds over the arch
-  const T = O.t(ARCH, 2.62, WALL + 0.24);
+  const T = O.t(ARCH, 2.73, WALL + 0.24);
   s.group().ball(T, 0.056, { c: ORANGE, bend: 0.36, rep: [0.18, 7], k: 0.01 }).ball(T.t(0.09, 0, 0), 0.052, { c: YELLOW, bend: 0.36, rep: [0.18, 7], k: 0.01 });
   // plants
   const pot = (x, z, r, c, leaf, n, high) => {
@@ -36,12 +36,12 @@ export function balcony(s, { night = 0, stool = null, t = 0 } = {}) {
     s.group();
     for (let i = 0; i < n; i++) {
       const a = i * 2.4, k = Math.sqrt((i + 0.4) / n), y = r * 2 + high * (1 - k * k * 0.7) * (0.75 + 0.3 * rand(i + x * 9)), sway = Math.sin(t * 1.4 + i) * 0.008;
-      s.ball(P.t(Math.cos(a) * k * r * 1.25 + sway, y, Math.sin(a) * k * r * 1.2).rz(-Math.cos(a) * 45 * k).rx(Math.sin(a) * 45 * k), [r * 0.42, r * 0.62, r * 0.34], { c: i % 3 ? leaf : "#62dc93", k: 0.05, blend: 1 });
+      s.ball(P.t(Math.cos(a) * k * r * 1.25 + sway, y, Math.sin(a) * k * r * 1.2).rz(-Math.cos(a) * 45 * k).rx(Math.sin(a) * 45 * k), [r * 0.42, r * 0.62, r * 0.34], { c: night ? (i % 3 ? "#55a03a" : "#7cc04e") : i % 3 ? leaf : "#62dc93", k: 0.05, blend: 1 });
     }
     return P;
   };
   pot(2.22, -0.62, 0.3, "#ee6f45", "#2fb56c", 13, 0.62);
-  const P = pot(-2.55, -0.55, 0.26, ORCHID, "#35bd72", 9, 0.3);
+  const P = pot(-2.55, -0.55, 0.26, night ? "#e07fb4" : ORCHID, "#35bd72", 9, 0.3);
   s.group(); for (let i = 0; i < 6; i++) { const a = i * 2.4 + 0.5, k = 0.1 + i * 0.035; s.ball(P.t(Math.cos(a) * k * 1.4, 0.98 - k * 0.6, Math.sin(a) * k * 1.4), 0.078, { c: i % 2 ? YELLOW : ORANGE }); }
   // a lantern in the arch
   const Q = O.t(-1.0, 2.5, WALL + 0.6).rz(Math.sin(t * 0.9) * 2);
@@ -83,7 +83,7 @@ export function metro(s, { t = 0 } = {}) {
   // poles and handles
   const pole = { c: ORANGE, gloss: 0.6 };
   s.group().limb(O, [-2.15, 0, 0.42], [-2.15, 3.6, 0.42], 0.042, 0.042, pole).limb(O, [2.4, 0, 0.42], [2.4, 3.6, 0.42], 0.042, 0.042, pole).limb(O, [-4, 3.12, 0.42], [4, 3.12, 0.42], 0.036, 0.036, pole);
-  const H = O.t(0.1, 0, 0.42);
+  const H = O.t(0.1, 0.22, 0.42);
   s.group().box(H.t(shake * 8, 2.98, 0), [0.022, 0.13, 0.012], 0.01, { c: WHITE, rep: [0.72, 3] }).ring(H.t(shake * 12, 2.76, 0), 0.1, 0.021, 180, { c: GREEN, gloss: 0.5, rep: [0.72, 3], k: 0.01 });
   // the city runs past
   const run = (z, step, speed, f) => { for (let i = -4; i <= 4; i++) { const k = ((t * speed) % step + step) % step; f(O.t(i * step - k, 0, z), Math.round(i + Math.floor((t * speed) / step))); } };
